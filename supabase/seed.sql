@@ -1,0 +1,3 @@
+-- Local/dev seed only. Never runs against production.
+-- Test users are created by tests/api/support/users.ts through the Auth API, not here,
+-- so passwords never live in SQL.

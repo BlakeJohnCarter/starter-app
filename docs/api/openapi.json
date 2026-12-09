@@ -1,0 +1,1973 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "Starter App API",
+    "version": "0.1.0",
+    "description": "PostgREST is the API; RLS is the authorization. See docs/access-matrix.md."
+  },
+  "host": "<project-ref>.supabase.co",
+  "basePath": "/rest/v1",
+  "schemes": [
+    "https"
+  ],
+  "consumes": [
+    "application/json",
+    "application/vnd.pgrst.object+json;nulls=stripped",
+    "application/vnd.pgrst.object+json",
+    "text/csv"
+  ],
+  "produces": [
+    "application/json",
+    "application/vnd.pgrst.object+json;nulls=stripped",
+    "application/vnd.pgrst.object+json",
+    "text/csv"
+  ],
+  "paths": {
+    "/": {
+      "get": {
+        "produces": [
+          "application/openapi+json",
+          "application/json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "OpenAPI description (this document)",
+        "tags": [
+          "Introspection"
+        ],
+        "security": [
+          {
+            "apikey": [],
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/role_permissions": {
+      "get": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.role_permissions.role"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.role_permissions.permission"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/order"
+          },
+          {
+            "$ref": "#/parameters/range"
+          },
+          {
+            "$ref": "#/parameters/rangeUnit"
+          },
+          {
+            "$ref": "#/parameters/offset"
+          },
+          {
+            "$ref": "#/parameters/limit"
+          },
+          {
+            "$ref": "#/parameters/preferCount"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/role_permissions"
+              },
+              "type": "array"
+            }
+          },
+          "206": {
+            "description": "Partial Content"
+          }
+        },
+        "tags": [
+          "role_permissions"
+        ],
+        "security": [
+          {
+            "apikey": [],
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/body.role_permissions"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/preferPost"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "tags": [
+          "role_permissions"
+        ],
+        "security": [
+          {
+            "apikey": [],
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.role_permissions.role"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.role_permissions.permission"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "role_permissions"
+        ],
+        "security": [
+          {
+            "apikey": [],
+            "bearer": []
+          }
+        ]
+      },
+      "patch": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.role_permissions.role"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.role_permissions.permission"
+          },
+          {
+            "$ref": "#/parameters/body.role_permissions"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "role_permissions"
+        ],
+        "security": [
+          {
+            "apikey": [],
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/user_roles": {
+      "get": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.user_roles.user_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.user_roles.role"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.user_roles.created_at"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/order"
+          },
+          {
+            "$ref": "#/parameters/range"
+          },
+          {
+            "$ref": "#/parameters/rangeUnit"
+          },
+          {
+            "$ref": "#/parameters/offset"
+          },
+          {
+            "$ref": "#/parameters/limit"
+          },
+          {
+            "$ref": "#/parameters/preferCount"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/user_roles"
+              },
+              "type": "array"
+            }
+          },
+          "206": {
+            "description": "Partial Content"
+          }
+        },
+        "tags": [
+          "user_roles"
+        ],
+        "security": [
+          {
+            "apikey": [],
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/body.user_roles"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/preferPost"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "tags": [
+          "user_roles"
+        ],
+        "security": [
+          {
+            "apikey": [],
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.user_roles.user_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.user_roles.role"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.user_roles.created_at"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "user_roles"
+        ],
+        "security": [
+          {
+            "apikey": [],
+            "bearer": []
+          }
+        ]
+      },
+      "patch": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.user_roles.user_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.user_roles.role"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.user_roles.created_at"
+          },
+          {
+            "$ref": "#/parameters/body.user_roles"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "user_roles"
+        ],
+        "security": [
+          {
+            "apikey": [],
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/workspace_members": {
+      "get": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.workspace_members.workspace_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.workspace_members.user_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.workspace_members.role"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.workspace_members.created_at"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/order"
+          },
+          {
+            "$ref": "#/parameters/range"
+          },
+          {
+            "$ref": "#/parameters/rangeUnit"
+          },
+          {
+            "$ref": "#/parameters/offset"
+          },
+          {
+            "$ref": "#/parameters/limit"
+          },
+          {
+            "$ref": "#/parameters/preferCount"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/workspace_members"
+              },
+              "type": "array"
+            }
+          },
+          "206": {
+            "description": "Partial Content"
+          }
+        },
+        "tags": [
+          "workspace_members"
+        ],
+        "x-permissions": {
+          "permission": "members.read",
+          "roles": [
+            "viewer",
+            "editor",
+            "owner",
+            "admin"
+          ]
+        },
+        "description": "Requires **members.read**: viewer, editor, owner, admin.",
+        "security": [
+          {
+            "apikey": [],
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/body.workspace_members"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/preferPost"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "tags": [
+          "workspace_members"
+        ],
+        "x-permissions": {
+          "permission": "members.manage",
+          "roles": [
+            "owner"
+          ]
+        },
+        "description": "Requires **members.manage**: owner.",
+        "security": [
+          {
+            "apikey": [],
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.workspace_members.workspace_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.workspace_members.user_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.workspace_members.role"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.workspace_members.created_at"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "workspace_members"
+        ],
+        "x-permissions": {
+          "permission": "members.manage",
+          "roles": [
+            "owner"
+          ]
+        },
+        "description": "Requires **members.manage**: owner.",
+        "security": [
+          {
+            "apikey": [],
+            "bearer": []
+          }
+        ]
+      },
+      "patch": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.workspace_members.workspace_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.workspace_members.user_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.workspace_members.role"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.workspace_members.created_at"
+          },
+          {
+            "$ref": "#/parameters/body.workspace_members"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "workspace_members"
+        ],
+        "x-permissions": {
+          "permission": "members.manage",
+          "roles": [
+            "owner"
+          ]
+        },
+        "description": "Requires **members.manage**: owner.",
+        "security": [
+          {
+            "apikey": [],
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/notes": {
+      "get": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.notes.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.notes.workspace_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.notes.title"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.notes.body"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.notes.created_by"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.notes.created_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.notes.updated_at"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/order"
+          },
+          {
+            "$ref": "#/parameters/range"
+          },
+          {
+            "$ref": "#/parameters/rangeUnit"
+          },
+          {
+            "$ref": "#/parameters/offset"
+          },
+          {
+            "$ref": "#/parameters/limit"
+          },
+          {
+            "$ref": "#/parameters/preferCount"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/notes"
+              },
+              "type": "array"
+            }
+          },
+          "206": {
+            "description": "Partial Content"
+          }
+        },
+        "tags": [
+          "notes"
+        ],
+        "x-permissions": {
+          "permission": "notes.read",
+          "roles": [
+            "viewer",
+            "editor",
+            "owner",
+            "admin"
+          ]
+        },
+        "description": "Requires **notes.read**: viewer, editor, owner, admin.",
+        "security": [
+          {
+            "apikey": [],
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/body.notes"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/preferPost"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "tags": [
+          "notes"
+        ],
+        "x-permissions": {
+          "permission": "notes.create",
+          "roles": [
+            "editor",
+            "owner"
+          ]
+        },
+        "description": "Requires **notes.create**: editor, owner.",
+        "security": [
+          {
+            "apikey": [],
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.notes.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.notes.workspace_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.notes.title"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.notes.body"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.notes.created_by"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.notes.created_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.notes.updated_at"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "notes"
+        ],
+        "x-permissions": {
+          "permission": "notes.delete",
+          "roles": [
+            "editor",
+            "owner"
+          ]
+        },
+        "description": "Requires **notes.delete**: editor, owner.",
+        "security": [
+          {
+            "apikey": [],
+            "bearer": []
+          }
+        ]
+      },
+      "patch": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.notes.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.notes.workspace_id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.notes.title"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.notes.body"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.notes.created_by"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.notes.created_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.notes.updated_at"
+          },
+          {
+            "$ref": "#/parameters/body.notes"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "notes"
+        ],
+        "x-permissions": {
+          "permission": "notes.update",
+          "roles": [
+            "editor",
+            "owner"
+          ]
+        },
+        "description": "Requires **notes.update**: editor, owner.",
+        "security": [
+          {
+            "apikey": [],
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/workspaces": {
+      "get": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.workspaces.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.workspaces.name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.workspaces.created_by"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.workspaces.created_at"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/order"
+          },
+          {
+            "$ref": "#/parameters/range"
+          },
+          {
+            "$ref": "#/parameters/rangeUnit"
+          },
+          {
+            "$ref": "#/parameters/offset"
+          },
+          {
+            "$ref": "#/parameters/limit"
+          },
+          {
+            "$ref": "#/parameters/preferCount"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/workspaces"
+              },
+              "type": "array"
+            }
+          },
+          "206": {
+            "description": "Partial Content"
+          }
+        },
+        "tags": [
+          "workspaces"
+        ],
+        "x-permissions": {
+          "permission": "workspace.read",
+          "roles": [
+            "viewer",
+            "editor",
+            "owner",
+            "admin"
+          ]
+        },
+        "description": "Requires **workspace.read**: viewer, editor, owner, admin.",
+        "security": [
+          {
+            "apikey": [],
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/body.workspaces"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/preferPost"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "tags": [
+          "workspaces"
+        ],
+        "security": [
+          {
+            "apikey": [],
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.workspaces.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.workspaces.name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.workspaces.created_by"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.workspaces.created_at"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "workspaces"
+        ],
+        "x-permissions": {
+          "permission": "workspace.delete",
+          "roles": [
+            "owner"
+          ]
+        },
+        "description": "Requires **workspace.delete**: owner.",
+        "security": [
+          {
+            "apikey": [],
+            "bearer": []
+          }
+        ]
+      },
+      "patch": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.workspaces.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.workspaces.name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.workspaces.created_by"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.workspaces.created_at"
+          },
+          {
+            "$ref": "#/parameters/body.workspaces"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "workspaces"
+        ],
+        "x-permissions": {
+          "permission": "workspace.update",
+          "roles": [
+            "owner"
+          ]
+        },
+        "description": "Requires **workspace.update**: owner.",
+        "security": [
+          {
+            "apikey": [],
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/profiles": {
+      "get": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.profiles.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.profiles.email"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.profiles.display_name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.profiles.created_at"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/order"
+          },
+          {
+            "$ref": "#/parameters/range"
+          },
+          {
+            "$ref": "#/parameters/rangeUnit"
+          },
+          {
+            "$ref": "#/parameters/offset"
+          },
+          {
+            "$ref": "#/parameters/limit"
+          },
+          {
+            "$ref": "#/parameters/preferCount"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/profiles"
+              },
+              "type": "array"
+            }
+          },
+          "206": {
+            "description": "Partial Content"
+          }
+        },
+        "tags": [
+          "profiles"
+        ],
+        "security": [
+          {
+            "apikey": [],
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/body.profiles"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/preferPost"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "tags": [
+          "profiles"
+        ],
+        "security": [
+          {
+            "apikey": [],
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.profiles.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.profiles.email"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.profiles.display_name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.profiles.created_at"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "profiles"
+        ],
+        "security": [
+          {
+            "apikey": [],
+            "bearer": []
+          }
+        ]
+      },
+      "patch": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.profiles.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.profiles.email"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.profiles.display_name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.profiles.created_at"
+          },
+          {
+            "$ref": "#/parameters/body.profiles"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "profiles"
+        ],
+        "security": [
+          {
+            "apikey": [],
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/my_workspaces": {
+      "get": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.my_workspaces.id"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.my_workspaces.name"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.my_workspaces.created_at"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.my_workspaces.role"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.my_workspaces.note_count"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/order"
+          },
+          {
+            "$ref": "#/parameters/range"
+          },
+          {
+            "$ref": "#/parameters/rangeUnit"
+          },
+          {
+            "$ref": "#/parameters/offset"
+          },
+          {
+            "$ref": "#/parameters/limit"
+          },
+          {
+            "$ref": "#/parameters/preferCount"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/my_workspaces"
+              },
+              "type": "array"
+            }
+          },
+          "206": {
+            "description": "Partial Content"
+          }
+        },
+        "tags": [
+          "my_workspaces"
+        ],
+        "security": [
+          {
+            "apikey": [],
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/rpc/create_workspace": {
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "name": {
+                  "format": "text",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) create_workspace"
+        ],
+        "security": [
+          {
+            "apikey": [],
+            "bearer": []
+          }
+        ],
+        "description": "Database function. Callable by signed-in users."
+      }
+    },
+    "/rpc/authorize": {
+      "get": {
+        "parameters": [
+          {
+            "format": "uuid",
+            "in": "query",
+            "name": "workspace_id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "format": "text",
+            "in": "query",
+            "name": "permission",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) authorize"
+        ],
+        "security": [
+          {
+            "apikey": [],
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "permission": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "workspace_id": {
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "workspace_id",
+                "permission"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) authorize"
+        ],
+        "security": [
+          {
+            "apikey": [],
+            "bearer": []
+          }
+        ],
+        "description": "Database function. Callable by signed-in users."
+      }
+    },
+    "/functions/v1/invite-member": {
+      "post": {
+        "tags": [
+          "Edge functions"
+        ],
+        "summary": "Add an existing user to a workspace and email them",
+        "description": "Absolute path (not under /rest/v1). Requires **members.manage**: owner.",
+        "x-permissions": {
+          "permission": "members.manage",
+          "roles": [
+            "owner"
+          ]
+        },
+        "security": [
+          {
+            "apikey": [],
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "$schema": "http://json-schema.org/draft-04/schema#",
+              "type": "object",
+              "properties": {
+                "workspaceId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                "email": {
+                  "type": "string",
+                  "format": "email",
+                  "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "viewer",
+                    "editor"
+                  ]
+                }
+              },
+              "required": [
+                "workspaceId",
+                "email",
+                "role"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Added"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Not an owner"
+          },
+          "404": {
+            "description": "No account with that email"
+          },
+          "409": {
+            "description": "Already a member"
+          }
+        }
+      }
+    },
+    "/functions/v1/mcp": {
+      "post": {
+        "tags": [
+          "Edge functions"
+        ],
+        "summary": "MCP server (Streamable HTTP, JSON-RPC). See docs/mcp.md",
+        "description": "Tools act as the caller; RLS applies. 401 with WWW-Authenticate when no token.",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "body",
+            "name": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "description": "JSON-RPC 2.0 message"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON-RPC response"
+          },
+          "401": {
+            "description": "No or invalid token"
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "role_permissions": {
+      "required": [
+        "role",
+        "permission"
+      ],
+      "properties": {
+        "role": {
+          "description": "Note:\nThis is a Primary Key.<pk/>",
+          "enum": [
+            "viewer",
+            "editor",
+            "owner"
+          ],
+          "format": "public.workspace_role",
+          "type": "string"
+        },
+        "permission": {
+          "description": "Note:\nThis is a Primary Key.<pk/>",
+          "format": "text",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "user_roles": {
+      "required": [
+        "user_id",
+        "role",
+        "created_at"
+      ],
+      "properties": {
+        "user_id": {
+          "description": "Note:\nThis is a Primary Key.<pk/>",
+          "format": "uuid",
+          "type": "string"
+        },
+        "role": {
+          "description": "Note:\nThis is a Primary Key.<pk/>",
+          "enum": [
+            "admin"
+          ],
+          "format": "public.app_role",
+          "type": "string"
+        },
+        "created_at": {
+          "default": "now()",
+          "format": "timestamp with time zone",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "workspace_members": {
+      "required": [
+        "workspace_id",
+        "user_id",
+        "role",
+        "created_at"
+      ],
+      "properties": {
+        "workspace_id": {
+          "description": "Note:\nThis is a Primary Key.<pk/>\nThis is a Foreign Key to `workspaces.id`.<fk table='workspaces' column='id'/>",
+          "format": "uuid",
+          "type": "string"
+        },
+        "user_id": {
+          "description": "Note:\nThis is a Primary Key.<pk/>\nThis is a Foreign Key to `profiles.id`.<fk table='profiles' column='id'/>",
+          "format": "uuid",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "viewer",
+            "editor",
+            "owner"
+          ],
+          "format": "public.workspace_role",
+          "type": "string"
+        },
+        "created_at": {
+          "default": "now()",
+          "format": "timestamp with time zone",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "notes": {
+      "required": [
+        "id",
+        "workspace_id",
+        "title",
+        "body",
+        "created_by",
+        "created_at",
+        "updated_at"
+      ],
+      "properties": {
+        "id": {
+          "default": "gen_random_uuid()",
+          "description": "Note:\nThis is a Primary Key.<pk/>",
+          "format": "uuid",
+          "type": "string"
+        },
+        "workspace_id": {
+          "description": "Note:\nThis is a Foreign Key to `workspaces.id`.<fk table='workspaces' column='id'/>",
+          "format": "uuid",
+          "type": "string"
+        },
+        "title": {
+          "format": "text",
+          "type": "string"
+        },
+        "body": {
+          "default": "",
+          "format": "text",
+          "type": "string"
+        },
+        "created_by": {
+          "default": "auth.uid()",
+          "format": "uuid",
+          "type": "string"
+        },
+        "created_at": {
+          "default": "now()",
+          "format": "timestamp with time zone",
+          "type": "string"
+        },
+        "updated_at": {
+          "default": "now()",
+          "format": "timestamp with time zone",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "workspaces": {
+      "required": [
+        "id",
+        "name",
+        "created_by",
+        "created_at"
+      ],
+      "properties": {
+        "id": {
+          "default": "gen_random_uuid()",
+          "description": "Note:\nThis is a Primary Key.<pk/>",
+          "format": "uuid",
+          "type": "string"
+        },
+        "name": {
+          "format": "text",
+          "type": "string"
+        },
+        "created_by": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "created_at": {
+          "default": "now()",
+          "format": "timestamp with time zone",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "profiles": {
+      "required": [
+        "id",
+        "email",
+        "created_at"
+      ],
+      "properties": {
+        "id": {
+          "description": "Note:\nThis is a Primary Key.<pk/>",
+          "format": "uuid",
+          "type": "string"
+        },
+        "email": {
+          "format": "text",
+          "type": "string"
+        },
+        "display_name": {
+          "format": "text",
+          "type": "string"
+        },
+        "created_at": {
+          "default": "now()",
+          "format": "timestamp with time zone",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "my_workspaces": {
+      "properties": {
+        "id": {
+          "description": "Note:\nThis is a Primary Key.<pk/>",
+          "format": "uuid",
+          "type": "string"
+        },
+        "name": {
+          "format": "text",
+          "type": "string"
+        },
+        "created_at": {
+          "format": "timestamp with time zone",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "viewer",
+            "editor",
+            "owner"
+          ],
+          "format": "public.workspace_role",
+          "type": "string"
+        },
+        "note_count": {
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "parameters": {
+    "preferParams": {
+      "name": "Prefer",
+      "description": "Preference",
+      "required": false,
+      "in": "header",
+      "type": "string"
+    },
+    "preferReturn": {
+      "name": "Prefer",
+      "description": "Preference",
+      "required": false,
+      "enum": [
+        "return=representation",
+        "return=minimal",
+        "return=none"
+      ],
+      "in": "header",
+      "type": "string"
+    },
+    "preferCount": {
+      "name": "Prefer",
+      "description": "Preference",
+      "required": false,
+      "enum": [
+        "count=none"
+      ],
+      "in": "header",
+      "type": "string"
+    },
+    "preferPost": {
+      "name": "Prefer",
+      "description": "Preference",
+      "required": false,
+      "enum": [
+        "return=representation",
+        "return=minimal",
+        "return=none",
+        "resolution=ignore-duplicates",
+        "resolution=merge-duplicates"
+      ],
+      "in": "header",
+      "type": "string"
+    },
+    "select": {
+      "name": "select",
+      "description": "Filtering Columns",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "on_conflict": {
+      "name": "on_conflict",
+      "description": "On Conflict",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "order": {
+      "name": "order",
+      "description": "Ordering",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "range": {
+      "name": "Range",
+      "description": "Limiting and Pagination",
+      "required": false,
+      "in": "header",
+      "type": "string"
+    },
+    "rangeUnit": {
+      "name": "Range-Unit",
+      "description": "Limiting and Pagination",
+      "required": false,
+      "default": "items",
+      "in": "header",
+      "type": "string"
+    },
+    "offset": {
+      "name": "offset",
+      "description": "Limiting and Pagination",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "limit": {
+      "name": "limit",
+      "description": "Limiting and Pagination",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "body.role_permissions": {
+      "name": "role_permissions",
+      "description": "role_permissions",
+      "required": false,
+      "in": "body",
+      "schema": {
+        "$ref": "#/definitions/role_permissions"
+      }
+    },
+    "rowFilter.role_permissions.role": {
+      "name": "role",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.role_permissions.permission": {
+      "name": "permission",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "body.user_roles": {
+      "name": "user_roles",
+      "description": "user_roles",
+      "required": false,
+      "in": "body",
+      "schema": {
+        "$ref": "#/definitions/user_roles"
+      }
+    },
+    "rowFilter.user_roles.user_id": {
+      "name": "user_id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.user_roles.role": {
+      "name": "role",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.user_roles.created_at": {
+      "name": "created_at",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "body.workspace_members": {
+      "name": "workspace_members",
+      "description": "workspace_members",
+      "required": false,
+      "in": "body",
+      "schema": {
+        "$ref": "#/definitions/workspace_members"
+      }
+    },
+    "rowFilter.workspace_members.workspace_id": {
+      "name": "workspace_id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.workspace_members.user_id": {
+      "name": "user_id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.workspace_members.role": {
+      "name": "role",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.workspace_members.created_at": {
+      "name": "created_at",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "body.notes": {
+      "name": "notes",
+      "description": "notes",
+      "required": false,
+      "in": "body",
+      "schema": {
+        "$ref": "#/definitions/notes"
+      }
+    },
+    "rowFilter.notes.id": {
+      "name": "id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.notes.workspace_id": {
+      "name": "workspace_id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.notes.title": {
+      "name": "title",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.notes.body": {
+      "name": "body",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.notes.created_by": {
+      "name": "created_by",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.notes.created_at": {
+      "name": "created_at",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.notes.updated_at": {
+      "name": "updated_at",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "body.workspaces": {
+      "name": "workspaces",
+      "description": "workspaces",
+      "required": false,
+      "in": "body",
+      "schema": {
+        "$ref": "#/definitions/workspaces"
+      }
+    },
+    "rowFilter.workspaces.id": {
+      "name": "id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.workspaces.name": {
+      "name": "name",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.workspaces.created_by": {
+      "name": "created_by",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.workspaces.created_at": {
+      "name": "created_at",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "body.profiles": {
+      "name": "profiles",
+      "description": "profiles",
+      "required": false,
+      "in": "body",
+      "schema": {
+        "$ref": "#/definitions/profiles"
+      }
+    },
+    "rowFilter.profiles.id": {
+      "name": "id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.profiles.email": {
+      "name": "email",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.profiles.display_name": {
+      "name": "display_name",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.profiles.created_at": {
+      "name": "created_at",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "body.my_workspaces": {
+      "name": "my_workspaces",
+      "description": "my_workspaces",
+      "required": false,
+      "in": "body",
+      "schema": {
+        "$ref": "#/definitions/my_workspaces"
+      }
+    },
+    "rowFilter.my_workspaces.id": {
+      "name": "id",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.my_workspaces.name": {
+      "name": "name",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.my_workspaces.created_at": {
+      "name": "created_at",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.my_workspaces.role": {
+      "name": "role",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.my_workspaces.note_count": {
+      "name": "note_count",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    }
+  },
+  "externalDocs": {
+    "description": "PostgREST Documentation",
+    "url": "https://postgrest.org/en/v16/references/api.html"
+  },
+  "securityDefinitions": {
+    "apikey": {
+      "type": "apiKey",
+      "in": "header",
+      "name": "apikey",
+      "description": "Publishable key"
+    },
+    "bearer": {
+      "type": "apiKey",
+      "in": "header",
+      "name": "Authorization",
+      "description": "Bearer <user access token>"
+    }
+  }
+}

@@ -1,0 +1,65 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run security:migrations
+      - run: npm run docs:matrix:check
+      - run: npm run docs:check-links
+      - run: npm run build
+        env:
+          VITE_SUPABASE_URL: http://127.0.0.1:54321
+          VITE_SUPABASE_PUBLISHABLE_KEY: ci-build-placeholder
+
+  api-and-e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - uses: supabase/setup-cli@v1
+        with: { version: latest }
+      - name: Start local Supabase (applies every migration from scratch)
+        run: supabase start -x studio,imgproxy,vector,logflare,supavisor,realtime,mailpit
+      - name: Generated types are up to date
+        run: |
+          npm run db:types
+          git diff --exit-code src/lib/database.types.ts || (echo "::error::Run npm run db:types and commit" && exit 1)
+      - name: Serve edge functions
+        run: |
+          supabase functions serve > functions.log 2>&1 &
+          for i in $(seq 1 30); do curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:54321/functions/v1/mcp | grep -q 401 && break; sleep 2; done
+      - name: Endpoint tests per role (REST, RPC, edge functions, MCP)
+        run: npm run test:api
+      - name: Swagger is up to date
+        run: |
+          npm run docs:api
+          git diff --exit-code docs/api || (echo "::error::Run npm run docs:api and commit" && exit 1)
+      - run: npm run env:local
+      - run: npx playwright install --with-deps chromium
+      - name: Playwright
+        run: npm run test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-report
+          path: |
+            playwright-report
+            functions.log

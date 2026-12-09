@@ -1,0 +1,22 @@
+name: Security
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Secrets (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Code rules (semgrep)
+        run: |
+          python3 -m pip install --quiet semgrep
+          semgrep scan --config .semgrep --error --metrics off
+      - name: Migration rules
+        run: node scripts/security/check-migrations.mjs

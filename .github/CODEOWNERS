@@ -1,0 +1,4 @@
+# Access and schema changes always get a human review.
+/supabase/migrations/                     @blakejohncarter
+/supabase/functions/_shared/domain/permissions.ts @blakejohncarter
+/docs/access-matrix.md                    @blakejohncarter

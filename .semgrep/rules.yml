@@ -1,0 +1,27 @@
+rules:
+  - id: service-key-in-frontend
+    message: The service role / secret key must never reach the browser bundle.
+    severity: ERROR
+    languages: [typescript]
+    paths: { include: [src/] }
+    pattern-regex: (SERVICE_ROLE|service_role|SECRET_KEY|sb_secret_)
+  - id: supabase-client-outside-api
+    message: Only src/features/*/api.ts may import the Supabase client (mirrors the ESLint rule for non-JS tooling).
+    severity: ERROR
+    languages: [typescript]
+    paths:
+      include: [src/]
+      exclude: [src/features/*/api.ts, src/lib/]
+    pattern-regex: from\s+["']@/lib/supabase["']
+  - id: dangerously-set-inner-html
+    message: Rendering HTML from data is an XSS risk. Sanitize (DOMPurify) and justify it in review.
+    severity: ERROR
+    languages: [typescript]
+    paths: { include: [src/] }
+    pattern: <$EL dangerouslySetInnerHTML={...} />
+  - id: service-client-in-mcp
+    message: The MCP server must act as the caller. Never use serviceClient() there (ADR 0004).
+    severity: ERROR
+    languages: [typescript]
+    paths: { include: [supabase/functions/mcp/, supabase/functions/_shared/mcp/] }
+    pattern: serviceClient(...)
