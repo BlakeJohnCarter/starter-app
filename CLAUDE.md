@@ -70,4 +70,4 @@ docs/                    access-matrix.md, api/ (Swagger), architecture, testing
 
 `docs/access-matrix.md` (before touching data access) · `docs/testing.md` · `docs/architecture.md` ·
 `docs/environments.md` (local/staging/prod databases) · `docs/deploy.md` (Vercel + Supabase) ·
-`docs/mcp.md` · `docs/decisions/` (why things are the way they are)
+`docs/mcp.md` · `docs/harness.md` (how the agent setup works) · `docs/backlog.md` · `docs/decisions/` (why things are the way they are)
