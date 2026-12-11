@@ -29,9 +29,12 @@ npm run check:full        # typecheck, lint, unit, migration rules, endpoint-per
 - [docs/environments.md](docs/environments.md) — local, CI, staging, production databases
 - [docs/deploy.md](docs/deploy.md) — Vercel + Supabase, branch protection
 - [docs/mcp.md](docs/mcp.md) — the app's MCP server and agent MCP setup
+- [.claude/linear.md](.claude/linear.md) — Linear setup and how every PR links its issue
 
 ## Make it yours
 
 1. Rename in `package.json`, `supabase/config.jsonc` (`project_id`), `index.html`.
 2. Use the `new-resource` skill (or copy `notes/`) for your first real resource, test-first.
 3. Delete the example resource once yours replaces it (migrations, `features/notes`, tests, MCP tools).
+4. Connect Linear: turn on its GitHub integration for this repo, then fill in the workspace and team
+   key in `.claude/linear.md` and replace `TEAM` in `.github/pull_request_template.md`.

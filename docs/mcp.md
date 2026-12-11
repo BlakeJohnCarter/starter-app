@@ -34,5 +34,7 @@ return JSON text. No permission checks in the tool.
   in practice: it is a disposable database). Lets an agent list tables, run SQL and read advisors
   (`get_advisors` catches slow RLS patterns).
 - **playwright** — drives the running app in a browser.
+- **linear** — Linear's hosted MCP server (signs in with OAuth on first use). Agents read and file
+  issues with it; workspace details and the PR-linking rule are in `.claude/linear.md`.
 
 Never point the coding-agent Supabase MCP at production.

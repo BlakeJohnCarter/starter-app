@@ -1,3 +1,8 @@
+Fixes TEAM-
+
+<!-- One Linear issue per PR: its ID after "Fixes", at the end of the title and in the branch name.
+Use "Part of" if merging shouldn't close it. See .claude/linear.md. -->
+
 ## What and why
 
 <!-- One or two sentences. Link the issue. -->
