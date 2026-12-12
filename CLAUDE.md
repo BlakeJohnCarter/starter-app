@@ -9,6 +9,7 @@ proves every layer; copy its shape for new resources. Keep this file short: deta
 1. **Test first.** Write the failing test, watch it fail, then make it pass. Which test: see the table below.
 2. **Pull requests only.** Branch from `main`, open a PR, CI must be green. Never push to `main`.
 3. **`npm run check` before every commit**; `npm run check:full` (needs the local stack) before opening a PR.
+4. **One GitHub issue per PR.** Work is tracked in this repo's GitHub Issues (not Linear). Search before filing; put `(#n)` at the end of the PR title, `n` in the branch and `Fixes #n` in the body (`Part of #n` for one step). See `docs/issues.md`.
 
 | Change | Failing test to write first |
 |--------|-----------------------------|
@@ -70,4 +71,4 @@ docs/                    access-matrix.md, api/ (Swagger), architecture, testing
 
 `docs/access-matrix.md` (before touching data access) · `docs/testing.md` · `docs/architecture.md` ·
 `docs/environments.md` (local/staging/prod databases) · `docs/deploy.md` (Vercel + Supabase) ·
-`docs/mcp.md` · `docs/decisions/` (why things are the way they are)
+`docs/mcp.md` · `docs/issues.md` (filing and linking work) · `docs/decisions/` (why things are the way they are)
