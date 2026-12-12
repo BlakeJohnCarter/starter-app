@@ -17,7 +17,7 @@ const MIGRATIONS = 'supabase/migrations';
 
 // Tables holding user content. R5: never open these to anon. Add each new content table here.
 const CONTENT_TABLES =
-  /^(?:public\.)?"?(workspaces|workspace_members|notes|profiles)"?$/i;
+  /^(?:public\.)?"?(workspaces|workspace_members|notes|profiles|invitations|note_attachments|audit_log)"?$/i;
 
 /** Strip `--` line comments and block comments, keeping allow markers visible. */
 function stripComments(sql) {

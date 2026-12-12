@@ -1,39 +1,61 @@
-// POST { workspaceId, email, role } -> adds an existing user to a workspace and emails them.
-// Edge function because it needs the service role (look up a user by email) and a secret (Resend).
+// POST { workspaceId, email, role } -> creates a pending invitation and emails the invitee a link.
+// Membership happens only when the invitee accepts (accept_invitation), signed in with that email.
+// The answer is the same whether or not the email has an account, so it cannot be used to find
+// out who has signed up. See docs/decisions/0004-consent-based-invitations.md.
 import { inviteInputSchema } from "../_shared/domain/notes.ts";
-import { fail, ok, preflight } from "../_shared/http.ts";
-import { requireUser, serviceClient, userClient } from "../_shared/supabase.ts";
+import { INVITE_TTL_DAYS, INVITES_PER_HOUR, inviteLink, normalizeEmail } from "../_shared/domain/invitations.ts";
+import { fail, log, ok, withHandler } from "../_shared/http.ts";
+import { requireUser, userClient } from "../_shared/supabase.ts";
 
-Deno.serve(async (req) => {
-  const early = preflight(req);
-  if (early) return early;
-  if (req.method !== "POST") return fail(405, "Method not allowed");
+Deno.serve(withHandler("invite-member", async (req, { requestId }) => {
+  if (req.method !== "POST") return fail(405, "Method not allowed", "method_not_allowed");
 
   const caller = userClient(req);
   if (!(await requireUser(caller))) return fail(401, "Sign in first", "unauthenticated");
 
   const parsed = inviteInputSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return fail(400, "Invalid input", "invalid_input");
-  const { workspaceId, email, role } = parsed.data;
+  const { workspaceId, role } = parsed.data;
+  const email = normalizeEmail(parsed.data.email);
 
-  // 1. Authorize AS THE CALLER before touching the service role.
+  const { data: allowedRate } = await caller.rpc("consume_rate_limit", { bucket: "invite-member", max_hits: INVITES_PER_HOUR, window_seconds: 3600 });
+  if (!allowedRate) return fail(429, "Too many invitations. Try again later.", "rate_limited");
+
   const { data: allowed } = await caller.rpc("authorize", { workspace_id: workspaceId, permission: "members.manage" });
   if (!allowed) return fail(403, "You cannot manage members of this workspace", "forbidden");
 
-  // 2. Elevated step: find the account.
-  const admin = serviceClient();
-  const { data: profile } = await admin.from("profiles").select("id").ilike("email", email).maybeSingle();
-  if (!profile) return fail(404, "No account uses that email yet", "no_account");
+  // Everything below runs AS THE CALLER: RLS stays the last word, and no service role is needed.
+  // An owner can see co-members' profiles, so this reveals nothing they could not already see.
+  // Exact match (eq), never ilike: `_` and `%` are ordinary characters in an email.
+  const { data: existing } = await caller.from("workspace_members")
+    .select("user_id, profiles!inner(email)").eq("workspace_id", workspaceId).eq("profiles.email", email).limit(1);
+  if (existing?.length) return fail(409, "Already a member", "already_member");
 
-  // 3. Write AS THE CALLER, so RLS is still the last word.
-  const { error } = await caller.from("workspace_members").insert({ workspace_id: workspaceId, user_id: profile.id, role });
-  if (error?.code === "23505") return fail(409, "Already a member", "already_member");
-  if (error) return fail(400, error.message);
+  const token = randomToken();
+  await caller.from("invitations").delete().eq("workspace_id", workspaceId).eq("email", email).is("accepted_at", null);
+  const { data: invitation, error } = await caller.from("invitations")
+    .insert({ workspace_id: workspaceId, email, role, token_hash: await sha256Hex(token) }).select("id").single();
+  if (error || !invitation) {
+    log("warn", "invite_insert_failed", { requestId, code: error?.code });
+    return fail(400, "Could not create the invitation", "invite_failed");
+  }
 
-  return ok({ emailed: await sendInviteEmail(email) });
-});
+  const siteUrl = Deno.env.get("SITE_URL") ?? "http://127.0.0.1:5173";
+  const emailed = await sendInviteEmail(email, inviteLink(siteUrl, invitation.id, token));
+  return ok({ invited: true, emailed, expiresInDays: INVITE_TTL_DAYS });
+}));
 
-async function sendInviteEmail(to: string): Promise<boolean> {
+function randomToken(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+  return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function sha256Hex(text: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function sendInviteEmail(to: string, link: string): Promise<boolean> {
   const key = Deno.env.get("RESEND_API_KEY");
   if (!key) return false; // local dev: no email provider configured
   const res = await fetch("https://api.resend.com/emails", {
@@ -42,8 +64,8 @@ async function sendInviteEmail(to: string): Promise<boolean> {
     body: JSON.stringify({
       from: Deno.env.get("EMAIL_FROM") ?? "noreply@example.com",
       to,
-      subject: "You were added to a workspace",
-      text: `You now have access. Sign in at ${Deno.env.get("SITE_URL") ?? "the app"}.`,
+      subject: "You're invited to a workspace",
+      text: `You've been invited to join a workspace. Sign in with this email address, then open:\n\n${link}\n\nThe link works once and expires in ${INVITE_TTL_DAYS} days. If you weren't expecting this, ignore it.`,
     }),
   });
   return res.ok;
