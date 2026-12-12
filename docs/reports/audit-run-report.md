@@ -10,7 +10,7 @@ Anything else is labelled.
 | | |
 |---|---|
 | Commits on the branch | 18 including this report (one per gap, failing tests first) |
-| Change size | 103 files, +2,716 / -155 lines; tests +642 lines across 15 files |
+| Change size | 104 files, +2,850 / -155 lines including this report; tests +642 lines across 15 files |
 | API tests in CI | 138 of 139 passed on `6d82a13`. The last one is fixed in `fd30c5a` (see 3.2) |
 | Local checks | `npm run check` green on every commit: typecheck, lint, unit tests, coverage, migration rules, docs |
 | Not verifiable here | API tests, Playwright and generated files: the local Supabase stack would not start (image pulls blocked), so CI was the only runner |
