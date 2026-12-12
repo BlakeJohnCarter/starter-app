@@ -2610,7 +2610,7 @@
           "Edge functions"
         ],
         "summary": "Remove storage objects whose attachment rows were deleted (scheduled job)",
-        "description": "Service role only (Authorization: *** role key>). Empties storage_deletion_queue in batches of 100. See docs/operations.md.",
+        "description": "Service role only: send the service role key as the bearer token. Empties storage_deletion_queue in batches of 100. See docs/operations.md.",
         "security": [
           {
             "bearer": []

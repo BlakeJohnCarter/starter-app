@@ -89,7 +89,7 @@ spec.paths["/functions/v1/attachments-cleanup"] = {
   post: {
     tags: ["Edge functions"],
     summary: "Remove storage objects whose attachment rows were deleted (scheduled job)",
-    description: "Service role only (Authorization: Bearer <service role key>). Empties storage_deletion_queue in batches of 100. See docs/operations.md.",
+    description: "Service role only: send the service role key as the bearer token. Empties storage_deletion_queue in batches of 100. See docs/operations.md.",
     security: [{ bearer: [] }],
     responses: { 200: { description: "Batch removed" }, 403: { description: "Not the service role" } },
   },
