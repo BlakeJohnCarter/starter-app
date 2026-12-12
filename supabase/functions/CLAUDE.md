@@ -3,7 +3,7 @@
 Only for: secrets, outside services, service-role steps, cron, webhooks, MCP. **Not** for plain
 reads or single-table writes — those are PostgREST + RLS.
 
-Shape (copy `invite-member/`):
+Shape (copy `invitations/`). Name a function after the resource it serves (`invitations`, not `invite-member`); POST that creates answers 201 via `created()`, a wrong method answers `methodNotAllowed("POST")`:
 0. `Deno.serve(withHandler("<name>", async (req, ctx) => …))`: CORS allow-list, `x-request-id`, one JSON log line,
    500 without a stack trace. Never set CORS headers by hand.
 1. Reject wrong methods with 405.

@@ -1,14 +1,14 @@
-// POST { workspaceId, email, role } -> creates a pending invitation and emails the invitee a link.
+// POST /functions/v1/invitations { workspaceId, email, role } -> 201, creates a pending invitation and emails the invitee a link.
 // Membership happens only when the invitee accepts (accept_invitation), signed in with that email.
 // The answer is the same whether or not the email has an account, so it cannot be used to find
 // out who has signed up. See docs/decisions/0005-consent-based-invitations.md.
 import { inviteInputSchema } from "../_shared/domain/notes.ts";
 import { INVITE_TTL_DAYS, INVITES_PER_HOUR, inviteLink, normalizeEmail } from "../_shared/domain/invitations.ts";
-import { fail, log, ok, withHandler } from "../_shared/http.ts";
+import { created, fail, log, methodNotAllowed, withHandler } from "../_shared/http.ts";
 import { requireUser, userClient } from "../_shared/supabase.ts";
 
-Deno.serve(withHandler("invite-member", async (req, { requestId }) => {
-  if (req.method !== "POST") return fail(405, "Method not allowed", "method_not_allowed");
+Deno.serve(withHandler("invitations", async (req, { requestId }) => {
+  if (req.method !== "POST") return methodNotAllowed("POST");
 
   const caller = userClient(req);
   if (!(await requireUser(caller))) return fail(401, "Sign in first", "unauthenticated");
@@ -18,7 +18,7 @@ Deno.serve(withHandler("invite-member", async (req, { requestId }) => {
   const { workspaceId, role } = parsed.data;
   const email = normalizeEmail(parsed.data.email);
 
-  const { data: allowedRate, error: rateError } = await caller.rpc("consume_rate_limit", { bucket: "invite-member", max_hits: INVITES_PER_HOUR, window_seconds: 3600 });
+  const { data: allowedRate, error: rateError } = await caller.rpc("consume_rate_limit", { bucket: "invitations", max_hits: INVITES_PER_HOUR, window_seconds: 3600 });
   if (rateError) throw new Error(`rate limit check failed: ${rateError.message}`); // 500, not a fake 429
   if (!allowedRate) return fail(429, "Too many invitations. Try again later.", "rate_limited");
 
@@ -43,7 +43,7 @@ Deno.serve(withHandler("invite-member", async (req, { requestId }) => {
 
   const siteUrl = Deno.env.get("SITE_URL") ?? "http://127.0.0.1:5173";
   const emailed = await sendInviteEmail(email, inviteLink(siteUrl, invitation.id, token));
-  return ok({ invited: true, emailed, expiresInDays: INVITE_TTL_DAYS });
+  return created({ invited: true, emailed, expiresInDays: INVITE_TTL_DAYS });
 }));
 
 function randomToken(): string {

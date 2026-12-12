@@ -48,9 +48,9 @@ After each deploy, check CORS against the hosted project. The local stack can't 
 `Access-Control-Allow-Origin: *` to every function response.
 
 ```bash
-curl -si -X OPTIONS https://<ref>.supabase.co/functions/v1/invite-member -H "Origin: https://app.example.com" | grep -i allow-origin
+curl -si -X OPTIONS https://<ref>.supabase.co/functions/v1/invitations -H "Origin: https://app.example.com" | grep -i allow-origin
 # expect: access-control-allow-origin: https://app.example.com
-curl -si -X OPTIONS https://<ref>.supabase.co/functions/v1/invite-member -H "Origin: https://evil.example" | grep -i allow-origin
+curl -si -X OPTIONS https://<ref>.supabase.co/functions/v1/invitations -H "Origin: https://evil.example" | grep -i allow-origin
 # expect: no output
 ```
 

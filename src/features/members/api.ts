@@ -39,7 +39,7 @@ export async function revokeInvitation(id: string) {
 
 /** Edge function: creates the invitation and emails the link (needs the email provider's secret). */
 export async function inviteMember(input: InviteInput) {
-  const { data, error } = await supabase.functions.invoke<{ success: boolean; error?: string }>("invite-member", { body: input });
+  const { data, error } = await supabase.functions.invoke<{ success: boolean; error?: string }>("invitations", { body: input });
   if (error) {
     const body = await (error as { context?: Response }).context?.json?.().catch(() => null);
     throw new Error(body?.error ?? error.message);

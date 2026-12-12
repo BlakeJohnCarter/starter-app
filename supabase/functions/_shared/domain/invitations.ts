@@ -1,5 +1,5 @@
 /**
- * Invitation rules shared by the invite form, the invite-member edge function and the accept page.
+ * Invitation rules shared by the invite form, the invitations edge function and the accept page.
  * The database is the authority: accept_invitation() checks the token hash, expiry and email.
  */
 import { z } from "zod";

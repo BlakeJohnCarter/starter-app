@@ -3,13 +3,13 @@
 // the object in storage_deletion_queue, and this job empties the queue. Run it on a schedule
 // (pg_cron + pg_net, see docs/operations.md) or by hand.
 import { ATTACHMENTS_BUCKET } from "../_shared/domain/attachments.ts";
-import { fail, log, ok, safeEqual, withHandler } from "../_shared/http.ts";
+import { fail, log, methodNotAllowed, ok, safeEqual, withHandler } from "../_shared/http.ts";
 import { serviceClient } from "../_shared/supabase.ts";
 
 const BATCH = 100;
 
 Deno.serve(withHandler("attachments-cleanup", async (req, { requestId }) => {
-  if (req.method !== "POST") return fail(405, "Method not allowed", "method_not_allowed");
+  if (req.method !== "POST") return methodNotAllowed("POST");
   const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
   if (!key || !safeEqual(req.headers.get("Authorization") ?? "", `Bearer ${key}`)) {
     return fail(403, "Service role only", "forbidden");

@@ -1,11 +1,16 @@
 import { corsHeaders } from "./cors.ts";
 
 /** Every edge function answers { success, error?, ...data } with a real HTTP status. */
-export function json(status: number, body: Record<string, unknown>): Response {
-  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+export function json(status: number, body: Record<string, unknown>, headers: Record<string, string> = {}): Response {
+  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", ...headers } });
 }
 
 export const ok = (data: Record<string, unknown> = {}) => json(200, { success: true, ...data });
+/** 201: a resource was created. */
+export const created = (data: Record<string, unknown> = {}) => json(201, { success: true, ...data });
+/** 405 with the Allow header HTTP requires, e.g. methodNotAllowed("POST"). */
+export const methodNotAllowed = (allow: string) =>
+  json(405, { success: false, error: "Method not allowed", code: "method_not_allowed" }, { Allow: allow });
 export const fail = (status: number, error: string, code?: string) =>
   json(status, { success: false, error, ...(code ? { code } : {}) });
 

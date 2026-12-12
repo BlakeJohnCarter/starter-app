@@ -64,7 +64,7 @@ Object.assign(spec, {
 });
 
 const schema = (s: z.ZodType) => z.toJSONSchema(s, { target: "draft-4" });
-spec.paths["/functions/v1/invite-member"] = {
+spec.paths["/functions/v1/invitations"] = {
   post: {
     tags: ["Edge functions"],
     summary: "Invite someone to a workspace by email",
@@ -72,7 +72,7 @@ spec.paths["/functions/v1/invite-member"] = {
     "x-permissions": { permission: "members.manage", roles: who("members.manage") },
     security: [{ apikey: [], bearer: [] }],
     parameters: [{ in: "body", name: "body", required: true, schema: schema(inviteInputSchema) }],
-    responses: { 200: { description: "Invitation created" }, 400: { description: "Invalid input" }, 401: { description: "Not signed in" }, 403: { description: "Not an owner" }, 405: { description: "Not POST" }, 409: { description: "Already a member" }, 429: { description: "Rate limited" } },
+    responses: { 201: { description: "Invitation created" }, 400: { description: "Invalid input" }, 401: { description: "Not signed in" }, 403: { description: "Not an owner" }, 405: { description: "Not POST" }, 409: { description: "Already a member" }, 429: { description: "Rate limited" } },
   },
 };
 spec.paths["/functions/v1/mcp"] = {

@@ -18,7 +18,7 @@ The first version let an owner add any account to a workspace: `invite-member` l
   reaches a server, proxy or access log. The database stores the hash; no role can read it over the API.
 - `accept_invitation(id, token)` succeeds only when the token hash matches, the invitation is unexpired and
   unused, and the caller is signed in with **exactly** that email. Every failure gives the same message.
-- `invite-member` answers the same for known and unknown emails. Exact match (`eq`) everywhere.
+- `POST /functions/v1/invitations` (renamed from `invite-member`, so the path names the resource) answers 201 and the same for known and unknown emails. Exact match (`eq`) everywhere.
 - `workspace_members` has no INSERT grant for `authenticated`. Members arrive only through
   `create_workspace()` (first owner) or `accept_invitation()`.
 - Inviting is rate limited (20 per owner per hour) and audited (`audit_log`).
