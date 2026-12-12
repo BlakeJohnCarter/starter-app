@@ -7,6 +7,16 @@ beforeAll(async () => {
   world = await buildWorld();
 });
 
+describe("CORS", () => {
+  it("echoes an allowed origin and never answers *", async () => {
+    const res = await fetch(functionsUrl("invite-member"), { method: "OPTIONS", headers: { Origin: "http://127.0.0.1:5173" } });
+    expect(res.headers.get("access-control-allow-origin")).toBe("http://127.0.0.1:5173");
+    const evil = await fetch(functionsUrl("invite-member"), { method: "OPTIONS", headers: { Origin: "https://evil.example" } });
+    expect(evil.headers.get("access-control-allow-origin")).not.toBe("*");
+    expect(evil.headers.get("access-control-allow-origin")).not.toBe("https://evil.example");
+  });
+});
+
 async function invite(token: string | null, body: unknown) {
   const res = await fetch(functionsUrl("invite-member"), {
     method: "POST",
@@ -23,10 +33,12 @@ async function newUserEmail() {
 }
 
 describe("POST /functions/v1/invite-member", () => {
-  it("owner: 200, and the invitee becomes a member", async () => {
+  it("owner: 200, and a pending invitation is created (membership waits for the invitee)", async () => {
     const email = await newUserEmail();
     const res = await invite(world.tokens.owner, { workspaceId: world.workspaceId, email, role: "viewer" });
     expect(res).toMatchObject({ status: 200, body: { success: true } });
+    const { data } = await serviceClient().from("invitations").select("id").eq("email", email);
+    expect(data).toHaveLength(1);
   });
 
   it.each(["editor", "viewer", "outsider", "admin"] as const)("%s: 403", async (actor) => {
@@ -45,8 +57,18 @@ describe("POST /functions/v1/invite-member", () => {
     expect(res).toMatchObject({ status: 400, body: { code: "invalid_input" } });
   });
 
-  it("unknown email: 404", async () => {
+  it("unknown email: 200, the same answer as a known one (no account enumeration)", async () => {
     const res = await invite(world.tokens.owner, { workspaceId: world.workspaceId, email: "ghost@test.local", role: "viewer" });
-    expect(res).toMatchObject({ status: 404, body: { code: "no_account" } });
+    expect(res).toMatchObject({ status: 200, body: { success: true } });
+  });
+
+  it("GET: 405", async () => {
+    const res = await fetch(functionsUrl("invite-member"), { headers: { apikey: publishableKey(), Authorization: `Bearer ${world.tokens.owner}` } });
+    expect(res.status).toBe(405);
+  });
+
+  it("every response carries a request id for log correlation", async () => {
+    const res = await fetch(functionsUrl("invite-member"), { method: "POST", headers: { apikey: publishableKey(), Authorization: `Bearer ${world.tokens.owner}` }, body: "{}" });
+    expect(res.headers.get("x-request-id")).toMatch(/^[0-9a-f-]{36}$/);
   });
 });
