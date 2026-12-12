@@ -37,6 +37,9 @@ edge-function auth check updates this file in the same pull request.
 | `notes.create` | ✅ | ✅ | — | — | — | — |
 | `notes.update` | ✅ | ✅ | — | — | — | — |
 | `notes.delete` | ✅ | ✅ | — | — | — | — |
+| `attachments.read` | ✅ | ✅ | ✅ | — | — | — |
+| `attachments.create` | ✅ | ✅ | — | — | — | — |
+| `attachments.delete` | ✅ | ✅ | — | — | — | — |
 <!-- GENERATED:matrix END -->
 
 Workspace creation is not a cell: any signed-in user may call `rpc/create_workspace` and becomes its owner.
