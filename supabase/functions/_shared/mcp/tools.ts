@@ -7,7 +7,7 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
-import { NOTE_BODY_MAX, NOTE_TITLE_MAX, notePreview } from "../domain/notes.ts";
+import { noteInputSchema, notePreview } from "../domain/notes.ts";
 
 type ToolResult = { content: { type: "text"; text: string }[]; isError?: boolean };
 
@@ -66,11 +66,8 @@ export function registerTools(server: McpServer, db: SupabaseClient) {
     "create_note",
     {
       description: "Create a note. Needs the editor or owner role in that workspace.",
-      inputSchema: {
-        workspaceId: z.uuid(),
-        title: z.string().trim().min(1).max(NOTE_TITLE_MAX),
-        body: z.string().max(NOTE_BODY_MAX).default(""),
-      },
+      // Same rules as the UI form: one schema, so they cannot drift.
+      inputSchema: { workspaceId: z.uuid(), ...noteInputSchema.shape },
     },
     async ({ workspaceId, title, body }) => {
       const { data, error } = await db.from("notes").insert({ workspace_id: workspaceId, title, body }).select("id, title").single();

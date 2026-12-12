@@ -12,5 +12,12 @@ Checklist for every migration:
 - Helpers go in schema `private`. † `SECURITY DEFINER` → `set search_path = ''` + `revoke all … from public, anon, authenticated` + narrow `grant execute`.
 - New permission? Add it to `permissions.ts` **and** the `role_permissions` seed in a new migration. `security-rules.test.ts` fails on drift.
 - New content table? Add it to `CONTENT_TABLES` in `scripts/security/check-migrations.mjs`.
+- FK to `auth.users`? Say what happens on delete (`on delete cascade` for the user's own rows, `on delete set null`
+  for content others rely on) and index the column. A bare FK makes account deletion fail.
+- Files: private bucket, path `<workspace_id>/<parent_id>/…`, storage policies call a `private.can_access_*`
+  helper that parses the path. No UPDATE/DELETE storage policies for users (ADR 0006).
+- Secrets compared in SQL (tokens): store `encode(extensions.digest(token, 'sha256'), 'hex')`, never the token,
+  and leave the hash column out of the column grants.
+- Emails: store lower-cased (CHECK) and compare with `=`. Never `like`/`ilike` on identifiers.
 
 After applying: `npm run db:reset && npm run db:types && npm run docs:api && npm run docs:matrix && npm run test:api`.

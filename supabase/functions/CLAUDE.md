@@ -3,10 +3,13 @@
 Only for: secrets, outside services, service-role steps, cron, webhooks, MCP. **Not** for plain
 reads or single-table writes — those are PostgREST + RLS.
 
-Shape (copy `invite-member/`):
-1. `preflight(req)` for CORS; reject wrong methods with 405.
+Shape (copy `invitations/`). Name a function after the resource it serves (`invitations`, not `invite-member`); POST that creates answers 201 via `created()`, a wrong method answers `methodNotAllowed("POST")`:
+0. `Deno.serve(withHandler("<name>", async (req, ctx) => …))`: CORS allow-list, `x-request-id`, one JSON log line,
+   500 without a stack trace. Never set CORS headers by hand.
+1. Reject wrong methods with 405.
 2. `const caller = userClient(req)`; `requireUser(caller)` → 401.
 3. Validate the body with the zod schema from `_shared/domain/` → 400.
+4. **Rate limit** anything that does work: `caller.rpc('consume_rate_limit', { bucket, max_hits, window_seconds })` → 429.
 4. **Authorize as the caller**: `caller.rpc('authorize', { workspace_id, permission })` → 403.
 5. Only now, if needed, `serviceClient()` for the one step the caller cannot do.
 6. Write as the caller where possible, so RLS still has the last word.
@@ -18,3 +21,5 @@ Shape (copy `invite-member/`):
   resource decides whether it gets tools; record it in `docs/mcp.md`.
 - Test first in `tests/api/edge-functions.test.ts`: one case per role, plus 400/401.
 - Secrets: `supabase secrets set NAME=value` (hosted) / `supabase/functions/.env` (local, git-ignored).
+- Service-role-only jobs (cron) check `Authorization` against `SUPABASE_SERVICE_ROLE_KEY` with `safeEqual` → 403
+  (see `attachments-cleanup/`). Logs: `log(level, event, fields)`, never bodies, tokens or emails.

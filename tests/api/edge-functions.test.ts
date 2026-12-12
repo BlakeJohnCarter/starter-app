@@ -7,8 +7,19 @@ beforeAll(async () => {
   world = await buildWorld();
 });
 
+// Locally, the Supabase CLI's gateway (Kong) runs its `cors` plugin with default settings on /functions/v1/,
+// so every response through it says "Access-Control-Allow-Origin: *" whatever the function sent. The hosted
+// gateway does not. So the allow-list rules (echo only listed origins, never "*") are unit tested in
+// supabase/functions/_shared/domain/cors.test.ts, and docs/deploy.md has a curl check against a hosted project.
+describe("CORS", () => {
+  it("never reflects an unlisted origin back", async () => {
+    const evil = await fetch(functionsUrl("invitations"), { method: "OPTIONS", headers: { Origin: "https://evil.example" } });
+    expect(evil.headers.get("access-control-allow-origin")).not.toBe("https://evil.example");
+  });
+});
+
 async function invite(token: string | null, body: unknown) {
-  const res = await fetch(functionsUrl("invite-member"), {
+  const res = await fetch(functionsUrl("invitations"), {
     method: "POST",
     headers: { "Content-Type": "application/json", apikey: publishableKey(), Authorization: `Bearer ${token ?? publishableKey()}` },
     body: JSON.stringify(body),
@@ -22,11 +33,13 @@ async function newUserEmail() {
   return email;
 }
 
-describe("POST /functions/v1/invite-member", () => {
-  it("owner: 200, and the invitee becomes a member", async () => {
+describe("POST /functions/v1/invitations", () => {
+  it("owner: 201, and a pending invitation is created (membership waits for the invitee)", async () => {
     const email = await newUserEmail();
     const res = await invite(world.tokens.owner, { workspaceId: world.workspaceId, email, role: "viewer" });
-    expect(res).toMatchObject({ status: 200, body: { success: true } });
+    expect(res).toMatchObject({ status: 201, body: { success: true } });
+    const { data } = await serviceClient().from("invitations").select("id").eq("email", email);
+    expect(data).toHaveLength(1);
   });
 
   it.each(["editor", "viewer", "outsider", "admin"] as const)("%s: 403", async (actor) => {
@@ -45,8 +58,19 @@ describe("POST /functions/v1/invite-member", () => {
     expect(res).toMatchObject({ status: 400, body: { code: "invalid_input" } });
   });
 
-  it("unknown email: 404", async () => {
+  it("unknown email: 201, the same answer as a known one (no account enumeration)", async () => {
     const res = await invite(world.tokens.owner, { workspaceId: world.workspaceId, email: "ghost@test.local", role: "viewer" });
-    expect(res).toMatchObject({ status: 404, body: { code: "no_account" } });
+    expect(res).toMatchObject({ status: 201, body: { success: true } });
+  });
+
+  it("GET: 405, and says which method is allowed", async () => {
+    const res = await fetch(functionsUrl("invitations"), { headers: { apikey: publishableKey(), Authorization: `Bearer ${world.tokens.owner}` } });
+    expect(res.status).toBe(405);
+    expect(res.headers.get("allow")).toBe("POST");
+  });
+
+  it("every response carries a request id for log correlation", async () => {
+    const res = await fetch(functionsUrl("invitations"), { method: "POST", headers: { apikey: publishableKey(), Authorization: `Bearer ${world.tokens.owner}` }, body: "{}" });
+    expect(res.headers.get("x-request-id")).toMatch(/^[0-9a-f-]{36}$/);
   });
 });

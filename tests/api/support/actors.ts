@@ -28,8 +28,11 @@ export const serviceClient = (): Db => createClient<Database>(cfg().url, cfg().s
 export const anonClient = (): Db => createClient<Database>(cfg().url, cfg().publishableKey, opts);
 export const functionsUrl = (name: string) => `${cfg().url}/functions/v1/${name}`;
 export const publishableKey = () => cfg().publishableKey;
+/** The legacy service_role JWT: what edge functions see as SUPABASE_SERVICE_ROLE_KEY. */
+export const serviceRoleJwt = () => cfg().serviceRoleJwt;
 
-async function makeUser(service: Db, label: string) {
+/** A fresh confirmed user with a signed-in client. Unique email per call. */
+export async function makeUser(service: Db, label: string) {
   const email = `${label}-${crypto.randomUUID().slice(0, 8)}@test.local`;
   const { data, error } = await service.auth.admin.createUser({ email, password: PASSWORD, email_confirm: true });
   if (error) throw error;
@@ -64,6 +67,24 @@ export async function buildWorld(): Promise<World> {
     workspaceId,
     roleOf: (actor) => roles[actor] ?? null,
   };
+}
+
+/** sha256 hex, the same digest the database stores for invitation tokens. */
+export async function sha256Hex(text: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** A pending invitation written with the service role, so a test knows the token. */
+export async function seedInvitation(service: Db, opts: { workspaceId: string; email: string; role: "viewer" | "editor"; invitedBy: string; expiresAt?: string }) {
+  const token = `${crypto.randomUUID()}${crypto.randomUUID()}`.replace(/-/g, "");
+  const { data } = await check(
+    service.from("invitations").insert({
+      workspace_id: opts.workspaceId, email: opts.email.toLowerCase(), role: opts.role, invited_by: opts.invitedBy,
+      token_hash: await sha256Hex(token), ...(opts.expiresAt ? { expires_at: opts.expiresAt } : {}),
+    }).select("id").single(),
+  );
+  return { id: data!.id, token };
 }
 
 export async function check<T extends { error: { message: string } | null }>(p: PromiseLike<T>): Promise<T> {
