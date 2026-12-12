@@ -44,6 +44,16 @@ supabase secrets set --project-ref <ref> \
 `ALLOWED_ORIGINS` is a comma-separated allow-list. Unset, functions accept only the local dev server.
 Never `*`. Then schedule `attachments-cleanup` (`docs/operations.md`).
 
+After each deploy, check CORS against the hosted project. The local stack can't show this: its gateway adds
+`Access-Control-Allow-Origin: *` to every function response.
+
+```bash
+curl -si -X OPTIONS https://<ref>.supabase.co/functions/v1/invite-member -H "Origin: https://app.example.com" | grep -i allow-origin
+# expect: access-control-allow-origin: https://app.example.com
+curl -si -X OPTIONS https://<ref>.supabase.co/functions/v1/invite-member -H "Origin: https://evil.example" | grep -i allow-origin
+# expect: no output
+```
+
 ## Branch protection (do once)
 
 GitHub → Settings → Branches → `main`: require a pull request, require status checks
