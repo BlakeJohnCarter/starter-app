@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
 
+# gitleaks-action lists the PR's commits, which needs pull-requests: read.
+permissions:
+  contents: read
+  pull-requests: read
+
 jobs:
   security:
     runs-on: ubuntu-latest

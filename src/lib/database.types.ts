@@ -29,10 +29,10 @@ export type Database = {
                   }
                   ComputedFields: never
                   Insert: {
-                    "action": string,"actor_id"?: string | null,"at"?: string,"id"?: number,"new_row"?: Json | null,"old_row"?: Json | null,"table_name": string,"workspace_id"?: string | null
+                    "action": string,"actor_id"?: string | null,"at"?: string,"id"?: never,"new_row"?: Json | null,"old_row"?: Json | null,"table_name": string,"workspace_id"?: string | null
                   }
                   Update: {
-                    "action"?: string,"actor_id"?: string | null,"at"?: string,"id"?: number,"new_row"?: Json | null,"old_row"?: Json | null,"table_name"?: string,"workspace_id"?: string | null
+                    "action"?: string,"actor_id"?: string | null,"at"?: string,"id"?: never,"new_row"?: Json | null,"old_row"?: Json | null,"table_name"?: string,"workspace_id"?: string | null
                   }
                   Relationships: [
                     
@@ -63,6 +63,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"note_attachments": {
+                  Row: {
+                    "content_type": string,"created_at": string,"created_by": string | null,"file_name": string,"id": string,"note_id": string,"object_path": string,"size_bytes": number,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content_type": string,"created_at"?: string,"created_by"?: string | null,"file_name": string,"id"?: string,"note_id": string,"object_path": string,"size_bytes": number,"workspace_id": string
+                  }
+                  Update: {
+                    "content_type"?: string,"created_at"?: string,"created_by"?: string | null,"file_name"?: string,"id"?: string,"note_id"?: string,"object_path"?: string,"size_bytes"?: number,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "note_attachments_note_id_workspace_id_fkey"
+      columns: ["note_id","workspace_id"]
+isOneToOne: false
+      referencedRelation: "notes"
+      referencedColumns: ["id","workspace_id"]
+    }
+                  ]
                 },"notes": {
                   Row: {
                     "body": string,"created_at": string,"created_by": string | null,"id": string,"title": string,"updated_at": string,"workspace_id": string
@@ -87,26 +107,6 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "workspaces"
       referencedColumns: ["id"]
-    }
-                  ]
-                },"note_attachments": {
-                  Row: {
-                    "content_type": string,"created_at": string,"created_by": string | null,"file_name": string,"id": string,"note_id": string,"object_path": string,"size_bytes": number,"workspace_id": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "content_type": string,"created_at"?: string,"created_by"?: string | null,"file_name": string,"id"?: string,"note_id": string,"object_path": string,"size_bytes": number,"workspace_id": string
-                  }
-                  Update: {
-                    "content_type"?: string,"created_at"?: string,"created_by"?: string | null,"file_name"?: string,"id"?: string,"note_id"?: string,"object_path"?: string,"size_bytes"?: number,"workspace_id"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "note_attachments_note_id_workspace_id_fkey"
-      columns: ["note_id", "workspace_id"]
-isOneToOne: false
-      referencedRelation: "notes"
-      referencedColumns: ["id", "workspace_id"]
     }
                   ]
                 },"profiles": {
@@ -157,10 +157,10 @@ isOneToOne: false
                   }
                   ComputedFields: never
                   Insert: {
-                    "bucket_id": string,"id"?: number,"object_path": string,"queued_at"?: string
+                    "bucket_id": string,"id"?: never,"object_path": string,"queued_at"?: string
                   }
                   Update: {
-                    "bucket_id"?: string,"id"?: number,"object_path"?: string,"queued_at"?: string
+                    "bucket_id"?: string,"id"?: never,"object_path"?: string,"queued_at"?: string
                   }
                   Relationships: [
                     
@@ -252,15 +252,15 @@ isOneToOne: false
 { Args: { "name": string }; Returns: string
                            },
 "delete_my_account":
-{ Args: never; Returns: undefined
+{ Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "export_my_data":
-{ Args: never; Returns: Json
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "get_invitation":
 { Args: { "invitation_id": string,"token": string }; Returns: {
-                    "email": string,"expires_at": string,"role": Database["public"]['Enums']["workspace_role"],"workspace_name": string
-                  }[]
+              "email": string,"expires_at": string,"role": Database["public"]['Enums']["workspace_role"],"workspace_name": string
+            }[]
                            }
           }
           Enums: {
