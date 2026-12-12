@@ -25,3 +25,17 @@ rules:
     languages: [typescript]
     paths: { include: [supabase/functions/mcp/, supabase/functions/_shared/mcp/] }
     pattern: serviceClient(...)
+  - id: identity-compared-with-like
+    message: >-
+      Emails and ids are compared exactly: .eq(col, value.toLowerCase()). In like/ilike, `_` and `%` are
+      wildcards, so `john_smith@x.com` matches `johnxsmith@x.com` (the PR #3 invite bug). CLAUDE.md hard rule.
+    severity: ERROR
+    languages: [typescript]
+    paths: { include: [src/, supabase/functions/, .semgrep/tests/] }
+    patterns:
+      - pattern-either:
+          - pattern: $Q.ilike("$COL", ...)
+          - pattern: $Q.like("$COL", ...)
+      - metavariable-regex:
+          metavariable: $COL
+          regex: ^(email|id|.*_id)$

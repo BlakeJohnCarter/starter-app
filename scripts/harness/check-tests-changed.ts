@@ -1,7 +1,7 @@
 /**
  * Fails when production code changed without a test changing too.
  *   node --experimental-strip-types scripts/harness/check-tests-changed.ts [base]   # CI: diff vs base
- *   node --experimental-strip-types scripts/harness/check-tests-changed.ts --working # hook: uncommitted work
+ *   node --experimental-strip-types scripts/harness/check-tests-changed.ts --working # hook: branch since main, incl. uncommitted
  * Escape hatch for a genuine no-test change: PR label `no-test-needed` (CI sets TEST_GATE_SKIP=1).
  */
 import { execFileSync } from "node:child_process";
@@ -15,8 +15,17 @@ if (process.env.TEST_GATE_SKIP === "1") {
 }
 
 const arg = process.argv[2];
+// --working: everything the branch changed since it left main, committed or not. Diffing only against HEAD
+// rejected the order CLAUDE.md asks for (commit the failing test, then write the fix).
+const forkPoint = () => {
+  try {
+    return git("merge-base", "origin/main", "HEAD")[0] ?? "HEAD";
+  } catch {
+    return "HEAD";
+  }
+};
 const files = arg === "--working"
-  ? [...new Set([...git("diff", "--name-only", "HEAD"), ...git("ls-files", "--others", "--exclude-standard")])]
+  ? [...new Set([...git("diff", "--name-only", forkPoint()), ...git("ls-files", "--others", "--exclude-standard")])]
   : git("diff", "--name-only", `${arg ?? "origin/main"}...HEAD`);
 
 const result = classify(files);
