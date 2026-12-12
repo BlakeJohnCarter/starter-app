@@ -19,8 +19,8 @@ owner asked for:
 | Swagger / API docs | `docs/api/` generated, CI fails if stale | Enforced |
 | AI clients can use the app as the user | MCP server, acts as the caller (ADR 0004) | Built; OAuth for third-party clients not built |
 | Test first | `tdd` skill, test gate in CI + Stop hook | Partly enforced: proves a test changed, not that it failed first |
-| Pull requests only | PR template, CI, CODEOWNERS | **Not enforced**: branch protection needs GitHub Pro on a private repo |
-| A safe development database | Local Supabase in Docker; staging + production hosted | Local works on a laptop; often unavailable in cloud agent sessions |
+| Pull requests only | PR template, CI, CODEOWNERS | **Not enforced**: branch protection needs GitHub Pro on a private repo (#7) |
+| A safe development database | Local Supabase in Docker; staging + production hosted | Local stack is about 5 GB of Docker images; laptop runtime #10, cloud sessions #11 |
 | Vercel hosting | `vercel.json` with security headers | Config only; not deployed yet |
 | Agents that build it the same way | Sections 3 and 4 below | In place; not yet measured |
 

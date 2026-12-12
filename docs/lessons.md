@@ -51,18 +51,17 @@ Format: **What happened** · **Why** (root cause, including the bias) · **Chang
 ### L6. A rule was broken because the tool that obeys it was missing
 - **What:** PR #3 hand-wrote `database.types.ts` because the local Supabase stack would not start. CI caught it.
 - **Why:** Pressure to finish. The rule had no "if you can't, stop and say so" branch.
-- **Changed:** Open. Proposed: CI pushes regenerated files to PR branches; a cloud setup script that starts
-  the stack (backlog, harness section).
+- **Changed:** Open: #14 (CI pushes regenerated files), #11 (cloud sessions start the stack), #10 (laptop).
 
 ### L7. A failed check posed as a refusal
 - **What:** The rate limiter's SQL error was read as "limit reached", so 17 API tests saw a plausible 429.
 - **Why:** "Fail closed" applied without separating error from refusal.
-- **Changed:** Code fixed in PR #3; principle §2.9. Open: a lint rule that an `rpc()` error is checked first.
+- **Changed:** Code fixed in PR #3; principle §2.9. Open: #16 (rule that an `rpc()` error is checked first).
 
 ### L8. Red was never observed for the API tests
 - **What:** PR #3 committed failing API tests first, but the next push cancelled the CI run, so nobody saw red.
 - **Why:** The test gate proves a test changed, not that it failed. No local stack to run it.
-- **Changed:** Open. Needs a local stack in cloud sessions, or CI that runs the test-only commit.
+- **Changed:** Open: #11 (local stack in cloud sessions), #15 (test gate).
 
 ### L9. Prose rules were added where a check was possible
 - **What:** PR #3 added "never compare emails with like/ilike" to root CLAUDE.md as prose only.

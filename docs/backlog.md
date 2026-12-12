@@ -1,55 +1,19 @@
 # Backlog
 
-What the template is missing. First audit 2026-12-09; updated 2026-12-12 after PR #3 and its review
+What the template is missing. First audit 2026-12-09; updated 2026-12-12 after PR #3 and its review; open items moved to GitHub Issues #7–#35
 ([reviews/pr-3-harness-review.md](reviews/pr-3-harness-review.md)). **P0** = bug or broken promise.
 **P1** = every product needs it, or it is dangerous to copy wrong. **P2** = add when a real product needs it.
 
 Only add to the template what a real product has needed (`principles.md` §2.10).
 
-## Open
+## Open: GitHub Issues
 
-### Owner decisions
+The open backlog lives in **GitHub Issues** (https://github.com/BlakeJohnCarter/starter-app/issues), one issue
+per item, so there is one list and it can't drift from this file. Milestones: Template, Security, Tech Debt.
+Labels: `priority:high` (P0), `priority:medium` (P1), `priority:low` (P2), `harness`, `needs-blake-decision`.
 
-| P | Item |
-|---|------|
-| P0 | GitHub Pro (or public repo) so branch protection and production approval can be enforced |
-| P0 | Issue tracker: PR #1 (Linear) or PR #2 (GitHub Issues). Both open, they conflict |
-| P1 | Supabase staging + production projects, GitHub environment secrets; Vercel project |
-
-### Harness and context engineering
-
-| P | Item | Why |
-|---|------|-----|
-| P0 | **Local Supabase in cloud agent sessions** (setup script or cached images) | Root cause of lessons L6 and L8 and most of PR #3's cost |
-| P0 | **Harness eval**: 20–30 real tasks run headless, graded by the repo's checks, cost recorded | Keystone from the PR #4 research. Until it runs, harness changes are guesses |
-| P1 | **No formatter** (Prettier or Biome) run on write and in `check` | Whitespace churn between agents and humans |
-| P1 | CI pushes regenerated `database.types.ts` and `docs/api/` to PR branches | So no agent hand-writes them (L6) |
-| P1 | Test gate proves "a test changed", not "a test failed first" or that it relates to the code | Review finding 3 |
-| P1 | Lint/semgrep rule: check an `rpc()` result's `error` before its `data` | L7 |
-| P1 | `lint-edited-file.sh` passes silently when `jq` is missing | Fail closed (`principles.md` §4.3) |
-| P1 | Stale-reference check for backticked paths in `*.md`, skills and comments | Two stale references survived three days |
-| P1 | Skills: `new-edge-function`, `new-mcp-tool`, `fix-bug` | Common jobs with no procedure |
-| P1 | RLS reviewer subagent (`.claude/agents/`) for migrations | CODEOWNERS is a human, and unenforced |
-| P2 | Trim root `CLAUDE.md` back to a map: rules that are now checks become one-line pointers | Grew 73 → 80 lines in PR #3 |
-| P2 | Pin `@playwright/mcp` in `.mcp.json` | Supply-chain drift |
-| P2 | `docs/product.md` stub for each product's domain context | Template has architecture context only |
-
-### Product basics
-
-| P | Item |
-|---|------|
-| P1 | Password reset flow |
-| P1 | Email confirmation "check your inbox" state after sign-up |
-| P1 | Pagination in the example (`listNotes` fetches up to 1,000 rows) |
-| P1 | Profile page: set `display_name` |
-| P1 | Workspace settings: rename and delete (RLS allows, no UI) |
-| P1 | Owners can insert invitations directly over REST, skipping the rate limit (move into a DB function) |
-| P1 | One error shape: PostgREST `{code, message}` vs edge `{success, error, code}` |
-| P2 | Incoming webhook example (Stripe-style signature check, idempotency) |
-| P2 | Magic link / Google sign-in |
-| P2 | MCP `update_note` / `delete_note` |
-| P2 | Accessibility checks (axe) in Playwright |
-| P2 | Development seed with demo users and data |
+Start with: #7 (branch protection), #10 (local Supabase on the laptop), #11 (Supabase in cloud agent
+sessions), #12 (harness eval).
 
 ## Done
 
