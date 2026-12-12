@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "zones": {
+    "core": {
+      "label": "Product truth",
+      "agent": "read",
+      "description": "What the product is and the lines agents must not cross. Only a human edits; agents and dreaming may only propose."
+    },
+    "domain": {
+      "label": "Domain knowledge",
+      "agent": "write",
+      "description": "How each part of the product works and the traps in it. Agents edit with a hash check."
+    },
+    "workflows": {
+      "label": "Workflows",
+      "agent": "write",
+      "description": "Memory procedures. Coding procedures live in .claude/skills/; decisions live in docs/decisions/."
+    },
+    "scratch": {
+      "label": "Scratchpads",
+      "agent": "write",
+      "cas": false,
+      "description": "One per session. Free to write. Dreaming reads them; delete after a dream has run."
+    }
+  },
+  "required_frontmatter": {
+    "*": ["id", "title", "description", "zone", "version", "updated", "updated_by"],
+    "workflows": ["when"]
+  },
+  "decision_statuses": ["proposed", "open", "accepted", "superseded", "rejected"],
+  "limits": {
+    "description_max": 160,
+    "max_lines": { "core": 80, "domain": 120, "workflows": 80, "scratch": 200 },
+    "scratch_days": 14
+  },
+  "lock": { "stale_ms": 30000, "wait_ms": 5000 },
+  "guard": {
+    "agent_commit_markers": ["^Claude-Session:", "^Co-Authored-By: Claude", "^Co-authored-by: Claude"]
+  },
+  "dream": {
+    "runner": "claude",
+    "lookback_days": 7,
+    "min_sessions_for_mistake": 2,
+    "max_clusters": 40,
+    "max_proposals": 10,
+    "transcript_dir_pattern": "starter-app"
+  },
+  "verify": {
+    "path_prefixes": ["src", "supabase", "docs", "scripts", "tests", "e2e", ".claude", ".github"]
+  }
+}

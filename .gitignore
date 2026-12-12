@@ -11,3 +11,8 @@ supabase/.branches
 *.tsbuildinfo
 .DS_Store
 supabase/functions/.sandbox-ca.pem
+
+# Agent memory: local lock, object cache and raw dream runs (they quote transcripts)
+memory/.lock
+memory/.objects/
+memory/dreams/runs/

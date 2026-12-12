@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "forevershared/memory/ledger-entry",
+  "title": "One line of memory/log/changes.jsonl",
+  "type": "object",
+  "required": ["ts", "path", "op", "actor", "reason", "base", "hash"],
+  "properties": {
+    "ts": { "type": "string", "format": "date-time" },
+    "path": { "type": "string", "pattern": "^memory/" },
+    "op": { "enum": ["seed", "create", "update", "record", "rollback", "dream-apply"] },
+    "actor": { "type": "string", "pattern": "^(human|agent:[a-z0-9._-]+)$" },
+    "session": { "type": ["string", "null"] },
+    "reason": { "type": "string", "minLength": 1 },
+    "base": { "type": "string", "description": "sha256 before the change, 'new' or 'unknown'" },
+    "hash": { "type": "string", "description": "sha256 after the change" },
+    "version": { "type": ["integer", "null"] }
+  }
+}

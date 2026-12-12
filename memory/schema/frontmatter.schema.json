@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "forevershared/memory/frontmatter",
+  "title": "Memory file frontmatter",
+  "description": "Flat keys only (scalars and [a, b] lists) so any tool can parse it. version, updated, updated_by and source are stamped by `mem write`.",
+  "type": "object",
+  "required": ["id", "title", "description", "zone", "version", "updated", "updated_by"],
+  "properties": {
+    "id": { "type": "string" },
+    "title": { "type": "string" },
+    "description": { "type": "string", "maxLength": 160, "description": "Shown in INDEX.md; decides whether an agent opens the file" },
+    "zone": { "enum": ["core", "decisions", "domain", "workflows", "scratch"] },
+    "version": { "type": "integer", "minimum": 1 },
+    "updated": { "type": "string", "format": "date" },
+    "updated_by": { "type": "string", "pattern": "^(human|agent:[a-z0-9._-]+)$" },
+    "source": { "type": "string", "description": "Session id/URL or dream:<run-id>" },
+    "tags": { "type": "array", "items": { "type": "string" } },
+    "review_by": { "type": "string", "format": "date", "description": "verify and dreaming flag the file after this date" },
+    "when": { "type": "string", "description": "workflows only: the trigger an agent matches against" },
+    "status": { "enum": ["proposed", "open", "accepted", "superseded", "rejected"], "description": "decisions only" }
+  },
+  "allOf": [
+    { "if": { "properties": { "zone": { "const": "workflows" } } }, "then": { "required": ["when"] } },
+    { "if": { "properties": { "zone": { "const": "decisions" } } }, "then": { "required": ["status"] } }
+  ]
+}

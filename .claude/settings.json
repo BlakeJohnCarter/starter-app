@@ -20,10 +20,22 @@
       "Bash(git push --force:*)",
       "Bash(git push origin main:*)",
       "Read(./.env)",
-      "Read(./.env.*)"
+      "Read(./.env.*)",
+      "Edit(memory/core/**)",
+      "Write(memory/core/**)",
+      "Edit(memory/log/**)",
+      "Write(memory/log/**)",
+      "Bash(npm run dream -- apply:*)",
+      "Bash(node scripts/memory/dream.mjs apply:*)"
     ]
   },
   "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/memory-guard.mjs", "timeout": 10 }]
+      }
+    ],
     "PostToolUse": [
       {
         "matcher": "Edit|Write|MultiEdit",

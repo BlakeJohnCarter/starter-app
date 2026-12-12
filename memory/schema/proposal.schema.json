@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "forevershared/memory/proposal",
+  "title": "A gated dream proposal (memory/dreams/proposals/<run>.json → proposals[])",
+  "type": "object",
+  "required": ["id", "kind", "target", "op", "rationale", "evidence", "prevalence", "confidence", "base_hash", "status"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9-]{3,40}$" },
+    "kind": { "enum": ["recurring_mistake", "stale_fact", "missing_instruction", "contradiction", "prune"] },
+    "target": { "type": "string", "pattern": "^memory/(core|decisions|domain|workflows)/.+\\.md$" },
+    "protected": { "type": "boolean" },
+    "op": { "enum": ["replace", "append", "create"] },
+    "old": { "type": "string", "description": "replace: must occur exactly once in the target" },
+    "new": { "type": "string" },
+    "text": { "type": "string", "description": "append" },
+    "content": { "type": "string", "description": "create: full file with frontmatter" },
+    "rationale": { "type": "string" },
+    "evidence": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^E\\d+$" } },
+    "prevalence": {
+      "type": "object",
+      "required": ["sessions", "occurrences"],
+      "properties": { "sessions": { "type": "integer" }, "occurrences": { "type": "integer" } }
+    },
+    "confidence": { "enum": ["low", "medium", "high"] },
+    "base_hash": { "type": "string", "description": "Target hash when the dream ran; apply re-checks it" },
+    "status": { "enum": ["pending", "applied", "conflict", "rejected", "failed", "rejected_by_gate"] },
+    "result": { "type": "string" },
+    "decided": { "type": "string", "format": "date-time" }
+  }
+}

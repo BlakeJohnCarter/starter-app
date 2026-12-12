@@ -22,10 +22,23 @@ jobs:
       - run: npm run security:migrations
       - run: npm run docs:matrix:check
       - run: npm run docs:check-links
+      - run: npm run memory:verify
       - run: npm run build
         env:
           VITE_SUPABASE_URL: http://127.0.0.1:54321
           VITE_SUPABASE_PUBLISHABLE_KEY: ci-build-placeholder
+
+  memory-guard:
+    # Agent-authored commits (Claude-Session / Co-Authored-By: Claude trailers) may not touch
+    # memory/core/. A human commits those, or a dream apply committed with "Memory-Approved-By: human".
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/memory/mem.mjs guard --range "origin/${{ github.base_ref }}..HEAD"
 
   api-and-e2e:
     runs-on: ubuntu-latest
