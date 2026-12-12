@@ -29,7 +29,7 @@ Principles used here:
    the same PR as the code.
 3. **One source of truth.** `permissions.ts` generates the access matrix and is drift-tested against
    the database. Docs that are generated cannot go stale.
-4. **Every rule that can be a check is a check** (see the harness). Prose is for *why* and for judgement
+4. **Every rule that can be a check should be a check** (see the harness; `lessons.md` L9). Prose is for *why* and for judgement
    calls only.
 5. **Decisions are recorded** (`docs/decisions/`), so an agent does not "fix" a deliberate choice
    (e.g. live role lookups instead of JWT claims).
@@ -39,14 +39,16 @@ Principles used here:
 ```
 agent edits a file
   └─ PostToolUse hook  (.claude/hooks/lint-edited-file.sh)   ~2s   ESLint on that file → errors back to the agent
+agent runs a command
+  └─ PreToolUse guard  (.claude/hooks/guard-command.mjs)      <1s   blocks push to main, force push, hosted db push/link, reading .env
+  └─ permissions       (.claude/settings.json)                      allow list (no prompts) / deny list
 agent tries to finish its turn
-  └─ Stop hook         (.claude/hooks/stop-checks.sh)        ~20s  typecheck + migration rules → keep working if red
-agent runs commands
-  └─ permissions       (.claude/settings.json)                      allow list (no prompts) / deny list (db push, link, force-push, .env)
+  └─ Stop hook         (.claude/hooks/stop-checks.sh)        ~30s  typecheck, migration rules, test gate, unit tests → keep working if red
 agent opens a PR
   └─ CI                (.github/workflows/ci.yml, security.yml)     everything, incl. endpoint-per-role + Playwright, gitleaks, semgrep
 merge
   └─ CODEOWNERS + branch protection                                 a human reviews access + schema changes
+                                                                    NOT ENFORCED: branch protection needs GitHub Pro on a private repo
 deploy
   └─ deploy-db.yml                                                  staging on merge; production by manual dispatch + approval
 ```
@@ -69,4 +71,5 @@ change → run the layer → `npm run check` → regenerate docs → commit test
 
 ## Known gaps
 
-Tracked in [backlog.md](backlog.md#harness-and-context-engineering).
+Tracked in [backlog.md](backlog.md#harness-and-context-engineering). What went wrong so far: [lessons.md](lessons.md).
+The principles behind all of this: [principles.md](principles.md).

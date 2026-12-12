@@ -1,82 +1,69 @@
 # Backlog
 
-What the template is missing, from the audit of 2026-12-09. **P0** = bug or broken promise, fix now.
+What the template is missing. First audit 2026-12-09; updated 2026-12-12 after PR #3 and its review
+([reviews/pr-3-harness-review.md](reviews/pr-3-harness-review.md)). **P0** = bug or broken promise.
 **P1** = every product needs it, or it is dangerous to copy wrong. **P2** = add when a real product needs it.
 
-Rule of thumb: only add to the template what you have needed in a real product. Everything else is a guess.
+Only add to the template what a real product has needed (`principles.md` §2.10).
 
-## Bugs
+## Open
 
-| P | Item | Where |
-|---|------|-------|
-| P0 | Invite matches with `ilike`, so `_` and `%` are wildcards: inviting `john_smith@x.com` can add `johnxsmith@x.com`. Two matches → wrong "no account" | `supabase/functions/invite-member/index.ts` |
-| P0 | `profiles.email` only set on sign-up; stale after an email change. Add an `after update of email` trigger | migration |
-| P0 | Password minimum is 8 in the client, 6 on the server (`minimum_password_length`). Server wins | `supabase/config.jsonc` |
-| P0 | Stale references: `seed.sql` → `tests/api/support/users.ts`, `tools.ts` → `tools.test.ts`. Neither exists | comments |
-| P1 | Invite response leaks whether an email has an account (404 vs 200) | `invite-member` |
-
-## Enforcement
+### Owner decisions
 
 | P | Item |
 |---|------|
-| P0 | Branch protection is unavailable on a free private repo (GitHub 403). Upgrade to Pro, or accept "PRs only" is a convention |
-| P0 | Production approval (environment required reviewers) likely also needs a paid plan for private repos — verify |
-| P1 | Supabase staging + production projects and GitHub environment secrets (deploy job fails at `supabase link`) |
-| P1 | Vercel project with Preview → staging, Production → production |
+| P0 | GitHub Pro (or public repo) so branch protection and production approval can be enforced |
+| P0 | Issue tracker: PR #1 (Linear) or PR #2 (GitHub Issues). Both open, they conflict |
+| P1 | Supabase staging + production projects, GitHub environment secrets; Vercel project |
 
-## Product basics
+### Harness and context engineering
+
+| P | Item | Why |
+|---|------|-----|
+| P0 | **Local Supabase in cloud agent sessions** (setup script or cached images) | Root cause of lessons L6 and L8 and most of PR #3's cost |
+| P0 | **Harness eval**: 20–30 real tasks run headless, graded by the repo's checks, cost recorded | Keystone from the PR #4 research. Until it runs, harness changes are guesses |
+| P1 | **No formatter** (Prettier or Biome) run on write and in `check` | Whitespace churn between agents and humans |
+| P1 | CI pushes regenerated `database.types.ts` and `docs/api/` to PR branches | So no agent hand-writes them (L6) |
+| P1 | Test gate proves "a test changed", not "a test failed first" or that it relates to the code | Review finding 3 |
+| P1 | Lint/semgrep rule: check an `rpc()` result's `error` before its `data` | L7 |
+| P1 | `lint-edited-file.sh` passes silently when `jq` is missing | Fail closed (`principles.md` §4.3) |
+| P1 | Stale-reference check for backticked paths in `*.md`, skills and comments | Two stale references survived three days |
+| P1 | Skills: `new-edge-function`, `new-mcp-tool`, `fix-bug` | Common jobs with no procedure |
+| P1 | RLS reviewer subagent (`.claude/agents/`) for migrations | CODEOWNERS is a human, and unenforced |
+| P2 | Trim root `CLAUDE.md` back to a map: rules that are now checks become one-line pointers | Grew 73 → 80 lines in PR #3 |
+| P2 | Pin `@playwright/mcp` in `.mcp.json` | Supply-chain drift |
+| P2 | `docs/product.md` stub for each product's domain context | Template has architecture context only |
+
+### Product basics
 
 | P | Item |
 |---|------|
 | P1 | Password reset flow |
-| P1 | Email confirmation: "check your inbox" state after sign-up (hosted projects confirm by default) |
-| P1 | Route `errorElement` / error boundary — a render error shows a blank page today |
-| P1 | Pagination in the example (`listNotes` fetches every row; whatever is copied will grow) |
-| P1 | Profile page: set `display_name` (column + grant exist, no UI) |
+| P1 | Email confirmation "check your inbox" state after sign-up |
+| P1 | Pagination in the example (`listNotes` fetches up to 1,000 rows) |
+| P1 | Profile page: set `display_name` |
 | P1 | Workspace settings: rename and delete (RLS allows, no UI) |
+| P1 | Owners can insert invitations directly over REST, skipping the rate limit (move into a DB function) |
+| P1 | One error shape: PostgREST `{code, message}` vs edge `{success, error, code}` |
+| P2 | Incoming webhook example (Stripe-style signature check, idempotency) |
 | P2 | Magic link / Google sign-in |
-| P2 | Account deletion |
-| P2 | Invite people without an account (pending invitations + accept link) |
-| P2 | MCP `update_note` / `delete_note` tools |
-
-## Patterns the template should show once
-
-| P | Item |
-|---|------|
-| P1 | Incoming webhook (e.g. Stripe): signature check, `verify_jwt: false`, idempotency, service role. Most dangerous to get wrong |
-| P1 | Error tracking (Sentry or similar) in browser and edge functions |
-| P1 | Rate limiting on edge functions and MCP |
-| P2 | File uploads: Storage buckets with RLS by workspace |
-| P2 | Background / scheduled jobs (pg_cron or queues) |
-| P2 | Audit log (role changes, deletes) |
-| P2 | Realtime, if used (its access rules differ) |
-
-## Operations
-
-| P | Item |
-|---|------|
-| P1 | Dependabot or Renovate |
-| P1 | Backups and rollback plan (migrations are forward-only) in `docs/deploy.md` |
-| P1 | Development seed: demo users and data so a fresh clone has something to click |
+| P2 | MCP `update_note` / `delete_note` |
 | P2 | Accessibility checks (axe) in Playwright |
-| P2 | `.nvmrc` / `engines` pin matching CI (Node 22) |
+| P2 | Development seed with demo users and data |
 
-## Harness and context engineering
+## Done
 
-See [harness.md](harness.md) for how the setup works.
-
-| P | Item | Why |
-|---|------|-----|
-| P0 | **No formatter.** No Prettier (or Biome) and nothing formats on write. Diffs fill with whitespace churn and agents and humans reformat each other | Add Prettier, run it in the PostToolUse hook and `check` |
-| P1 | **Cloud sessions start cold.** No environment setup script, so every cloud session re-runs `npm ci`, `supabase start`, `env:local` by hand (or skips the API tests) | Add a setup script / SessionStart hook |
-| P1 | **Hooks fail open.** If `jq` or `node_modules` is missing the hooks silently exit 0 and nothing is checked | Exit 2 with "run npm ci" when a dependency is missing |
-| P1 | **Stop hook skips lint and unit tests.** Only typecheck + migration rules; the agent can finish with failing `npm test` | Add `npm test` (fast) to the Stop hook |
-| P1 | **Deny list is bypassable** (`git push -u origin main`, `supabase db push` without `npx`, `cat .env`) | Add the obvious variants; rely on server-side protection for real |
-| P1 | **Stale-reference check covers Markdown links only.** File paths in code comments and skills are not checked (two stale ones found) | Extend `docs:check-links` to backticked paths in `*.md`, `SKILL.md` and comments |
-| P1 | **Missing skills** for common jobs: `new-edge-function`, `new-mcp-tool`, `fix-bug` (reproduce in a test first) | Short procedures, like the existing three |
-| P1 | **No review agent for access changes.** CODEOWNERS asks a human, but nothing checks RLS / grants / `SECURITY DEFINER` before the PR | A `.claude/agents/rls-reviewer.md` subagent with the migration checklist |
-| P2 | **`.mcp.json` pins `@playwright/mcp@latest`** — supply-chain and drift risk | Pin a version |
-| P2 | **Root `CLAUDE.md` doesn't say when to use the MCP tools** (Playwright to verify UI, supabase-local to inspect data) | One line each |
-| P2 | **No lessons log.** Mistakes agents make repeatedly have nowhere to go except more rules in `CLAUDE.md` | `docs/lessons.md`; promote a lesson to a check when it repeats |
-| P2 | **No way to measure the harness.** Nothing tells you whether agents actually follow the rules | A few scripted tasks ("add a tasks resource") run periodically; count rule violations and CI loops |
-| P2 | **Product context missing.** The template has architecture context but no slot for domain context (glossary, users, what matters) | `docs/product.md` stub that each product fills in |
+| Item | Where |
+|------|-------|
+| Invite `ilike` wildcard bug → consent-based invitations | PR #3 (ADR 0005) |
+| Error boundary, Sentry, JSON logs with request ids | PR #3 |
+| Rate limits on edge functions and MCP; CORS allow-list | PR #3 |
+| Storage example, audit log, data export, account deletion, privacy page | PR #3 |
+| Dependabot, `.nvmrc`, restore runbook (`docs/operations.md`) | PR #3 |
+| Stop hook runs unit tests and the test gate; PreToolUse command guard | PR #3 |
+| Guard bypasses (refspecs, `+`, `-C`, other `.env` readers); guard no longer needs `jq` | This review |
+| Stop-hook test gate blocked the "commit the failing test first" order | This review |
+| `ilike` on emails/ids is a semgrep rule with a test, not prose | This review |
+| Password rule shared by client and server, drift-tested against config | This review |
+| Stale references in `seed.sql` and `mcp/tools.ts`; duplicate step number in `supabase/functions/CLAUDE.md` | This review |
+| One entry page for principles (`principles.md`) and a lessons log (`lessons.md`) | This review |

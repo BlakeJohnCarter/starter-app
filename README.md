@@ -23,7 +23,9 @@ npm run check:full        # typecheck, lint, unit, migration rules, endpoint-per
 
 ## Read next
 
+- [docs/principles.md](docs/principles.md) — **start here**: the brief, engineering principles, how agents are set up
 - [CLAUDE.md](CLAUDE.md) — how work is done here (also for AI agents)
+- [docs/lessons.md](docs/lessons.md) — what went wrong and what changed
 - [docs/access-matrix.md](docs/access-matrix.md) — who can do what
 - [docs/testing.md](docs/testing.md) — the TDD loop, endpoint tests, Swagger
 - [docs/environments.md](docs/environments.md) — local, CI, staging, production databases

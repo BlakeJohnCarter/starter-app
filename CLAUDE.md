@@ -1,6 +1,8 @@
 # Starter App — agent context
 
-A template for Supabase + React products. One example resource (workspaces → members → notes)
+A template for Supabase + React products. **Start with [docs/principles.md](docs/principles.md)**: the brief,
+the engineering principles, and how this agent setup works. Before harness or process work, read `docs/lessons.md`.
+One example resource (workspaces → members → notes)
 proves every layer; copy its shape for new resources. Keep this file short: details live in
 `docs/` and in the `CLAUDE.md` next to the code they govern (they load when you work there).
 
@@ -58,7 +60,7 @@ docs/                    access-matrix.md, api/ (Swagger), architecture, testing
 - ❌ Point tests or scripts at a hosted project. They refuse anything but `127.0.0.1`.
 - ❌ Hard-code colours. Use the tokens in `src/index.css`.
 - ❌ Skip or weaken a failing test to get green. Fix the code or ask.
-- ❌ Compare emails or ids with `like`/`ilike`. Exact, lower-cased `=`.
+- ❌ Compare emails or ids with `like`/`ilike`. Exact, lower-cased `=` (semgrep).
 - ❌ Add someone to a workspace without their consent. Invitations only (ADR 0005).
 - ❌ Log request bodies, tokens or emails. Use `log()` from `_shared/http.ts` with ids.
 
