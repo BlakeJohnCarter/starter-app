@@ -119,6 +119,8 @@ create function public.consume_rate_limit(bucket text, max_hits integer, window_
 returns boolean
 language plpgsql security definer set search_path = ''
 as $$
+-- The parameter is named bucket (callers pass it by name); in ON CONFLICT that name must mean the column.
+#variable_conflict use_column
 declare
   uid uuid := (select auth.uid());
   win timestamptz;

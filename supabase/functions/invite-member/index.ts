@@ -18,7 +18,8 @@ Deno.serve(withHandler("invite-member", async (req, { requestId }) => {
   const { workspaceId, role } = parsed.data;
   const email = normalizeEmail(parsed.data.email);
 
-  const { data: allowedRate } = await caller.rpc("consume_rate_limit", { bucket: "invite-member", max_hits: INVITES_PER_HOUR, window_seconds: 3600 });
+  const { data: allowedRate, error: rateError } = await caller.rpc("consume_rate_limit", { bucket: "invite-member", max_hits: INVITES_PER_HOUR, window_seconds: 3600 });
+  if (rateError) throw new Error(`rate limit check failed: ${rateError.message}`); // 500, not a fake 429
   if (!allowedRate) return fail(429, "Too many invitations. Try again later.", "rate_limited");
 
   const { data: allowed } = await caller.rpc("authorize", { workspace_id: workspaceId, permission: "members.manage" });

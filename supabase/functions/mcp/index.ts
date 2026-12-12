@@ -18,7 +18,8 @@ Deno.serve(withHandler("mcp", async (req) => {
     return res;
   }
 
-  const { data: allowed } = await db.rpc("consume_rate_limit", { bucket: "mcp", max_hits: MCP_PER_MINUTE, window_seconds: 60 });
+  const { data: allowed, error: rateError } = await db.rpc("consume_rate_limit", { bucket: "mcp", max_hits: MCP_PER_MINUTE, window_seconds: 60 });
+  if (rateError) throw new Error(`rate limit check failed: ${rateError.message}`); // 500, not a fake 429
   if (!allowed) return fail(429, "Too many requests. Slow down.", "rate_limited");
 
   const server = new McpServer({ name: "starter-app", version: "0.1.0" });
