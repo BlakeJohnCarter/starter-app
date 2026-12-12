@@ -25,7 +25,7 @@ describe("classify(changed files)", () => {
   });
 
   it("treats edge functions and harness scripts as production code", () => {
-    expect(classify(["supabase/functions/invite-member/index.ts"]).ok).toBe(false);
+    expect(classify(["supabase/functions/invitations/index.ts"]).ok).toBe(false);
     expect(classify(["scripts/security/check-migrations.mjs"]).ok).toBe(false);
   });
 });

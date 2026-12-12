@@ -11,7 +11,7 @@ beforeAll(async () => {
 });
 
 async function invite(token: string, body: unknown) {
-  const res = await fetch(functionsUrl("invite-member"), {
+  const res = await fetch(functionsUrl("invitations"), {
     method: "POST",
     headers: { "Content-Type": "application/json", apikey: publishableKey(), Authorization: `Bearer ${token}` },
     body: JSON.stringify(body),
@@ -26,7 +26,7 @@ describe("inviting does not add anyone by itself", () => {
   it("an invite to an existing account creates a pending invitation, not a membership", async () => {
     const invitee = await makeUser(world.service, "invitee");
     const res = await invite(world.tokens.owner, { workspaceId: world.workspaceId, email: invitee.email, role: "viewer" });
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(201);
     expect(await isMember(invitee.id)).toBe(false);
     const { data } = await world.service.from("invitations").select("email, accepted_at").eq("workspace_id", world.workspaceId).eq("email", invitee.email);
     expect(data).toEqual([{ email: invitee.email, accepted_at: null }]);
@@ -36,7 +36,7 @@ describe("inviting does not add anyone by itself", () => {
     const known = await makeUser(world.service, "known");
     const a = await invite(world.tokens.owner, { workspaceId: world.workspaceId, email: known.email, role: "viewer" });
     const b = await invite(world.tokens.owner, { workspaceId: world.workspaceId, email: `nobody-${crypto.randomUUID().slice(0, 8)}@test.local`, role: "viewer" });
-    expect([a.status, b.status]).toEqual([200, 200]);
+    expect([a.status, b.status]).toEqual([201, 201]);
     expect(Object.keys(a.body).sort()).toEqual(Object.keys(b.body).sort());
   });
 
