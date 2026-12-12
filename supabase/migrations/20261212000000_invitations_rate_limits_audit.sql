@@ -4,7 +4,7 @@
 -- account with ILIKE, so `_` and `%` in an email matched other people's accounts. Membership now
 -- needs the invitee's consent: an owner creates an invitation; only someone signed in with that
 -- exact email AND holding the emailed token can turn it into a membership (accept_invitation).
--- See docs/decisions/0004-consent-based-invitations.md.
+-- See docs/decisions/0005-consent-based-invitations.md.
 
 create extension if not exists pgcrypto with schema extensions;
 

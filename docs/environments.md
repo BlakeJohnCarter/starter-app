@@ -17,7 +17,7 @@ if it is not a migration on `main`, it does not exist.
 2. Create two hosted projects in the Supabase dashboard (staging, production). Same region as your Vercel functions.
 3. In GitHub → Settings → Environments create `staging` and `production` (production: required reviewers).
    Add to each: `SUPABASE_PROJECT_REF`, `SUPABASE_DB_PASSWORD`; repository secret `SUPABASE_ACCESS_TOKEN`.
-4. Set function secrets per project: `supabase secrets set --project-ref <ref> RESEND_API_KEY=… SITE_URL=… ALLOWED_ORIGIN=…`.
+4. Set function secrets per project: `supabase secrets set --project-ref <ref> RESEND_API_KEY=… SITE_URL=… ALLOWED_ORIGINS=…`.
 5. Make yourself admin on a hosted project (SQL editor): `insert into user_roles (user_id, role) values ('<uuid>', 'admin');`
 
 ## Seed data

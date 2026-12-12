@@ -5,7 +5,7 @@
 -- edit, so nobody can point a record at another workspace's file and get it signed or deleted.
 -- Users never delete objects directly: deleting the row (or the note) queues the object, and the
 -- attachments-cleanup edge function removes it with the service role.
--- See docs/decisions/0005-storage-paths.md.
+-- See docs/decisions/0006-storage-paths.md.
 
 -- Keep in step with ATTACHMENT_MAX_BYTES and ATTACHMENT_TYPES in _shared/domain/attachments.ts.
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

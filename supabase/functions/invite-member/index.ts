@@ -1,7 +1,7 @@
 // POST { workspaceId, email, role } -> creates a pending invitation and emails the invitee a link.
 // Membership happens only when the invitee accepts (accept_invitation), signed in with that email.
 // The answer is the same whether or not the email has an account, so it cannot be used to find
-// out who has signed up. See docs/decisions/0004-consent-based-invitations.md.
+// out who has signed up. See docs/decisions/0005-consent-based-invitations.md.
 import { inviteInputSchema } from "../_shared/domain/notes.ts";
 import { INVITE_TTL_DAYS, INVITES_PER_HOUR, inviteLink, normalizeEmail } from "../_shared/domain/invitations.ts";
 import { fail, log, ok, withHandler } from "../_shared/http.ts";
