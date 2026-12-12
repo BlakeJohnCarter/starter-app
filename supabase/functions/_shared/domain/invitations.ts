@@ -23,3 +23,8 @@ export type AcceptInvite = z.infer<typeof acceptInviteSchema>;
 export function inviteLink(siteUrl: string, invitationId: string, token: string): string {
   return `${siteUrl.replace(/\/+$/, "")}/invite/${invitationId}#token=${token}`;
 }
+
+/** The inverse of inviteLink: the token from a URL fragment such as "#token=abc". */
+export function readInviteToken(hash: string): string {
+  return new URLSearchParams(hash.replace(/^#/, "")).get("token") ?? "";
+}

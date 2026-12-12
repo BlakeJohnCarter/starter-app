@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate } from "react-router";
+import { Navigate, useLocation, type Location } from "react-router";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { SignInForm, type SignInValues } from "./components/SignInForm";
@@ -9,11 +9,12 @@ import { useSession } from "./session";
 export function SignInPage() {
   const [mode, setMode] = useState<"sign-in" | "sign-up">("sign-in");
   const session = useSession();
+  const from = (useLocation().state as { from?: Location } | null)?.from;
   const signIn = useSignIn();
   const signUp = useSignUp();
   const active = mode === "sign-in" ? signIn : signUp;
 
-  if (session.status === "ready" && session.session) return <Navigate to="/" replace />;
+  if (session.status === "ready" && session.session) return <Navigate to={from ?? "/"} replace />;
 
   const submit = (values: SignInValues) => active.mutate(values);
   return (
