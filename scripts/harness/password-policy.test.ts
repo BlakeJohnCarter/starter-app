@@ -14,7 +14,8 @@ describe("password policy", () => {
     expect(config).toMatch(/"password_requirements":\s*""/);
   });
 
-  it("ASVS V6.2.3 (partly): changing a password needs a recent sign-in (secure_password_change)", () => {
+  it("ASVS V6.2.3: changing a password needs a recent sign-in and the current password", () => {
     expect(config).toMatch(/"secure_password_change":\s*true/);
+    expect(config).toMatch(/^\s*"require_current_password":\s*true/m);
   });
 });
