@@ -39,3 +39,13 @@ rules:
       - metavariable-regex:
           metavariable: $COL
           regex: ^(email|id|.*_id)$
+  - id: identity-like-in-filter-string
+    message: >-
+      Same rule as identity-compared-with-like, for PostgREST filter strings: `email.ilike.%x%` inside .or(),
+      or .filter(col, "like", x). Compare emails and ids exactly with eq.
+    severity: ERROR
+    languages: [typescript]
+    paths: { include: [src/, supabase/functions/, .semgrep/tests/] }
+    pattern-either:
+      - pattern-regex: \.or\(\s*[`"'][^`"']*\b(email|id|\w+_id)\.i?like\.
+      - pattern-regex: \.filter\(\s*[`"'](email|id|\w+_id)[`"']\s*,\s*[`"']i?like[`"']

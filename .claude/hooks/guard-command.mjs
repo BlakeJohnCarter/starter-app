@@ -4,12 +4,14 @@
 // `git -C dir push`, refspecs (`x:main`, `+main`) and force flags are all seen.
 // Guard rail, not security: server-side branch protection and CI are the real enforcement.
 import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 
 const READERS = new Set(["cat", "less", "more", "head", "tail", "grep", "rg", "sed", "awk", "source", ".", "bat", "strings", "xxd", "od", "base64", "diff", "nl"]);
 
 export function check(command) {
   for (const segment of command.split(/&&|\|\||;|\||\n/)) {
-    const tokens = segment.trim().split(/\s+/).filter(Boolean);
+    // Quotes are dropped so `"main"` reads as main and `bash -c "git push ..."` exposes the inner command.
+    const tokens = segment.replace(/["']/g, " ").trim().split(/\s+/).filter(Boolean);
     const reason = checkGitPush(tokens) ?? checkSupabase(tokens) ?? checkEnvRead(tokens);
     if (reason) return reason;
   }
@@ -47,7 +49,9 @@ function checkEnvRead(tokens) {
   return envFile ? `reads ${envFile}. Secrets stay out of the transcript.` : null;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Compare as URLs: import.meta.url is percent-encoded, so a raw path with a space never matched and the
+// hook exited 0 without checking anything.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   let command = "";
   try {
     command = JSON.parse(readFileSync(0, "utf8")).tool_input?.command ?? "";
