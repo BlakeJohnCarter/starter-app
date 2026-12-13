@@ -71,8 +71,8 @@ docs/                    access-matrix.md, api/ (Swagger), architecture, testing
 
 | | |
 |---|---|
-| `npm run db:start` / `db:reset` | Local Supabase (Docker) / re-apply migrations + seed |
-| `npm run functions:serve` | Serve edge functions locally (needed by `test:api`) |
+| `npm run stack` / `stack:stop` | Test database: local Supabase (Docker) + edge functions + `.env.local`, one command (`docs/environments.md`) |
+| `npm run db:reset` / `db:drift -- --local` | Re-apply migrations + seed / check the schema matches the migrations |
 | `npm run dev` | App at http://127.0.0.1:5173 (copy `.env.example` → `.env.local`) |
 | `npm test` / `test:api` / `test:e2e` | Unit / endpoint-per-role / browser |
 | `npm run db:types && npm run docs:api && npm run docs:matrix` | After any migration |

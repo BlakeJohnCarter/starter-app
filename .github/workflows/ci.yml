@@ -56,23 +56,20 @@ jobs:
       - run: npm ci
       - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1.7.3
         with: { version: 3.6.0 } # pinned: generated types and docs/api depend on the CLI version
-      - name: Start local Supabase (applies every migration from scratch)
-        run: supabase start -x studio,imgproxy,vector,logflare,supavisor,realtime,mailpit
+      - name: Start the test database, the same command developers and agents use (every migration from scratch)
+        run: npm run stack
       - name: Generated types are up to date
         run: |
           npm run db:types
           git diff --exit-code src/lib/database.types.ts || (echo "::error::Run npm run db:types and commit" && exit 1)
-      - name: Serve edge functions
-        run: |
-          supabase functions serve > functions.log 2>&1 &
-          for i in $(seq 1 30); do curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:54321/functions/v1/mcp | grep -q 401 && break; sleep 2; done
+      - name: Schema matches the migrations (exercises the drift check that runs against hosted projects)
+        run: npm run db:drift -- --local
       - name: Endpoint tests per role (REST, RPC, edge functions, MCP)
         run: npm run test:api
       - name: Swagger is up to date
         run: |
           npm run docs:api
           git diff --exit-code docs/api || (echo "::error::Run npm run docs:api and commit" && exit 1)
-      - run: npm run env:local
       - run: npx playwright install --with-deps chromium
       - name: Playwright
         run: npm run test:e2e
@@ -82,4 +79,4 @@ jobs:
           name: e2e-report
           path: |
             playwright-report
-            functions.log
+            logs/functions.log
