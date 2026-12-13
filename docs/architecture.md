@@ -8,8 +8,8 @@ Browser (React)                          Supabase
 │ Page/Panel  (composition)    │         │ PostgREST  /rest/v1  ── RLS policies ─┐
 │   └ components/ (render)     │         │                     private.has_permission()
 │   └ queries.ts (React Query) │──HTTP──▶│ Edge functions /functions/v1         │
-│       └ api.ts (supabase-js) │         │   invite-member (service role, after │
-└──────────────────────────────┘         │                  authorize as caller)│
+│       └ api.ts (supabase-js) │         │   invitations (as caller; creates a  │
+└──────────────────────────────┘         │                 pending invitation)  │
 AI client (Claude, …) ──MCP──────────────▶│   mcp (as caller, no service role)   │
                                          └──────────────────────────────────────┘
 shared rules: supabase/functions/_shared/domain/*  (browser imports as @domain/*)

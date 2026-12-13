@@ -11,7 +11,7 @@ test.describe("role-aware UI", () => {
     await expect(page.getByRole("article", { name: "Seeded note" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Add note" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Edit" })).toHaveCount(0);
-    await expect(page.getByLabel("Add member by email")).toHaveCount(0);
+    await expect(page.getByLabel("Invite by email")).toHaveCount(0);
   });
 
   test("editor can edit notes but not manage members", async ({ page }) => {
@@ -25,18 +25,30 @@ test.describe("role-aware UI", () => {
     await editForm.getByLabel("Title").fill("Edited by editor");
     await editForm.getByRole("button", { name: "Save" }).click();
     await expect(page.getByRole("article", { name: "Edited by editor" })).toBeVisible();
-    await expect(page.getByLabel("Add member by email")).toHaveCount(0);
+    await expect(page.getByLabel("Invite by email")).toHaveCount(0);
   });
 
-  test("owner adds an existing user as a member", async ({ page }) => {
+  test("owner invites by email and sees the pending invitation, not a new member", async ({ page }) => {
     const [owner, friend] = await Promise.all([createUser("owner"), createUser("friend")]);
     const ws = await seedWorkspace("Shared", [{ ...owner, role: "owner" }]);
 
     await signIn(page, owner.email);
     await page.goto(`/w/${ws}`);
-    await page.getByLabel("Add member by email").fill(friend.email);
-    await page.getByRole("button", { name: "Add", exact: true }).click();
-    await expect(page.getByText(friend.email)).toBeVisible();
+    await page.getByLabel("Invite by email").fill(friend.email);
+    await page.getByRole("button", { name: "Invite", exact: true }).click();
+    const pending = page.getByRole("list", { name: "Pending invitations" });
+    await expect(pending.getByText(friend.email)).toBeVisible();
+    await expect(page.getByRole("list", { name: "Members" }).getByText(friend.email)).toHaveCount(0);
+  });
+
+  test("viewer sees attachments but cannot attach files", async ({ page }) => {
+    const [owner, viewer] = await Promise.all([createUser("owner"), createUser("viewer")]);
+    const ws = await seedWorkspace("Shared", [{ ...owner, role: "owner" }, { ...viewer, role: "viewer" }]);
+
+    await signIn(page, viewer.email);
+    await page.goto(`/w/${ws}`);
+    await expect(page.getByRole("article", { name: "Seeded note" })).toBeVisible();
+    await expect(page.getByLabel("Attach a file")).toHaveCount(0);
   });
 
   test("outsider gets 'not found' for a workspace they are not in", async ({ page }) => {

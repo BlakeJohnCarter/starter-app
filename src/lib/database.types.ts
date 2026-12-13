@@ -23,16 +23,76 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "notes": {
+            "audit_log": {
                   Row: {
-                    "body": string,"created_at": string,"created_by": string,"id": string,"title": string,"updated_at": string,"workspace_id": string
+                    "action": string,"actor_id": string | null,"at": string,"id": number,"new_row": Json | null,"old_row": Json | null,"table_name": string,"workspace_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "body"?: string,"created_at"?: string,"created_by"?: string,"id"?: string,"title": string,"updated_at"?: string,"workspace_id": string
+                    "action": string,"actor_id"?: string | null,"at"?: string,"id"?: never,"new_row"?: Json | null,"old_row"?: Json | null,"table_name": string,"workspace_id"?: string | null
                   }
                   Update: {
-                    "body"?: string,"created_at"?: string,"created_by"?: string,"id"?: string,"title"?: string,"updated_at"?: string,"workspace_id"?: string
+                    "action"?: string,"actor_id"?: string | null,"at"?: string,"id"?: never,"new_row"?: Json | null,"old_row"?: Json | null,"table_name"?: string,"workspace_id"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"invitations": {
+                  Row: {
+                    "accepted_at": string | null,"created_at": string,"email": string,"expires_at": string,"id": string,"invited_by": string | null,"role": Database["public"]['Enums']["workspace_role"],"token_hash": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_at"?: string | null,"created_at"?: string,"email": string,"expires_at"?: string,"id"?: string,"invited_by"?: string | null,"role": Database["public"]['Enums']["workspace_role"],"token_hash": string,"workspace_id": string
+                  }
+                  Update: {
+                    "accepted_at"?: string | null,"created_at"?: string,"email"?: string,"expires_at"?: string,"id"?: string,"invited_by"?: string | null,"role"?: Database["public"]['Enums']["workspace_role"],"token_hash"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "invitations_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "my_workspaces"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "invitations_workspace_id_fkey"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"note_attachments": {
+                  Row: {
+                    "content_type": string,"created_at": string,"created_by": string | null,"file_name": string,"id": string,"note_id": string,"object_path": string,"size_bytes": number,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content_type": string,"created_at"?: string,"created_by"?: string | null,"file_name": string,"id"?: string,"note_id": string,"object_path": string,"size_bytes": number,"workspace_id": string
+                  }
+                  Update: {
+                    "content_type"?: string,"created_at"?: string,"created_by"?: string | null,"file_name"?: string,"id"?: string,"note_id"?: string,"object_path"?: string,"size_bytes"?: number,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "note_attachments_note_id_workspace_id_fkey"
+      columns: ["note_id","workspace_id"]
+isOneToOne: false
+      referencedRelation: "notes"
+      referencedColumns: ["id","workspace_id"]
+    }
+                  ]
+                },"notes": {
+                  Row: {
+                    "body": string,"created_at": string,"created_by": string | null,"id": string,"title": string,"updated_at": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"title": string,"updated_at"?: string,"workspace_id": string
+                  }
+                  Update: {
+                    "body"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"title"?: string,"updated_at"?: string,"workspace_id"?: string
                   }
                   Relationships: [
                     {
@@ -63,6 +123,40 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"rate_limit_buckets": {
+                  Row: {
+                    "bucket": string,"max_hits": number,"window_seconds": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "bucket": string,"max_hits": number,"window_seconds": number
+                  }
+                  Update: {
+                    "bucket"?: string,"max_hits"?: number,"window_seconds"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"rate_limits": {
+                  Row: {
+                    "bucket": string,"hits": number,"user_id": string,"window_start": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "bucket": string,"hits"?: number,"user_id": string,"window_start": string
+                  }
+                  Update: {
+                    "bucket"?: string,"hits"?: number,"user_id"?: string,"window_start"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "rate_limits_bucket_fkey"
+      columns: ["bucket"]
+isOneToOne: false
+      referencedRelation: "rate_limit_buckets"
+      referencedColumns: ["bucket"]
+    }
+                  ]
                 },"role_permissions": {
                   Row: {
                     "permission": string,"role": Database["public"]['Enums']["workspace_role"]
@@ -73,6 +167,20 @@ isOneToOne: false
                   }
                   Update: {
                     "permission"?: string,"role"?: Database["public"]['Enums']["workspace_role"]
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"storage_deletion_queue": {
+                  Row: {
+                    "bucket_id": string,"id": number,"object_path": string,"queued_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "bucket_id": string,"id"?: never,"object_path": string,"queued_at"?: string
+                  }
+                  Update: {
+                    "bucket_id"?: string,"id"?: never,"object_path"?: string,"queued_at"?: string
                   }
                   Relationships: [
                     
@@ -125,14 +233,14 @@ isOneToOne: false
                   ]
                 },"workspaces": {
                   Row: {
-                    "created_at": string,"created_by": string,"id": string,"name": string
+                    "created_at": string,"created_by": string | null,"id": string,"name": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by": string,"id"?: string,"name": string
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"name": string
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string,"id"?: string,"name"?: string
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"name"?: string
                   }
                   Relationships: [
                     
@@ -151,11 +259,31 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "authorize":
+            "accept_invitation":
+{ Args: { "invitation_id": string,"token": string }; Returns: string
+                           },
+"authorize":
 { Args: { "permission": string,"workspace_id": string }; Returns: boolean
+                           },
+"consume_rate_limit":
+{ Args: { "bucket": string }; Returns: boolean
+                           },
+"create_invitation":
+{ Args: { "email": string,"role": Database["public"]['Enums']["workspace_role"],"token_hash": string,"workspace_id": string }; Returns: string
                            },
 "create_workspace":
 { Args: { "name": string }; Returns: string
+                           },
+"delete_my_account":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"export_my_data":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"get_invitation":
+{ Args: { "invitation_id": string,"token": string }; Returns: {
+              "email": string,"expires_at": string,"role": Database["public"]['Enums']["workspace_role"],"workspace_name": string
+            }[]
                            }
           }
           Enums: {

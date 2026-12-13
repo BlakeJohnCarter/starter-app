@@ -4,6 +4,7 @@
  */
 import type { Session } from "@supabase/supabase-js";
 import { useSyncExternalStore } from "react";
+import { setObservedUser } from "@/lib/observability";
 import { getSession, onSessionChange } from "./api";
 
 type State = { status: "loading" } | { status: "ready"; session: Session | null };
@@ -14,6 +15,7 @@ let started = false;
 
 function set(next: State) {
   state = next;
+  if (next.status === "ready") setObservedUser(next.session?.user.id ?? null);
   listeners.forEach((l) => l());
 }
 

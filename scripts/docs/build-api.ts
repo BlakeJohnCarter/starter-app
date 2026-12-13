@@ -64,25 +64,34 @@ Object.assign(spec, {
 });
 
 const schema = (s: z.ZodType) => z.toJSONSchema(s, { target: "draft-4" });
-spec.paths["/functions/v1/invite-member"] = {
+spec.paths["/functions/v1/invitations"] = {
   post: {
     tags: ["Edge functions"],
-    summary: "Add an existing user to a workspace and email them",
-    description: "Absolute path (not under /rest/v1). Requires **members.manage**: owner.",
+    summary: "Invite someone to a workspace by email",
+    description: "Absolute path (not under /rest/v1). Requires **members.manage**: owner. Creates a pending invitation and emails a single-use link; the invitee joins with rpc/accept_invitation. Answers the same whether or not the email has an account. Rate limited: 20 per owner per hour.",
     "x-permissions": { permission: "members.manage", roles: who("members.manage") },
     security: [{ apikey: [], bearer: [] }],
     parameters: [{ in: "body", name: "body", required: true, schema: schema(inviteInputSchema) }],
-    responses: { 200: { description: "Added" }, 400: { description: "Invalid input" }, 401: { description: "Not signed in" }, 403: { description: "Not an owner" }, 404: { description: "No account with that email" }, 409: { description: "Already a member" } },
+    responses: { 201: { description: "Invitation created" }, 400: { description: "Invalid input" }, 401: { description: "Not signed in" }, 403: { description: "Not an owner" }, 405: { description: "Not POST" }, 409: { description: "Already a member" }, 429: { description: "Rate limited" } },
   },
 };
 spec.paths["/functions/v1/mcp"] = {
   post: {
     tags: ["Edge functions"],
     summary: "MCP server (Streamable HTTP, JSON-RPC). See docs/mcp.md",
-    description: "Tools act as the caller; RLS applies. 401 with WWW-Authenticate when no token.",
+    description: "Tools act as the caller; RLS applies. 401 with WWW-Authenticate when no token. Rate limited: 120 requests per user per minute.",
     security: [{ bearer: [] }],
     parameters: [{ in: "body", name: "body", required: true, schema: { type: "object", description: "JSON-RPC 2.0 message" } }],
-    responses: { 200: { description: "JSON-RPC response" }, 401: { description: "No or invalid token" } },
+    responses: { 200: { description: "JSON-RPC response" }, 401: { description: "No or invalid token" }, 429: { description: "Rate limited" } },
+  },
+};
+spec.paths["/functions/v1/attachments-cleanup"] = {
+  post: {
+    tags: ["Edge functions"],
+    summary: "Remove storage objects whose attachment rows were deleted (scheduled job)",
+    description: "Service role only: send the service role key as the bearer token. Empties storage_deletion_queue in batches of 100. See docs/operations.md.",
+    security: [{ bearer: [] }],
+    responses: { 200: { description: "Batch removed" }, 403: { description: "Not the service role" } },
   },
 };
 

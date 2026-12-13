@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { can, type WorkspaceRole } from "@domain/permissions.ts";
+import { NoteAttachments } from "@/features/attachments";
 import type { Note } from "../api";
 import { useDeleteNote, useUpdateNote } from "../queries";
 import { NoteCard } from "./NoteCard";
@@ -39,6 +40,7 @@ export function NoteList({ workspaceId, role, notes }: Props) {
             canDelete={can(role, "notes.delete")}
             onEdit={() => setEditing(note.id)}
             onDelete={() => remove.mutate(note.id, { onError: toastError })}
+            footer={<NoteAttachments workspaceId={workspaceId} noteId={note.id} role={role} />}
           />
         ),
       )}
