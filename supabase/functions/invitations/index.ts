@@ -18,10 +18,6 @@ Deno.serve(withHandler("invitations", async (req, { requestId }) => {
   const { workspaceId, role } = parsed.data;
   const email = normalizeEmail(parsed.data.email);
 
-  const { data: allowedRate, error: rateError } = await caller.rpc("consume_rate_limit", { bucket: "invitations" });
-  if (rateError) throw new Error(`rate limit check failed: ${rateError.message}`); // 500, not a fake 429
-  if (!allowedRate) return fail(429, "Too many invitations. Try again later.", "rate_limited");
-
   const { data: allowed } = await caller.rpc("authorize", { workspace_id: workspaceId, permission: "members.manage" });
   if (!allowed) return fail(403, "You cannot manage members of this workspace", "forbidden");
 
@@ -33,16 +29,19 @@ Deno.serve(withHandler("invitations", async (req, { requestId }) => {
   if (existing?.length) return fail(409, "Already a member", "already_member");
 
   const token = randomToken();
-  await caller.from("invitations").delete().eq("workspace_id", workspaceId).eq("email", email).is("accepted_at", null);
-  const { data: invitation, error } = await caller.from("invitations")
-    .insert({ workspace_id: workspaceId, email, role, token_hash: await sha256Hex(token) }).select("id").single();
-  if (error || !invitation) {
+  // One call: rate limit, then replace any pending invite for this email, atomically (create_invitation()).
+  const { data: invitationId, error } = await caller.rpc("create_invitation", {
+    workspace_id: workspaceId, email, role, token_hash: await sha256Hex(token),
+  });
+  if (error?.code === "PT429") return fail(429, "Too many invitations. Try again later.", "rate_limited");
+  if (error?.code === "42501") return fail(403, "You cannot manage members of this workspace", "forbidden");
+  if (error || !invitationId) {
     log("warn", "invite_insert_failed", { requestId, code: error?.code });
     return fail(400, "Could not create the invitation", "invite_failed");
   }
 
   const siteUrl = Deno.env.get("SITE_URL") ?? "http://127.0.0.1:5173";
-  const emailed = await sendInviteEmail(email, inviteLink(siteUrl, invitation.id, token));
+  const emailed = await sendInviteEmail(email, inviteLink(siteUrl, invitationId as string, token));
   return created({ invited: true, emailed, expiresInDays: INVITE_TTL_DAYS });
 }));
 

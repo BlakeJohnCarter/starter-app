@@ -28,14 +28,13 @@ create index invitations_invited_by_idx on public.invitations (invited_by);
 
 create policy "invitations: read" on public.invitations for select to authenticated
   using ((select private.has_permission(workspace_id, 'members.manage')));
-create policy "invitations: create" on public.invitations for insert to authenticated
-  with check ((select private.has_permission(workspace_id, 'members.manage')) and invited_by = (select auth.uid()));
+-- No insert policy or grant: invitations are created only through create_invitation() (below), which
+-- applies the rate limit and replaces a pending invite in one statement.
 create policy "invitations: revoke" on public.invitations for delete to authenticated
   using ((select private.has_permission(workspace_id, 'members.manage')));
 
 -- token_hash is write-only from the API: no column grant to read it, not even for owners.
 grant select (id, workspace_id, email, role, invited_by, created_at, expires_at, accepted_at),
-      insert (workspace_id, email, role, token_hash),
       delete
   on public.invitations to authenticated;
 grant all on public.invitations to service_role;
@@ -160,6 +159,33 @@ end;
 $$;
 revoke all on function public.consume_rate_limit(text) from public, anon, authenticated;
 grant execute on function public.consume_rate_limit(text) to authenticated;
+
+-- Create (or replace) the pending invitation for an email. One call, one transaction: the old invite
+-- cannot be lost if the new one fails. Owners only, and rate limited (HTTP 429 through PostgREST).
+-- The token itself never reaches the database; callers pass its sha256 hex.
+create function public.create_invitation(workspace_id uuid, email text, role public.workspace_role, token_hash text)
+returns uuid
+language plpgsql security definer set search_path = ''
+as $$
+declare
+  new_id uuid;
+begin
+  if not private.has_permission(create_invitation.workspace_id, 'members.manage') then
+    raise exception 'You cannot manage members of this workspace' using errcode = '42501';
+  end if;
+  if not public.consume_rate_limit('invitations') then
+    raise exception 'Too many invitations. Try again later.' using errcode = 'PT429';
+  end if;
+  delete from public.invitations i
+  where i.workspace_id = create_invitation.workspace_id and i.email = lower(create_invitation.email) and i.accepted_at is null;
+  insert into public.invitations (workspace_id, email, role, token_hash, invited_by)
+  values (create_invitation.workspace_id, lower(create_invitation.email), create_invitation.role, create_invitation.token_hash, (select auth.uid()))
+  returning id into new_id;
+  return new_id;
+end;
+$$;
+revoke all on function public.create_invitation(uuid, text, public.workspace_role, text) from public, anon, authenticated;
+grant execute on function public.create_invitation(uuid, text, public.workspace_role, text) to authenticated;
 
 -- audit log -------------------------------------------------------------------------------
 -- Who changed membership or invitations, and when. Service role only: read it from SQL or a
