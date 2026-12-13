@@ -1,0 +1,43 @@
+name: PR links an issue
+
+# Every pull request must name the GitHub issue it works on, so the issue
+# board stays the one place to see what is being done and why.
+# Put one of these on a line of its own in the PR description:
+#   Fixes #123   Closes #123   Resolves #123   (closes the issue on merge)
+#   Part of #123                                (leaves the issue open)
+# The line must hold only the link, so prose like "close #1 once this
+# merges" doesn't count. A note in brackets after the link is fine.
+# A PR that genuinely has no issue (a dependency bump, say) can carry the
+# "no-issue" label instead.
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  issue-link:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the description names an issue
+        env:
+          # Passed through env, never pasted into the script, so a PR body
+          # can't inject shell commands.
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          if [ "$PR_AUTHOR" = "dependabot[bot]" ]; then
+            echo "Dependabot PR, no issue needed."; exit 0
+          fi
+          case ",$PR_LABELS," in
+            *,no-issue,*) echo "Labelled no-issue, skipping."; exit 0 ;;
+          esac
+          if printf '%s' "$PR_BODY" | grep -qiE '^[[:space:]]*([-*][[:space:]]+)?(fix(es|ed)?|close[sd]?|resolve[sd]?|part of)[[:space:]]*:?[[:space:]]*([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)?#[0-9]+([[:space:],]*((and|(fix(es|ed)?|close[sd]?|resolve[sd]?|part of))[[:space:]]*)?([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)?#[0-9]+)*[[:space:]]*(\([^)]*\))?[[:space:]]*[.]?[[:space:]]*$'; then
+            echo "Linked issue found."
+          else
+            echo "::error::Add a line that is just 'Fixes #<issue>' or 'Part of #<issue>' to the PR description, or label the PR no-issue."
+            exit 1
+          fi

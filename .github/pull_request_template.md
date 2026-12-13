@@ -1,6 +1,10 @@
+Fixes #
+
+<!-- One GitHub issue per PR: its number after "Fixes", at the end of the title as (#n), and in the branch. See docs/issues.md. -->
+
 ## What and why
 
-<!-- One or two sentences. Link the issue. -->
+<!-- One or two sentences. -->
 
 ## Tests written first
 
