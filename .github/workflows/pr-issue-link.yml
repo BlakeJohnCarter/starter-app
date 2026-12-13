@@ -2,9 +2,11 @@ name: PR links an issue
 
 # Every pull request must name the GitHub issue it works on, so the issue
 # board stays the one place to see what is being done and why.
-# Put one of these in the PR description:
+# Put one of these on a line of its own in the PR description:
 #   Fixes #123   Closes #123   Resolves #123   (closes the issue on merge)
 #   Part of #123                                (leaves the issue open)
+# The line must hold only the link, so prose like "close #1 once this
+# merges" doesn't count. A note in brackets after the link is fine.
 # A PR that genuinely has no issue (a dependency bump, say) can carry the
 # "no-issue" label instead.
 
@@ -33,9 +35,9 @@ jobs:
           case ",$PR_LABELS," in
             *,no-issue,*) echo "Labelled no-issue, skipping."; exit 0 ;;
           esac
-          if printf '%s' "$PR_BODY" | grep -qiE '(fix(es|ed)?|close[sd]?|resolve[sd]?|part of)[[:space:]]*:?[[:space:]]*([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)?#[0-9]+'; then
+          if printf '%s' "$PR_BODY" | grep -qiE '^[[:space:]]*([-*][[:space:]]+)?(fix(es|ed)?|close[sd]?|resolve[sd]?|part of)[[:space:]]*:?[[:space:]]*([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)?#[0-9]+([[:space:],]*((and|(fix(es|ed)?|close[sd]?|resolve[sd]?|part of))[[:space:]]*)?([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)?#[0-9]+)*[[:space:]]*(\([^)]*\))?[[:space:]]*[.]?[[:space:]]*$'; then
             echo "Linked issue found."
           else
-            echo "::error::Add 'Fixes #<issue>' or 'Part of #<issue>' to the PR description, or label the PR no-issue."
+            echo "::error::Add a line that is just 'Fixes #<issue>' or 'Part of #<issue>' to the PR description, or label the PR no-issue."
             exit 1
           fi
