@@ -42,4 +42,13 @@ describe("test gate, --working (Stop hook)", () => {
     writeFileSync(join(dir, "src/a.ts"), "export const a = 2;\n");
     expect(gate(dir).status).toBe(1);
   });
+
+  it("warns when it can't find where the branch left main (shallow clone, no origin/main)", () => {
+    const { dir, git } = repo();
+    git("update-ref", "-d", "refs/remotes/origin/main");
+    writeFileSync(join(dir, "src/a.test.ts"), "// test\n");
+    const result = gate(dir);
+    expect(result.stderr).toMatch(/origin\/main/);
+    expect(result.stderr).toMatch(/only uncommitted/i);
+  });
 });

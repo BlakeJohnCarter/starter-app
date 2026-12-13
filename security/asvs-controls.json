@@ -207,7 +207,7 @@
       "status": "tested",
       "how": "Per-user limits via consume_rate_limit().",
       "evidence": [
-        "tests/api/rate-limit.test.ts#allows up to the limit in a window, then refuses"
+        "tests/api/rate-limit.test.ts#allows up to the bucket's limit in a window, then refuses"
       ]
     },
     "V2.3.3": {
@@ -269,8 +269,7 @@
       "status": "tested",
       "how": "Edge functions echo only allowlisted origins, never *.",
       "evidence": [
-        "supabase/functions/_shared/domain/cors.test.ts#never lets * through",
-        "tests/api/edge-functions.test.ts#never reflects an unlisted origin back"
+        "supabase/functions/_shared/domain/cors.test.ts#never lets * through"
       ]
     },
     "V3.4.3": {
@@ -1358,7 +1357,7 @@
       "status": "enforced",
       "how": "Sentry events are stripped of email, IP and request bodies.",
       "evidence": [
-        "src/lib/observability.ts#delete event.user?.email"
+        "src/lib/scrub.ts#delete event.user?.email"
       ]
     },
     "V14.2.4": {
@@ -1424,7 +1423,7 @@
       "how": "Size caps and rate limits on the heavy paths.",
       "evidence": [
         "supabase/functions/_shared/domain/attachments.test.ts#rejects other types and oversize files",
-        "tests/api/rate-limit.test.ts#allows up to the limit"
+        "tests/api/rate-limit.test.ts#allows up to the bucket's limit"
       ]
     },
     "V15.2.3": {
@@ -1587,7 +1586,7 @@
       "status": "enforced",
       "how": "If the rate-limit check fails the call errors rather than letting the invite through; if email fails the invite is kept and the answer says emailed: false.",
       "evidence": [
-        "supabase/functions/invitations/index.ts#not a fake 429",
+        "supabase/functions/invitations/index.ts#PT429",
         "supabase/functions/invitations/index.ts#emailed"
       ]
     },

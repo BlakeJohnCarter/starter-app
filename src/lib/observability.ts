@@ -1,9 +1,11 @@
 /**
  * Error tracking. Off unless VITE_SENTRY_DSN is set, so local dev and forks send nothing, and
  * the Sentry SDK is only downloaded when it is on.
- * Privacy (docs/privacy.md): no email or IP, no session replay, request bodies never attached.
+ * Privacy (docs/privacy.md): no email or IP, no session replay, request bodies never attached,
+ * URL fragments (where invite tokens travel) stripped. See scrub.ts.
  */
 import type * as SentryNs from "@sentry/react";
+import { scrubBreadcrumb, scrubEvent } from "./scrub";
 
 type SentryModule = typeof SentryNs;
 
@@ -18,12 +20,8 @@ export function initObservability() {
       environment: import.meta.env.MODE,
       release: import.meta.env.VITE_RELEASE as string | undefined,
       tracesSampleRate: 0.1,
-      beforeSend(event) {
-        delete event.user?.email;
-        delete event.user?.ip_address;
-        if (event.request) delete event.request.data;
-        return event;
-      },
+      beforeSend: (event) => scrubEvent(event),
+      beforeBreadcrumb: (crumb) => scrubBreadcrumb(crumb),
     });
     return Sentry;
   });

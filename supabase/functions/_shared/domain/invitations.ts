@@ -5,8 +5,6 @@
 import { z } from "zod";
 
 export const INVITE_TTL_DAYS = 7;
-/** Invites one owner may send per hour (edge function rate limit). */
-export const INVITES_PER_HOUR = 20;
 
 /** Exact, case-insensitive comparison everywhere. Never use ilike/like on emails. */
 export function normalizeEmail(email: string): string {

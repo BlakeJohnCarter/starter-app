@@ -7,9 +7,6 @@ import { fail, withHandler } from "../_shared/http.ts";
 import { registerTools } from "../_shared/mcp/tools.ts";
 import { requireUser, userClient } from "../_shared/supabase.ts";
 
-/** Requests per user per minute. An agent in a loop should hit this, not the database. */
-const MCP_PER_MINUTE = 120;
-
 Deno.serve(withHandler("mcp", async (req) => {
   const db = userClient(req);
   if (!(await requireUser(db))) {
@@ -18,7 +15,7 @@ Deno.serve(withHandler("mcp", async (req) => {
     return res;
   }
 
-  const { data: allowed, error: rateError } = await db.rpc("consume_rate_limit", { bucket: "mcp", max_hits: MCP_PER_MINUTE, window_seconds: 60 });
+  const { data: allowed, error: rateError } = await db.rpc("consume_rate_limit", { bucket: "mcp" });
   if (rateError) throw new Error(`rate limit check failed: ${rateError.message}`); // 500, not a fake 429
   if (!allowed) return fail(429, "Too many requests. Slow down.", "rate_limited");
 

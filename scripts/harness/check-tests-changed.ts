@@ -21,6 +21,10 @@ const forkPoint = () => {
   try {
     return git("merge-base", "origin/main", "HEAD")[0] ?? "HEAD";
   } catch {
+    // Shallow clones often have no origin/main. Say so, or the gate looks like it checked the whole branch.
+    console.error(
+      "Test gate: can't find origin/main (shallow clone?), so it is checking only uncommitted files. Run `git fetch origin main` for the full branch.",
+    );
     return "HEAD";
   }
 };

@@ -28,4 +28,10 @@ describe("classify(changed files)", () => {
     expect(classify(["supabase/functions/invitations/index.ts"]).ok).toBe(false);
     expect(classify(["scripts/security/check-migrations.mjs"]).ok).toBe(false);
   });
+
+  it("does not count test helpers or fixtures as a test", () => {
+    for (const helper of ["tests/api/support/actors.ts", "e2e/support/login.ts", "src/test/setup.ts"]) {
+      expect(classify(["src/x.ts", helper]).ok, helper).toBe(false);
+    }
+  });
 });

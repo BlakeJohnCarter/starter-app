@@ -11,9 +11,9 @@ The operator's record for the NZ Privacy Act 2020. The user-facing notice is `sr
 | Notes, workspace names | `notes`, `workspaces` | The service | Until deleted. Notes in shared workspaces outlive their author, unattributed |
 | Files | Storage bucket `attachments`, `note_attachments` | The service | Until the row is deleted, then removed by `attachments-cleanup` |
 | Invitee email (given by an owner) | `invitations` | Send the invitation | Pending: 7 days. Accepted or expired rows: purge after 90 days (see operations) |
-| Membership and invitation changes | `audit_log` | Security, disputes | 12 months, then purge |
+| Membership and invitation changes (ids only: no invitee email, no token) | `audit_log` | Security, disputes | 12 months, then purge |
 | Request logs (no bodies, no tokens) | Supabase edge function logs | Debugging | Platform default (days) |
-| Error reports (if `VITE_SENTRY_DSN` set) | Sentry | Fix crashes | Sentry plan default. User id only; email, IP and request bodies are stripped |
+| Error reports (if `VITE_SENTRY_DSN` set) | Sentry | Fix crashes | Sentry plan default. User id only; email, IP, request bodies and URL fragments (invite tokens) are stripped |
 
 Other people's data: members see each other's email and name only while they share a workspace
 (`private.shares_workspace`). Invitees learn the workspace name only by holding the token.
@@ -26,9 +26,9 @@ Other people's data: members see each other's email and name only while they sha
 | 3 | Tell people at collection | `/privacy`, linked from every signed-in page |
 | 3A | Tell people when their information came from someone else | The invitation email itself tells the invitee who invited them and to what |
 | 5 | Keep it secure | RLS on every table, deny-by-default grants, private bucket, audit log, rate limits (`docs/access-matrix.md`) |
-| 6 | Access on request | `/account` → **Download my data** (`rpc/export_my_data`) |
+| 6 | Access on request | `/account` → **Download my data** (`rpc/export_my_data`): profile, memberships, and the notes and files the user wrote in workspaces they still belong to |
 | 7 | Correction | Display name is editable; email change through Supabase Auth; anything else by request |
-| 9 | Do not keep longer than needed | Account deletion (`rpc/delete_my_account`); retention table above; purge jobs in `docs/operations.md` |
+| 9 | Do not keep longer than needed | Account deletion (`rpc/delete_my_account`); retention table above. **The purge jobs are a setup step per environment, not shipped in a migration**: schedule them from `docs/operations.md`, or the retention periods above are not met |
 | 11 | Limit disclosure | Only co-members see each other. Admins read metadata and notes for support, never files. No sale, no ads |
 | 12 | Cross-border disclosure | Processors below may store data outside NZ. Choose regions and record them here |
 

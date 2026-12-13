@@ -14,7 +14,10 @@ case "$input" in *'"stop_hook_active":true'* | *'"stop_hook_active": true'*)
 " ;;
 esac
 
-git diff --quiet HEAD -- . 2>/dev/null && [ -z "$(git ls-files --others --exclude-standard)" ] && exit 0
+# Nothing to check only when the branch has no changes since it left main, committed or not.
+# (Checking only uncommitted work let committed production code skip the gate.)
+base=$(git merge-base origin/main HEAD 2>/dev/null || echo HEAD)
+git diff --quiet "$base" -- . 2>/dev/null && [ -z "$(git ls-files --others --exclude-standard)" ] && exit 0
 
 block() { printf "%s%s\n" "$again" "$1" >&2; exit 2; }
 
