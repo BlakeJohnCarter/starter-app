@@ -1,0 +1,37 @@
+name: Schema drift
+
+# Does each hosted database still match supabase/migrations? Catches dashboard edits, hand-run SQL and
+# migrations that never deployed. Read-only: it links and diffs, never pushes or repairs.
+# Staging is checked weekly. Production is checked on demand, because its environment requires an approval.
+on:
+  schedule:
+    - cron: "17 18 * * 0" # Sunday 18:17 UTC = Monday morning in New Zealand
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Environment
+        type: choice
+        options: [staging, production]
+        default: staging
+
+permissions:
+  contents: read
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    environment: ${{ github.event_name == 'workflow_dispatch' && inputs.target || 'staging' }}
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1.7.3
+        with: { version: 3.6.0 } # keep in step with ci.yml and package.json
+      - run: npx --no-install supabase link --project-ref "$PROJECT_REF"
+      - name: Hosted schema matches the migrations
+        run: npm run db:drift -- --linked

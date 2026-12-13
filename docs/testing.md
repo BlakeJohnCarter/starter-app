@@ -28,9 +28,7 @@ Every change starts with a failing test. The kind depends on what changes:
 ## The loop
 
 ```bash
-npm run db:start            # once per session (Docker)
-npm run functions:serve     # separate terminal
-npm run env:local           # writes .env.local for the app
+npm run stack               # once per session: Supabase (Docker), edge functions, .env.local
 ```
 
 1. Write the test (e.g. add `notes.archive: ["editor","owner"]` to `permissions.ts` → the matrix test
