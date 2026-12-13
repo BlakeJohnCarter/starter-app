@@ -12,17 +12,29 @@ permissions:
 jobs:
   security:
     runs-on: ubuntu-latest
+    # gitleaks-action lists a pull request's commits, which needs pull-requests: read.
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { fetch-depth: 0 }
       - name: Secrets (gitleaks)
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Code rules (semgrep)
         run: |
-          python3 -m pip install --quiet semgrep
+          python3 -m pip install --quiet semgrep==1.189.0
           semgrep scan --config .semgrep --error --metrics off
-          semgrep --test --config .semgrep/rules.yml .semgrep/tests/rules.ts --metrics off
+          for f in .semgrep/tests/*.ts; do semgrep --test --config .semgrep/rules.yml "$f" --metrics off; done
       - name: Migration rules
         run: node scripts/security/check-migrations.mjs
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version-file: .nvmrc }
+      - name: Dependencies (high and critical advisories fail; see docs/security/policy.md)
+        run: npm run security:audit
+      - name: Software bill of materials (CycloneDX)
+        run: npm sbom --package-lock-only --sbom-format cyclonedx > sbom.cdx.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: sbom, path: sbom.cdx.json }

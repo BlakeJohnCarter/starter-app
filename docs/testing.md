@@ -18,15 +18,17 @@ Every change starts with a failing test. The kind depends on what changes:
   the description.
 - **Stop hook** (`.claude/hooks/stop-checks.sh`): runs whenever the branch differs from `main`, and stops a turn
   with failing unit tests, a type error, a broken migration rule or production changes with no test change.
-- The gate proves a test file changed, not that it was written first or that it covers the change. Commit history shows that: put the failing
-  test in its own commit before the fix.
+- **Red-first** (`npm run test:red-first`, CI on PRs): the PR's changed unit tests must fail when run
+  against the base branch's code, so an unrelated test edit can't unlock a production change. A test file
+  that only fails to load on the base (it imports a module the PR adds) proves nothing and doesn't count:
+  a new module also needs one test that runs against code that already exists, or the label. Endpoint and
+  browser tests need the local stack, so red-first reports them as not checked. Still commit the failing
+  test before the fix: history is the record for those layers.
 
 ## The loop
 
 ```bash
-npm run db:start            # once per session (Docker)
-npm run functions:serve     # separate terminal
-npm run env:local           # writes .env.local for the app
+npm run stack               # once per session: Supabase (Docker), edge functions, .env.local
 ```
 
 1. Write the test (e.g. add `notes.archive: ["editor","owner"]` to `permissions.ts` → the matrix test

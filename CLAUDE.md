@@ -14,6 +14,7 @@ proves every layer; copy its shape for new resources. Keep this file short: deta
    failing test before the fix so the history shows the order, and reviewers check it.
 2. **Pull requests only.** Branch from `main`, open a PR, CI must be green. Never push to `main`.
 3. **`npm run check` before every commit**; `npm run check:full` (needs the local stack) before opening a PR.
+4. **One GitHub issue per PR.** Work is tracked in this repo's GitHub Issues (not Linear). Search before filing; put `(#n)` at the end of the PR title, `n` in the branch and `Fixes #n` in the body (`Part of #n` for one step). See `docs/issues.md`.
 
 | Change | Failing test to write first |
 |--------|-----------------------------|
@@ -64,13 +65,16 @@ docs/                    access-matrix.md, api/ (Swagger), architecture, testing
 - ❌ Compare emails or ids with `like`/`ilike`. Exact, lower-cased `=` (semgrep).
 - ❌ Add someone to a workspace without their consent. Invitations only (ADR 0005).
 - ❌ Log request bodies, tokens or emails. Use `log()` from `_shared/http.ts` with ids.
+- 🔒 Security target is OWASP ASVS 5.0 Level 2. Touching auth, data access, input, files, secrets, outside
+  services, logging or dependencies: use the `secure-change` skill first; before the PR, run the
+  `security-reviewer` agent. The map is `security/asvs-controls.json` (`npm run security:controls`).
 
 ## Commands
 
 | | |
 |---|---|
-| `npm run db:start` / `db:reset` | Local Supabase (Docker) / re-apply migrations + seed |
-| `npm run functions:serve` | Serve edge functions locally (needed by `test:api`) |
+| `npm run stack` / `stack:stop` | Test database: local Supabase (Docker) + edge functions + `.env.local`, one command (`docs/environments.md`) |
+| `npm run db:reset` / `db:drift -- --local` | Re-apply migrations + seed / check the schema matches the migrations |
 | `npm run dev` | App at http://127.0.0.1:5173 (copy `.env.example` → `.env.local`) |
 | `npm test` / `test:api` / `test:e2e` | Unit / endpoint-per-role / browser |
 | `npm run db:types && npm run docs:api && npm run docs:matrix` | After any migration |
@@ -79,6 +83,7 @@ docs/                    access-matrix.md, api/ (Swagger), architecture, testing
 
 `docs/access-matrix.md` (before touching data access) · `docs/testing.md` · `docs/architecture.md` ·
 `docs/environments.md` (local/staging/prod databases) · `docs/deploy.md` (Vercel + Supabase) ·
-`docs/mcp.md` · `docs/privacy.md` (before storing anything about a person) · `docs/operations.md` (backups,
-restore, jobs, incidents) · `docs/harness.md` (how the agent setup works) · `docs/backlog.md` ·
-`docs/decisions/` (why things are the way they are)
+`docs/mcp.md` · `docs/issues.md` (filing and linking work) · `docs/privacy.md` (before storing anything about a
+person) · `docs/operations.md` (backups, restore, jobs, incidents) · `docs/harness.md` (how the agent setup works) ·
+`docs/backlog.md` · `docs/decisions/` (why things are the way they are) · `docs/security/policy.md` (security
+rules) · `docs/compliance/soc2.md` (what SOC 2 needs beyond code)

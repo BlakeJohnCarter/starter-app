@@ -1,0 +1,1601 @@
+{
+  "$comment": "OWASP ASVS 5.0.0 Level 1 and 2, one entry per requirement. Checked by `npm run security:controls`. See docs/security/controls.md.",
+  "standard": "OWASP ASVS 5.0.0",
+  "target": 2,
+  "excludedChapters": {
+    "V17": "No WebRTC in this product"
+  },
+  "ratchet": {
+    "gaps": 25
+  },
+  "controls": {
+    "V1.1.1": {
+      "status": "na",
+      "how": "No app code URL- or HTML-decodes input; JSON bodies are parsed once by the runtime."
+    },
+    "V1.1.2": {
+      "status": "enforced",
+      "how": "React escapes text at render; raw HTML rendering is banned by semgrep.",
+      "evidence": [
+        ".semgrep/rules.yml#dangerously-set-inner-html"
+      ]
+    },
+    "V1.2.1": {
+      "status": "enforced",
+      "how": "React escapes text at render; raw HTML rendering is banned by semgrep.",
+      "evidence": [
+        ".semgrep/rules.yml#dangerously-set-inner-html"
+      ]
+    },
+    "V1.2.2": {
+      "status": "gap",
+      "how": "inviteLink() builds from a fixed origin and puts the token in the fragment, but no test shows untrusted data is URL-encoded or that only http(s) links are rendered.",
+      "phase": 2
+    },
+    "V1.2.3": {
+      "status": "tested",
+      "how": "Edge functions build JSON only with JSON.stringify in json().",
+      "evidence": [
+        "supabase/functions/_shared/http.test.ts#V1.2.3 a value with quotes"
+      ]
+    },
+    "V1.2.4": {
+      "status": "enforced",
+      "how": "No SQL is built from strings: PostgREST and supabase-js send parameters; SQL functions use typed arguments.",
+      "evidence": [
+        "docs/decisions/0001-postgrest-is-the-api.md",
+        ".semgrep/rules.yml#supabase-client-outside-api"
+      ]
+    },
+    "V1.2.5": {
+      "status": "na",
+      "how": "No OS commands are run by the app or its edge functions."
+    },
+    "V1.2.6": {
+      "status": "na",
+      "how": "No LDAP."
+    },
+    "V1.2.7": {
+      "status": "na",
+      "how": "No XPath or XML."
+    },
+    "V1.2.8": {
+      "status": "na",
+      "how": "No LaTeX."
+    },
+    "V1.2.9": {
+      "status": "enforced",
+      "how": "The one pattern search (MCP search_notes) strips % _ , ( ) from input; emails and ids never use like.",
+      "evidence": [
+        "supabase/functions/_shared/mcp/tools.ts#replace(/[%_,()]/g",
+        ".semgrep/rules.yml#identity-compared-with-like"
+      ]
+    },
+    "V1.3.1": {
+      "status": "na",
+      "how": "No rich-text or HTML input: notes are plain text."
+    },
+    "V1.3.2": {
+      "status": "enforced",
+      "how": "eval, new Function and string timers are banned.",
+      "evidence": [
+        ".semgrep/rules.yml#dynamic-code-execution"
+      ]
+    },
+    "V1.3.3": {
+      "status": "tested",
+      "how": "Uploaded file names are reduced to plain characters before they are used in a path or served.",
+      "evidence": [
+        "supabase/functions/_shared/domain/attachments.test.ts#strips path separators"
+      ]
+    },
+    "V1.3.4": {
+      "status": "na",
+      "how": "SVG uploads are not accepted (attachment type allowlist).",
+      "evidence": [
+        "supabase/functions/_shared/domain/attachments.test.ts#rejects other types"
+      ]
+    },
+    "V1.3.5": {
+      "status": "na",
+      "how": "No Markdown, template or stylesheet content from users is rendered."
+    },
+    "V1.3.6": {
+      "status": "documented",
+      "how": "No server code fetches a user-supplied URL; outbound calls go to fixed hosts listed in the policy.",
+      "evidence": [
+        "docs/security/policy.md### Communication inventory"
+      ]
+    },
+    "V1.3.7": {
+      "status": "na",
+      "how": "No server-side templates built from input; the invite email body is fixed text plus a link."
+    },
+    "V1.3.8": {
+      "status": "na",
+      "how": "No JNDI."
+    },
+    "V1.3.9": {
+      "status": "na",
+      "how": "No memcache."
+    },
+    "V1.3.10": {
+      "status": "na",
+      "how": "No format-string functions are used with input."
+    },
+    "V1.3.11": {
+      "status": "enforced",
+      "how": "Mail goes through Resend's JSON API, never raw SMTP; addresses pass the Zod email schema first.",
+      "evidence": [
+        "supabase/functions/invitations/index.ts#api.resend.com"
+      ]
+    },
+    "V1.4.1": {
+      "status": "na",
+      "how": "TypeScript and Postgres are memory-safe; no native code of our own."
+    },
+    "V1.4.2": {
+      "status": "na",
+      "how": "TypeScript and Postgres are memory-safe; no native code of our own."
+    },
+    "V1.4.3": {
+      "status": "na",
+      "how": "TypeScript and Postgres are memory-safe; no native code of our own."
+    },
+    "V1.5.1": {
+      "status": "na",
+      "how": "No XML parsing."
+    },
+    "V1.5.2": {
+      "status": "tested",
+      "how": "Only JSON.parse, then a Zod schema; malformed input gets 400.",
+      "evidence": [
+        "tests/api/edge-functions.test.ts#bad input: 400"
+      ]
+    },
+    "V2.1.1": {
+      "status": "documented",
+      "how": "Validation rules, combined-data rules and business limits are written down.",
+      "evidence": [
+        "docs/security/policy.md### Input validation rules"
+      ]
+    },
+    "V2.1.2": {
+      "status": "documented",
+      "how": "Validation rules, combined-data rules and business limits are written down.",
+      "evidence": [
+        "docs/security/policy.md### Input validation rules"
+      ]
+    },
+    "V2.1.3": {
+      "status": "documented",
+      "how": "Validation rules, combined-data rules and business limits are written down.",
+      "evidence": [
+        "docs/security/policy.md### Input validation rules"
+      ]
+    },
+    "V2.2.1": {
+      "status": "tested",
+      "how": "Shared Zod schemas validate every write (positive validation).",
+      "evidence": [
+        "supabase/functions/_shared/domain/notes.test.ts#trims and requires a title"
+      ]
+    },
+    "V2.2.2": {
+      "status": "tested",
+      "how": "The same schema runs server-side (edge functions, MCP); the database repeats hard limits.",
+      "evidence": [
+        "tests/api/mcp.test.ts#create_note uses the same rules as the UI form"
+      ]
+    },
+    "V2.2.3": {
+      "status": "tested",
+      "how": "Related items must agree: an attachment row must match its note's workspace.",
+      "evidence": [
+        "tests/api/attachments.test.ts#the path must match the row's workspace and note"
+      ]
+    },
+    "V2.3.1": {
+      "status": "tested",
+      "how": "Invitations can only be accepted in order: valid token, matching email, unexpired, once.",
+      "evidence": [
+        "tests/api/invitations.test.ts#can be used once",
+        "tests/api/invitations.test.ts#refuses an expired invitation"
+      ]
+    },
+    "V2.3.2": {
+      "status": "tested",
+      "how": "Per-user limits via consume_rate_limit().",
+      "evidence": [
+        "tests/api/rate-limit.test.ts#allows up to the bucket's limit in a window, then refuses"
+      ]
+    },
+    "V2.3.3": {
+      "status": "gap",
+      "how": "Account deletion runs in one database function, but no test shows a failure part-way rolls everything back.",
+      "phase": 2
+    },
+    "V2.3.4": {
+      "status": "na",
+      "how": "No limited-quantity resources (seats, slots, stock). Revisit when one is added. The last-owner rule is an invariant, not a quantity."
+    },
+    "V2.4.1": {
+      "status": "gap",
+      "how": "Invitations and MCP calls are rate limited; creating notes and workspaces is not, so garbage creation is possible.",
+      "evidence": [
+        "tests/api/rate-limit.test.ts#counts each caller separately"
+      ],
+      "phase": 3
+    },
+    "V3.2.1": {
+      "status": "tested",
+      "how": "nosniff, CSP and correct JSON Content-Type keep content in its intended context.",
+      "evidence": [
+        "scripts/security/headers.test.ts#V3.4.4",
+        "supabase/functions/_shared/http.test.ts#V3.4.4"
+      ]
+    },
+    "V3.2.2": {
+      "status": "enforced",
+      "how": "React escapes text at render; raw HTML rendering is banned by semgrep.",
+      "evidence": [
+        ".semgrep/rules.yml#dangerously-set-inner-html"
+      ]
+    },
+    "V3.3.1": {
+      "status": "na",
+      "how": "The app sets no cookies: supabase-js keeps the session in browser storage and sends a bearer token."
+    },
+    "V3.3.2": {
+      "status": "na",
+      "how": "The app sets no cookies: supabase-js keeps the session in browser storage and sends a bearer token."
+    },
+    "V3.3.3": {
+      "status": "na",
+      "how": "The app sets no cookies: supabase-js keeps the session in browser storage and sends a bearer token."
+    },
+    "V3.3.4": {
+      "status": "na",
+      "how": "The app sets no cookies: supabase-js keeps the session in browser storage and sends a bearer token."
+    },
+    "V3.4.1": {
+      "status": "tested",
+      "how": "HSTS two years, includeSubDomains, preload.",
+      "evidence": [
+        "scripts/security/headers.test.ts#V3.4.1"
+      ]
+    },
+    "V3.4.2": {
+      "status": "tested",
+      "how": "Edge functions echo only allowlisted origins, never *.",
+      "evidence": [
+        "supabase/functions/_shared/domain/cors.test.ts#never lets * through"
+      ]
+    },
+    "V3.4.3": {
+      "status": "tested",
+      "how": "CSP: script-src 'self', object-src 'none', base-uri 'none'.",
+      "evidence": [
+        "scripts/security/headers.test.ts#V3.4.3"
+      ]
+    },
+    "V3.4.4": {
+      "status": "tested",
+      "how": "nosniff on every Vercel and edge-function response.",
+      "evidence": [
+        "scripts/security/headers.test.ts#V3.4.4",
+        "supabase/functions/_shared/http.test.ts#V3.4.4"
+      ]
+    },
+    "V3.4.5": {
+      "status": "tested",
+      "how": "strict-origin-when-cross-origin.",
+      "evidence": [
+        "scripts/security/headers.test.ts#V3.4.5"
+      ]
+    },
+    "V3.4.6": {
+      "status": "tested",
+      "how": "frame-ancestors 'none'.",
+      "evidence": [
+        "scripts/security/headers.test.ts#V3.4.6"
+      ]
+    },
+    "V3.5.1": {
+      "status": "na",
+      "how": "No ambient credentials (no cookies): every API call carries a bearer token a cross-site page cannot attach."
+    },
+    "V3.5.2": {
+      "status": "na",
+      "how": "No ambient credentials (no cookies): every API call carries a bearer token a cross-site page cannot attach."
+    },
+    "V3.5.3": {
+      "status": "tested",
+      "how": "State-changing edge functions accept POST only.",
+      "evidence": [
+        "tests/api/edge-functions.test.ts#GET: 405"
+      ]
+    },
+    "V3.5.4": {
+      "status": "documented",
+      "how": "The app (Vercel domain) and the API (*.supabase.co) are on separate hosts.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### Runtime and infrastructure"
+      ]
+    },
+    "V3.5.5": {
+      "status": "na",
+      "how": "No postMessage listeners."
+    },
+    "V3.7.1": {
+      "status": "enforced",
+      "how": "Current React and browser APIs only; Dependabot keeps them current.",
+      "evidence": [
+        ".github/dependabot.yml"
+      ]
+    },
+    "V3.7.2": {
+      "status": "documented",
+      "how": "Redirects are in-app routes only; sign-in returns to a router location, never a URL from the query string.",
+      "evidence": [
+        "src/features/auth/SignInPage.tsx#from ?? \"/\""
+      ]
+    },
+    "V4.1.1": {
+      "status": "tested",
+      "how": "application/json; charset=utf-8 on every edge response; static files typed by Vercel.",
+      "evidence": [
+        "supabase/functions/_shared/http.test.ts#V4.1.1"
+      ]
+    },
+    "V4.1.2": {
+      "status": "provider",
+      "how": "HTTP-to-HTTPS, intermediary headers and message framing are handled by Vercel's and Supabase's edges.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### Runtime and infrastructure"
+      ]
+    },
+    "V4.1.3": {
+      "status": "provider",
+      "how": "HTTP-to-HTTPS, intermediary headers and message framing are handled by Vercel's and Supabase's edges.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### Runtime and infrastructure"
+      ]
+    },
+    "V4.2.1": {
+      "status": "provider",
+      "how": "HTTP-to-HTTPS, intermediary headers and message framing are handled by Vercel's and Supabase's edges.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### Runtime and infrastructure"
+      ]
+    },
+    "V4.3.1": {
+      "status": "gap",
+      "how": "The app does not use GraphQL; confirm pg_graphql is disabled in the hosted project (or introspection is off).",
+      "phase": 2
+    },
+    "V4.3.2": {
+      "status": "gap",
+      "how": "The app does not use GraphQL; confirm pg_graphql is disabled in the hosted project (or introspection is off).",
+      "phase": 2
+    },
+    "V4.4.1": {
+      "status": "enforced",
+      "how": "No WebSockets are used; the CSP only allows wss:// to Supabase.",
+      "evidence": [
+        "vercel.json#wss://*.supabase.co"
+      ]
+    },
+    "V4.4.2": {
+      "status": "na",
+      "how": "No WebSockets are used (Realtime unused)."
+    },
+    "V4.4.3": {
+      "status": "na",
+      "how": "No WebSockets are used (Realtime unused)."
+    },
+    "V4.4.4": {
+      "status": "na",
+      "how": "No WebSockets are used (Realtime unused)."
+    },
+    "V5.1.1": {
+      "status": "documented",
+      "how": "Allowed types, 10 MB limit and naming are documented.",
+      "evidence": [
+        "docs/security/policy.md### Files"
+      ]
+    },
+    "V5.2.1": {
+      "status": "tested",
+      "how": "10 MB cap in the domain rule and the bucket.",
+      "evidence": [
+        "supabase/functions/_shared/domain/attachments.test.ts#rejects other types and oversize files"
+      ]
+    },
+    "V5.2.2": {
+      "status": "gap",
+      "how": "Type and extension are checked against an allowlist, but contents are not sniffed (magic bytes).",
+      "evidence": [
+        "supabase/functions/_shared/domain/attachments.test.ts#accepts allowed types"
+      ],
+      "phase": 3
+    },
+    "V5.2.3": {
+      "status": "na",
+      "how": "Archives are not an allowed upload type.",
+      "evidence": [
+        "supabase/functions/_shared/domain/attachments.test.ts#rejects other types"
+      ]
+    },
+    "V5.3.1": {
+      "status": "tested",
+      "how": "Private bucket, signed URLs; nothing uploaded is executed.",
+      "evidence": [
+        "tests/api/attachments.test.ts#the bucket is private"
+      ]
+    },
+    "V5.3.2": {
+      "status": "tested",
+      "how": "Paths are built from ids: <workspace>/<note>/<uuid>-<safe name>.",
+      "evidence": [
+        "supabase/functions/_shared/domain/attachments.test.ts#so access can be decided from the path alone"
+      ]
+    },
+    "V5.4.1": {
+      "status": "gap",
+      "how": "Uploaded names are reduced to plain characters (tested), but no test shows a download sets Content-Disposition with a safe filename.",
+      "phase": 2,
+      "evidence": [
+        "supabase/functions/_shared/domain/attachments.test.ts#strips path separators"
+      ]
+    },
+    "V5.4.2": {
+      "status": "tested",
+      "how": "Partial: uploaded names are reduced to plain characters before they are stored or served, so a served name cannot break a header. No test reads a served Content-Disposition.",
+      "evidence": [
+        "supabase/functions/_shared/domain/attachments.test.ts#strips path separators"
+      ]
+    },
+    "V5.4.3": {
+      "status": "gap",
+      "how": "No malware scanning of uploads.",
+      "phase": 4
+    },
+    "V6.1.1": {
+      "status": "documented",
+      "how": "Auth pathways, rate limits and anti-automation are documented.",
+      "evidence": [
+        "docs/security/policy.md### Authentication"
+      ]
+    },
+    "V6.1.2": {
+      "status": "gap",
+      "how": "No context-specific word list (app name, user's email) is checked yet; needs a Supabase Auth password hook.",
+      "phase": 3
+    },
+    "V6.1.3": {
+      "status": "documented",
+      "how": "Auth pathways, rate limits and anti-automation are documented.",
+      "evidence": [
+        "docs/security/policy.md### Authentication"
+      ]
+    },
+    "V6.2.1": {
+      "status": "tested",
+      "how": "Minimum 10 characters, in the client schema and Supabase Auth config.",
+      "evidence": [
+        "supabase/functions/_shared/domain/password.test.ts#rejects fewer than 10 characters",
+        "scripts/harness/password-policy.test.ts#matches supabase/config.jsonc"
+      ]
+    },
+    "V6.2.2": {
+      "status": "gap",
+      "how": "No change-password or reset screen yet.",
+      "issue": 24
+    },
+    "V6.2.3": {
+      "status": "enforced",
+      "how": "Supabase Auth requires the current password and a recent sign-in to change it.",
+      "evidence": [
+        "scripts/harness/password-policy.test.ts#V6.2.3"
+      ]
+    },
+    "V6.2.4": {
+      "status": "gap",
+      "how": "Turn on leaked password protection (Have I Been Pwned) in the hosted project; Pro plan.",
+      "phase": 2
+    },
+    "V6.2.5": {
+      "status": "tested",
+      "how": "No composition rules, client or server.",
+      "evidence": [
+        "supabase/functions/_shared/domain/password.test.ts#V6.2.5",
+        "scripts/harness/password-policy.test.ts#V6.2.5"
+      ]
+    },
+    "V6.2.6": {
+      "status": "enforced",
+      "how": "Password fields are type=password.",
+      "evidence": [
+        "src/features/auth/components/SignInForm.tsx#type=\"password\""
+      ]
+    },
+    "V6.2.7": {
+      "status": "enforced",
+      "how": "Paste and password managers work: no paste blocking, autocomplete hints set.",
+      "evidence": [
+        "src/features/auth/components/SignInForm.tsx#autoComplete=\"current-password\""
+      ]
+    },
+    "V6.2.8": {
+      "status": "tested",
+      "how": "The password is used exactly as typed; over 72 bytes is refused, never truncated.",
+      "evidence": [
+        "supabase/functions/_shared/domain/password.test.ts#V6.2.8"
+      ]
+    },
+    "V6.2.9": {
+      "status": "gap",
+      "how": "64 ASCII characters are accepted (tested), but bcrypt in Supabase Auth reads 72 bytes, so 64 non-ASCII characters (e.g. 64 x \"é\" = 128 bytes) are refused. Needs a provider change or pre-hashing.",
+      "phase": 4,
+      "evidence": [
+        "supabase/functions/_shared/domain/password.test.ts#V6.2.9"
+      ]
+    },
+    "V6.2.10": {
+      "status": "documented",
+      "how": "No forced periodic rotation.",
+      "evidence": [
+        "docs/security/policy.md#Passwords never expire on a timer"
+      ]
+    },
+    "V6.2.11": {
+      "status": "gap",
+      "how": "No context-specific word list (app name, user's email) is checked yet; needs a Supabase Auth password hook.",
+      "phase": 3
+    },
+    "V6.2.12": {
+      "status": "gap",
+      "how": "Turn on leaked password protection (Have I Been Pwned) in the hosted project; Pro plan.",
+      "phase": 2
+    },
+    "V6.3.1": {
+      "status": "enforced",
+      "how": "Supabase Auth per-IP limits on sign-in, sign-up and verification.",
+      "evidence": [
+        "supabase/config.jsonc#\"sign_in_sign_ups\""
+      ]
+    },
+    "V6.3.2": {
+      "status": "documented",
+      "how": "No default accounts: seed users exist only in local databases, never pushed.",
+      "evidence": [
+        "docs/environments.md### Seed data"
+      ]
+    },
+    "V6.3.3": {
+      "status": "gap",
+      "how": "MFA is off. Turn on TOTP in Supabase Auth and add an enrolment screen.",
+      "phase": 3
+    },
+    "V6.3.4": {
+      "status": "documented",
+      "how": "One pathway; anonymous, phone, magic-link and social sign-in are off in config.",
+      "evidence": [
+        "docs/security/policy.md### Authentication",
+        "supabase/config.jsonc#\"enable_anonymous_sign_ins\": false"
+      ]
+    },
+    "V6.4.1": {
+      "status": "enforced",
+      "how": "Invitation tokens are 32 random bytes from the platform CSPRNG; no initial passwords exist.",
+      "evidence": [
+        "supabase/functions/invitations/index.ts#getRandomValues"
+      ]
+    },
+    "V6.4.2": {
+      "status": "na",
+      "how": "No password hints or secret questions.",
+      "evidence": [
+        "docs/security/policy.md#No password hints or secret questions"
+      ]
+    },
+    "V6.4.3": {
+      "status": "gap",
+      "how": "Supabase Auth sends reset emails, but the app has no reset screen yet.",
+      "issue": 24
+    },
+    "V6.4.4": {
+      "status": "na",
+      "how": "No MFA, OTP, TOTP or lookup secrets yet; Supabase Auth would own them (see V6.3.3)."
+    },
+    "V6.5.1": {
+      "status": "na",
+      "how": "No MFA, OTP, TOTP or lookup secrets yet; Supabase Auth would own them (see V6.3.3)."
+    },
+    "V6.5.2": {
+      "status": "na",
+      "how": "No MFA, OTP, TOTP or lookup secrets yet; Supabase Auth would own them (see V6.3.3)."
+    },
+    "V6.5.3": {
+      "status": "na",
+      "how": "No MFA, OTP, TOTP or lookup secrets yet; Supabase Auth would own them (see V6.3.3)."
+    },
+    "V6.5.4": {
+      "status": "na",
+      "how": "No MFA, OTP, TOTP or lookup secrets yet; Supabase Auth would own them (see V6.3.3)."
+    },
+    "V6.5.5": {
+      "status": "na",
+      "how": "No MFA, OTP, TOTP or lookup secrets yet; Supabase Auth would own them (see V6.3.3)."
+    },
+    "V6.6.1": {
+      "status": "na",
+      "how": "No phone, SMS or out-of-band codes."
+    },
+    "V6.6.2": {
+      "status": "na",
+      "how": "No phone, SMS or out-of-band codes."
+    },
+    "V6.6.3": {
+      "status": "na",
+      "how": "No phone, SMS or out-of-band codes."
+    },
+    "V6.8.1": {
+      "status": "na",
+      "how": "One identity provider (Supabase Auth); no SAML or federation."
+    },
+    "V6.8.2": {
+      "status": "provider",
+      "how": "JWT signatures are checked by Supabase before our code runs.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### Token validation"
+      ]
+    },
+    "V6.8.3": {
+      "status": "na",
+      "how": "One identity provider (Supabase Auth); no SAML or federation."
+    },
+    "V6.8.4": {
+      "status": "na",
+      "how": "One identity provider (Supabase Auth); no SAML or federation."
+    },
+    "V7.1.1": {
+      "status": "documented",
+      "how": "Token lifetimes, rotation, target timeouts and concurrent sessions are written down.",
+      "evidence": [
+        "docs/security/policy.md### Sessions"
+      ]
+    },
+    "V7.1.2": {
+      "status": "documented",
+      "how": "Token lifetimes, rotation, target timeouts and concurrent sessions are written down.",
+      "evidence": [
+        "docs/security/policy.md### Sessions"
+      ]
+    },
+    "V7.1.3": {
+      "status": "na",
+      "how": "No federated identity."
+    },
+    "V7.2.1": {
+      "status": "tested",
+      "how": "Tokens are verified server-side (PostgREST, gateway, MCP).",
+      "evidence": [
+        "tests/api/mcp.test.ts#rejects a request without a token"
+      ]
+    },
+    "V7.2.2": {
+      "status": "provider",
+      "how": "Supabase Auth issues fresh signed JWTs and random rotating refresh tokens on every sign-in.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### Passwords and sign-in"
+      ]
+    },
+    "V7.2.3": {
+      "status": "provider",
+      "how": "Supabase Auth issues fresh signed JWTs and random rotating refresh tokens on every sign-in.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### Passwords and sign-in"
+      ]
+    },
+    "V7.2.4": {
+      "status": "provider",
+      "how": "Supabase Auth issues fresh signed JWTs and random rotating refresh tokens on every sign-in.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### Passwords and sign-in"
+      ]
+    },
+    "V7.3.1": {
+      "status": "gap",
+      "how": "No inactivity timeout or absolute lifetime yet; set them in Auth → Sessions (paid plan).",
+      "evidence": [
+        "docs/security/policy.md### Sessions"
+      ],
+      "phase": 2
+    },
+    "V7.3.2": {
+      "status": "gap",
+      "how": "No inactivity timeout or absolute lifetime yet; set them in Auth → Sessions (paid plan).",
+      "evidence": [
+        "docs/security/policy.md### Sessions"
+      ],
+      "phase": 2
+    },
+    "V7.4.1": {
+      "status": "gap",
+      "how": "Sign-out revokes the refresh token, but the 1-hour access token stays valid until it expires.",
+      "phase": 3
+    },
+    "V7.4.2": {
+      "status": "tested",
+      "how": "Partial: deleting an account removes the auth user, its refresh tokens and memberships (tested). An access token already issued stays valid until it expires (V7.4.1 gap).",
+      "evidence": [
+        "tests/api/account.test.ts#deletes the user, their solo workspaces and memberships"
+      ]
+    },
+    "V7.4.3": {
+      "status": "gap",
+      "how": "Offer 'sign out other devices' after a password change; comes with the change-password screen.",
+      "issue": 24
+    },
+    "V7.4.4": {
+      "status": "enforced",
+      "how": "Sign out is in the app header on every signed-in page.",
+      "evidence": [
+        "src/app/AppLayout.tsx#Sign out"
+      ]
+    },
+    "V7.4.5": {
+      "status": "provider",
+      "how": "Admins can ban or delete a user, ending their sessions, in the Supabase dashboard or admin API.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md#can end every session"
+      ]
+    },
+    "V7.5.1": {
+      "status": "enforced",
+      "how": "Password change needs the current password; email change is confirmed on both addresses.",
+      "evidence": [
+        "scripts/harness/password-policy.test.ts#V6.2.3",
+        "supabase/config.jsonc#\"double_confirm_changes\": true"
+      ]
+    },
+    "V7.5.2": {
+      "status": "gap",
+      "how": "No screen to see and end active sessions.",
+      "phase": 3
+    },
+    "V7.6.1": {
+      "status": "na",
+      "how": "No federated identity."
+    },
+    "V7.6.2": {
+      "status": "documented",
+      "how": "Invitation links never create a session; joining needs a signed-in, matching account.",
+      "evidence": [
+        "docs/security/policy.md#Invitation links do not sign anyone in"
+      ]
+    },
+    "V8.1.1": {
+      "status": "documented",
+      "how": "Function- and data-level rules per role.",
+      "evidence": [
+        "docs/access-matrix.md### The actors"
+      ]
+    },
+    "V8.1.2": {
+      "status": "documented",
+      "how": "Field-level write rules are column grants.",
+      "evidence": [
+        "docs/access-matrix.md#granted per column"
+      ]
+    },
+    "V8.2.1": {
+      "status": "tested",
+      "how": "Every permission is called over the real API as every actor.",
+      "evidence": [
+        "tests/api/permission-matrix.test.ts",
+        "tests/api/security-rules.test.ts#co-members see each other"
+      ]
+    },
+    "V8.2.2": {
+      "status": "tested",
+      "how": "Every permission is called over the real API as every actor.",
+      "evidence": [
+        "tests/api/permission-matrix.test.ts",
+        "tests/api/security-rules.test.ts#co-members see each other"
+      ]
+    },
+    "V8.2.3": {
+      "status": "tested",
+      "how": "Field-level: token hashes unreadable, object paths immutable.",
+      "evidence": [
+        "tests/api/invitations.test.ts#the token hash is never readable over the API",
+        "tests/api/attachments.test.ts#object_path can never be changed after insert"
+      ]
+    },
+    "V8.3.1": {
+      "status": "tested",
+      "how": "RLS in Postgres decides; every table must have RLS (migration gate).",
+      "evidence": [
+        "tests/api/permission-matrix.test.ts",
+        "scripts/security/check-migrations.mjs#table-no-rls"
+      ]
+    },
+    "V8.4.1": {
+      "status": "tested",
+      "how": "Tenant (workspace) isolation is tested for REST, Storage and MCP.",
+      "evidence": [
+        "tests/api/attachments.test.ts#an editor elsewhere cannot upload into this workspace's note",
+        "tests/api/mcp.test.ts#outsider sees no workspaces"
+      ]
+    },
+    "V9.1.1": {
+      "status": "provider",
+      "how": "Supabase verifies JWT signature, algorithm, keys, expiry and audience before our code runs.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### Token validation"
+      ]
+    },
+    "V9.1.2": {
+      "status": "provider",
+      "how": "Supabase verifies JWT signature, algorithm, keys, expiry and audience before our code runs.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### Token validation"
+      ]
+    },
+    "V9.1.3": {
+      "status": "provider",
+      "how": "Supabase verifies JWT signature, algorithm, keys, expiry and audience before our code runs.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### Token validation"
+      ]
+    },
+    "V9.2.1": {
+      "status": "provider",
+      "how": "Supabase verifies JWT signature, algorithm, keys, expiry and audience before our code runs.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### Token validation"
+      ]
+    },
+    "V9.2.2": {
+      "status": "provider",
+      "how": "Supabase verifies JWT signature, algorithm, keys, expiry and audience before our code runs.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### Token validation"
+      ]
+    },
+    "V9.2.3": {
+      "status": "provider",
+      "how": "Supabase verifies JWT signature, algorithm, keys, expiry and audience before our code runs.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### Token validation"
+      ]
+    },
+    "V9.2.4": {
+      "status": "provider",
+      "how": "Supabase verifies JWT signature, algorithm, keys, expiry and audience before our code runs.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### Token validation"
+      ]
+    },
+    "V10.1.1": {
+      "status": "documented",
+      "how": "Tokens go only to Supabase and our own edge functions; no third party receives them.",
+      "evidence": [
+        "docs/security/policy.md### Communication inventory"
+      ]
+    },
+    "V10.1.2": {
+      "status": "na",
+      "how": "The app is not an OAuth or OIDC client: email and password with Supabase Auth only.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### OAuth and OpenID"
+      ]
+    },
+    "V10.2.1": {
+      "status": "na",
+      "how": "The app is not an OAuth or OIDC client: email and password with Supabase Auth only.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### OAuth and OpenID"
+      ]
+    },
+    "V10.2.2": {
+      "status": "na",
+      "how": "The app is not an OAuth or OIDC client: email and password with Supabase Auth only.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### OAuth and OpenID"
+      ]
+    },
+    "V10.3.1": {
+      "status": "provider",
+      "how": "The MCP server (a resource server) validates the caller's Supabase JWT with Supabase.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### Token validation"
+      ]
+    },
+    "V10.3.2": {
+      "status": "tested",
+      "how": "MCP acts as the caller, so RLS applies the caller's own permissions.",
+      "evidence": [
+        "tests/api/mcp.test.ts#viewer cannot create a note",
+        ".semgrep/rules.yml#service-client-in-mcp"
+      ]
+    },
+    "V10.3.3": {
+      "status": "provider",
+      "how": "The MCP server (a resource server) validates the caller's Supabase JWT with Supabase.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### Token validation"
+      ]
+    },
+    "V10.3.4": {
+      "status": "na",
+      "how": "No step-up authentication requirements yet."
+    },
+    "V10.4.1": {
+      "status": "na",
+      "how": "We do not run an OAuth authorization server or OpenID provider.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### OAuth and OpenID"
+      ]
+    },
+    "V10.4.2": {
+      "status": "na",
+      "how": "We do not run an OAuth authorization server or OpenID provider.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### OAuth and OpenID"
+      ]
+    },
+    "V10.4.3": {
+      "status": "na",
+      "how": "We do not run an OAuth authorization server or OpenID provider.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### OAuth and OpenID"
+      ]
+    },
+    "V10.4.4": {
+      "status": "na",
+      "how": "We do not run an OAuth authorization server or OpenID provider.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### OAuth and OpenID"
+      ]
+    },
+    "V10.4.5": {
+      "status": "na",
+      "how": "We do not run an OAuth authorization server or OpenID provider.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### OAuth and OpenID"
+      ]
+    },
+    "V10.4.6": {
+      "status": "na",
+      "how": "We do not run an OAuth authorization server or OpenID provider.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### OAuth and OpenID"
+      ]
+    },
+    "V10.4.7": {
+      "status": "na",
+      "how": "We do not run an OAuth authorization server or OpenID provider.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### OAuth and OpenID"
+      ]
+    },
+    "V10.4.8": {
+      "status": "na",
+      "how": "We do not run an OAuth authorization server or OpenID provider.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### OAuth and OpenID"
+      ]
+    },
+    "V10.4.9": {
+      "status": "na",
+      "how": "We do not run an OAuth authorization server or OpenID provider.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### OAuth and OpenID"
+      ]
+    },
+    "V10.4.10": {
+      "status": "na",
+      "how": "We do not run an OAuth authorization server or OpenID provider.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### OAuth and OpenID"
+      ]
+    },
+    "V10.4.11": {
+      "status": "na",
+      "how": "We do not run an OAuth authorization server or OpenID provider.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### OAuth and OpenID"
+      ]
+    },
+    "V10.5.1": {
+      "status": "na",
+      "how": "The app is not an OAuth or OIDC client: email and password with Supabase Auth only.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### OAuth and OpenID"
+      ]
+    },
+    "V10.5.2": {
+      "status": "na",
+      "how": "The app is not an OAuth or OIDC client: email and password with Supabase Auth only.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### OAuth and OpenID"
+      ]
+    },
+    "V10.5.3": {
+      "status": "na",
+      "how": "The app is not an OAuth or OIDC client: email and password with Supabase Auth only.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### OAuth and OpenID"
+      ]
+    },
+    "V10.5.4": {
+      "status": "na",
+      "how": "The app is not an OAuth or OIDC client: email and password with Supabase Auth only.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### OAuth and OpenID"
+      ]
+    },
+    "V10.5.5": {
+      "status": "na",
+      "how": "The app is not an OAuth or OIDC client: email and password with Supabase Auth only.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### OAuth and OpenID"
+      ]
+    },
+    "V10.6.1": {
+      "status": "na",
+      "how": "We do not run an OAuth authorization server or OpenID provider.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### OAuth and OpenID"
+      ]
+    },
+    "V10.6.2": {
+      "status": "na",
+      "how": "We do not run an OAuth authorization server or OpenID provider.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### OAuth and OpenID"
+      ]
+    },
+    "V10.7.1": {
+      "status": "na",
+      "how": "We do not run an OAuth authorization server or OpenID provider.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### OAuth and OpenID"
+      ]
+    },
+    "V10.7.2": {
+      "status": "na",
+      "how": "We do not run an OAuth authorization server or OpenID provider.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### OAuth and OpenID"
+      ]
+    },
+    "V10.7.3": {
+      "status": "na",
+      "how": "We do not run an OAuth authorization server or OpenID provider.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### OAuth and OpenID"
+      ]
+    },
+    "V11.1.1": {
+      "status": "documented",
+      "how": "Key lifecycle and inventory table.",
+      "evidence": [
+        "docs/security/policy.md### Cryptography and keys"
+      ]
+    },
+    "V11.1.2": {
+      "status": "documented",
+      "how": "Key lifecycle and inventory table.",
+      "evidence": [
+        "docs/security/policy.md### Cryptography and keys"
+      ]
+    },
+    "V11.2.1": {
+      "status": "enforced",
+      "how": "Only WebCrypto and pgcrypto; no hand-written crypto.",
+      "evidence": [
+        "supabase/functions/invitations/index.ts#crypto.subtle.digest"
+      ]
+    },
+    "V11.2.2": {
+      "status": "documented",
+      "how": "One hash use (SHA-256 for invite tokens) behind one function, so it can be swapped.",
+      "evidence": [
+        "docs/security/policy.md### Cryptography and keys"
+      ]
+    },
+    "V11.2.3": {
+      "status": "enforced",
+      "how": "Tokens carry 256 bits of randomness.",
+      "evidence": [
+        "supabase/functions/invitations/index.ts#new Uint8Array(32)"
+      ]
+    },
+    "V11.3.1": {
+      "status": "provider",
+      "how": "The app does no encryption itself; TLS and at-rest encryption are the platforms'.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### Encryption at rest"
+      ]
+    },
+    "V11.3.2": {
+      "status": "provider",
+      "how": "The app does no encryption itself; TLS and at-rest encryption are the platforms'.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### Encryption at rest"
+      ]
+    },
+    "V11.3.3": {
+      "status": "provider",
+      "how": "The app does no encryption itself; TLS and at-rest encryption are the platforms'.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### Encryption at rest"
+      ]
+    },
+    "V11.4.1": {
+      "status": "enforced",
+      "how": "SHA-256 only.",
+      "evidence": [
+        "supabase/functions/invitations/index.ts#SHA-256"
+      ]
+    },
+    "V11.4.2": {
+      "status": "provider",
+      "how": "Supabase Auth stores passwords with bcrypt.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### Passwords and sign-in"
+      ]
+    },
+    "V11.4.3": {
+      "status": "enforced",
+      "how": "SHA-256 only.",
+      "evidence": [
+        "supabase/functions/invitations/index.ts#SHA-256"
+      ]
+    },
+    "V11.4.4": {
+      "status": "na",
+      "how": "No keys are derived from passwords."
+    },
+    "V11.5.1": {
+      "status": "enforced",
+      "how": "CSPRNG only; Math.random is banned in server code.",
+      "evidence": [
+        ".semgrep/rules.yml#insecure-random-on-server",
+        "supabase/functions/invitations/index.ts#getRandomValues"
+      ]
+    },
+    "V11.6.1": {
+      "status": "na",
+      "how": "The app generates no keys."
+    },
+    "V12.1.1": {
+      "status": "provider",
+      "how": "TLS versions, ciphers, certificates and internal links are run by Vercel and Supabase.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### TLS and transport"
+      ]
+    },
+    "V12.1.2": {
+      "status": "provider",
+      "how": "TLS versions, ciphers, certificates and internal links are run by Vercel and Supabase.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### TLS and transport"
+      ]
+    },
+    "V12.1.3": {
+      "status": "na",
+      "how": "No mutual TLS."
+    },
+    "V12.2.1": {
+      "status": "tested",
+      "how": "HTTPS only, with HSTS.",
+      "evidence": [
+        "scripts/security/headers.test.ts#V3.4.1"
+      ]
+    },
+    "V12.2.2": {
+      "status": "provider",
+      "how": "TLS versions, ciphers, certificates and internal links are run by Vercel and Supabase.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### TLS and transport"
+      ]
+    },
+    "V12.3.1": {
+      "status": "enforced",
+      "how": "Outbound calls use https:// URLs only.",
+      "evidence": [
+        "supabase/functions/invitations/index.ts#https://api.resend.com"
+      ]
+    },
+    "V12.3.2": {
+      "status": "provider",
+      "how": "TLS versions, ciphers, certificates and internal links are run by Vercel and Supabase.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### TLS and transport"
+      ]
+    },
+    "V12.3.3": {
+      "status": "provider",
+      "how": "TLS versions, ciphers, certificates and internal links are run by Vercel and Supabase.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### TLS and transport"
+      ]
+    },
+    "V12.3.4": {
+      "status": "provider",
+      "how": "TLS versions, ciphers, certificates and internal links are run by Vercel and Supabase.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### TLS and transport"
+      ]
+    },
+    "V13.1.1": {
+      "status": "documented",
+      "how": "Every external service is listed; the browser's allowlist is the CSP connect-src.",
+      "evidence": [
+        "docs/security/policy.md### Communication inventory",
+        "vercel.json#connect-src"
+      ]
+    },
+    "V13.2.1": {
+      "status": "tested",
+      "how": "Backend-only jobs require the service role.",
+      "evidence": [
+        "tests/api/attachments.test.ts#only the service role may run the cleanup job"
+      ]
+    },
+    "V13.2.2": {
+      "status": "enforced",
+      "how": "Least privilege between components: MCP runs as the caller, never with the service key.",
+      "evidence": [
+        ".semgrep/rules.yml#service-client-in-mcp"
+      ]
+    },
+    "V13.2.3": {
+      "status": "enforced",
+      "how": "No credentials in code: secrets come from the environment and gitleaks scans every push.",
+      "evidence": [
+        ".github/workflows/security.yml#gitleaks"
+      ]
+    },
+    "V13.2.4": {
+      "status": "documented",
+      "how": "Every external service is listed; the browser's allowlist is the CSP connect-src.",
+      "evidence": [
+        "docs/security/policy.md### Communication inventory",
+        "vercel.json#connect-src"
+      ]
+    },
+    "V13.2.5": {
+      "status": "gap",
+      "how": "Supabase Edge Functions have no egress allowlist; mitigated because no URL comes from input.",
+      "phase": 4
+    },
+    "V13.3.1": {
+      "status": "provider",
+      "how": "Secrets live in Supabase function secrets, Vercel env and GitHub Actions secrets.",
+      "evidence": [
+        "docs/security/policy.md### Cryptography and keys"
+      ]
+    },
+    "V13.3.2": {
+      "status": "documented",
+      "how": "Each secret is readable only by the component that needs it.",
+      "evidence": [
+        "docs/security/policy.md### Cryptography and keys"
+      ]
+    },
+    "V13.4.1": {
+      "status": "enforced",
+      "how": "Only the Vite production build (dist/) is deployed: no .git, no dev server.",
+      "evidence": [
+        "docs/deploy.md### Vercel"
+      ]
+    },
+    "V13.4.2": {
+      "status": "enforced",
+      "how": "Only the Vite production build (dist/) is deployed: no .git, no dev server.",
+      "evidence": [
+        "docs/deploy.md### Vercel"
+      ]
+    },
+    "V13.4.3": {
+      "status": "provider",
+      "how": "Directory listing and TRACE are handled by Vercel and Supabase.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### Runtime and infrastructure"
+      ]
+    },
+    "V13.4.4": {
+      "status": "provider",
+      "how": "Directory listing and TRACE are handled by Vercel and Supabase.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### Runtime and infrastructure"
+      ]
+    },
+    "V13.4.5": {
+      "status": "gap",
+      "how": "Check whether the hosted REST API serves its OpenAPI description to the publishable key; restrict it if so.",
+      "phase": 2
+    },
+    "V14.1.1": {
+      "status": "documented",
+      "how": "Data is classified secret, personal or internal, with handling rules.",
+      "evidence": [
+        "docs/security/policy.md### Sensitive data",
+        "docs/privacy.md### Personal information held"
+      ]
+    },
+    "V14.1.2": {
+      "status": "documented",
+      "how": "Data is classified secret, personal or internal, with handling rules.",
+      "evidence": [
+        "docs/security/policy.md### Sensitive data",
+        "docs/privacy.md### Personal information held"
+      ]
+    },
+    "V14.2.1": {
+      "status": "tested",
+      "how": "Secrets never go in URLs: the invite token rides in the fragment.",
+      "evidence": [
+        "supabase/functions/_shared/domain/invitations.test.ts#puts the token in the fragment"
+      ]
+    },
+    "V14.2.2": {
+      "status": "tested",
+      "how": "Every edge response is Cache-Control: no-store.",
+      "evidence": [
+        "supabase/functions/_shared/http.test.ts#V14.3.2"
+      ]
+    },
+    "V14.2.3": {
+      "status": "enforced",
+      "how": "Sentry events are stripped of email, IP and request bodies.",
+      "evidence": [
+        "src/lib/scrub.ts#delete event.user?.email"
+      ]
+    },
+    "V14.2.4": {
+      "status": "tested",
+      "how": "Retention and deletion follow the privacy doc; deletion is tested.",
+      "evidence": [
+        "docs/privacy.md### Account deletion",
+        "tests/api/account.test.ts#deletes the user"
+      ]
+    },
+    "V14.3.1": {
+      "status": "enforced",
+      "how": "Sign-out clears the supabase-js session and the whole query cache.",
+      "evidence": [
+        "src/features/auth/queries.ts#client.clear()"
+      ]
+    },
+    "V14.3.2": {
+      "status": "tested",
+      "how": "Every edge response is Cache-Control: no-store.",
+      "evidence": [
+        "supabase/functions/_shared/http.test.ts#V14.3.2"
+      ]
+    },
+    "V14.3.3": {
+      "status": "enforced",
+      "how": "Only the session token lives in browser storage; app code may not use it.",
+      "evidence": [
+        ".semgrep/rules.yml#browser-storage"
+      ]
+    },
+    "V15.1.1": {
+      "status": "documented",
+      "how": "Remediation windows by severity.",
+      "evidence": [
+        "docs/security/policy.md### Remediation windows"
+      ]
+    },
+    "V15.1.2": {
+      "status": "enforced",
+      "how": "A CycloneDX SBOM is built and kept as a CI artifact on every run.",
+      "evidence": [
+        ".github/workflows/security.yml#cyclonedx"
+      ]
+    },
+    "V15.1.3": {
+      "status": "documented",
+      "how": "Heavy functions are listed with their limits.",
+      "evidence": [
+        "docs/security/policy.md### Resource-heavy functions"
+      ]
+    },
+    "V15.2.1": {
+      "status": "tested",
+      "how": "High and critical advisories fail CI beyond their window.",
+      "evidence": [
+        "scripts/security/audit.test.ts#an expired exception fails again",
+        ".github/workflows/security.yml#security:audit"
+      ]
+    },
+    "V15.2.2": {
+      "status": "tested",
+      "how": "Size caps and rate limits on the heavy paths.",
+      "evidence": [
+        "supabase/functions/_shared/domain/attachments.test.ts#rejects other types and oversize files",
+        "tests/api/rate-limit.test.ts#allows up to the bucket's limit"
+      ]
+    },
+    "V15.2.3": {
+      "status": "enforced",
+      "how": "The production bundle is the Vite build only; test helpers and the MCP Playwright server never ship.",
+      "evidence": [
+        "docs/deploy.md### Vercel"
+      ]
+    },
+    "V15.3.1": {
+      "status": "enforced",
+      "how": "Explicit column lists only; select('*') and bare select() are banned.",
+      "evidence": [
+        ".semgrep/rules.yml#select-all-columns"
+      ]
+    },
+    "V15.3.2": {
+      "status": "enforced",
+      "how": "Server-side fetch must not follow redirects.",
+      "evidence": [
+        ".semgrep/rules.yml#outbound-fetch-follows-redirects",
+        "supabase/functions/invitations/index.ts#redirect: \"error\""
+      ]
+    },
+    "V15.3.3": {
+      "status": "tested",
+      "how": "Writes go through Zod (unknown keys dropped) and per-column grants.",
+      "evidence": [
+        "tests/api/attachments.test.ts#object_path can never be changed after insert",
+        "docs/access-matrix.md#granted per column"
+      ]
+    },
+    "V15.3.4": {
+      "status": "provider",
+      "how": "We never read a client IP ourselves; Supabase Auth's rate limits use the IP its edge forwards.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### Runtime and infrastructure"
+      ]
+    },
+    "V15.3.5": {
+      "status": "enforced",
+      "how": "TypeScript strict mode; Zod types every input.",
+      "evidence": [
+        "tsconfig.app.json#\"strict\": true"
+      ]
+    },
+    "V15.3.6": {
+      "status": "documented",
+      "how": "No deep merges or dynamic keys from input.",
+      "evidence": [
+        "docs/security/policy.md#prototype pollution"
+      ]
+    },
+    "V15.3.7": {
+      "status": "provider",
+      "how": "PostgREST parses query parameters; edge functions read JSON bodies, not repeated query params.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### Runtime and infrastructure"
+      ]
+    },
+    "V16.1.1": {
+      "status": "documented",
+      "how": "Log inventory: what, where, retention.",
+      "evidence": [
+        "docs/security/policy.md### Logging inventory"
+      ]
+    },
+    "V16.2.1": {
+      "status": "tested",
+      "how": "Every edge log line has function, request id, status, time; the id is returned to the caller.",
+      "evidence": [
+        "tests/api/edge-functions.test.ts#every response carries a request id for log correlation"
+      ]
+    },
+    "V16.2.2": {
+      "status": "enforced",
+      "how": "Timestamps are UTC ISO 8601 from the platform clock.",
+      "evidence": [
+        "supabase/functions/_shared/http.ts#toISOString()"
+      ]
+    },
+    "V16.2.3": {
+      "status": "documented",
+      "how": "Log inventory: what, where, retention.",
+      "evidence": [
+        "docs/security/policy.md### Logging inventory"
+      ]
+    },
+    "V16.2.4": {
+      "status": "enforced",
+      "how": "One JSON object per line; JSON.stringify escapes input, so it cannot forge lines.",
+      "evidence": [
+        "supabase/functions/_shared/http.ts#JSON.stringify({ level"
+      ]
+    },
+    "V16.2.5": {
+      "status": "enforced",
+      "how": "Emails, passwords, tokens and secrets may not be logged.",
+      "evidence": [
+        ".semgrep/rules.yml#sensitive-field-in-log"
+      ]
+    },
+    "V16.3.1": {
+      "status": "provider",
+      "how": "Supabase Auth logs sign-ins, sign-ups and failures.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### Logs"
+      ]
+    },
+    "V16.3.2": {
+      "status": "gap",
+      "how": "Edge-function denials are logged; RLS denials on REST return empty results and are not logged.",
+      "evidence": [
+        "docs/security/policy.md### Security events"
+      ],
+      "phase": 3
+    },
+    "V16.3.3": {
+      "status": "tested",
+      "how": "Partial: security events are defined in the policy and role changes are audited (tested). Logging of bypass attempts is not tested.",
+      "evidence": [
+        "docs/security/policy.md### Security events",
+        "tests/api/invitations.test.ts#records who changed a member's role"
+      ]
+    },
+    "V16.3.4": {
+      "status": "enforced",
+      "how": "Unhandled errors are logged with the request id and sent to Sentry in the browser.",
+      "evidence": [
+        "supabase/functions/_shared/http.ts#\"unhandled\""
+      ]
+    },
+    "V16.4.1": {
+      "status": "enforced",
+      "how": "One JSON object per line; JSON.stringify escapes input, so it cannot forge lines.",
+      "evidence": [
+        "supabase/functions/_shared/http.ts#JSON.stringify({ level"
+      ]
+    },
+    "V16.4.2": {
+      "status": "provider",
+      "how": "App users cannot read or change platform logs.",
+      "evidence": [
+        "docs/compliance/shared-responsibility.md### Logs"
+      ]
+    },
+    "V16.4.3": {
+      "status": "gap",
+      "how": "Ship logs to a separate store (log drain) with alerting.",
+      "phase": 2
+    },
+    "V16.5.1": {
+      "status": "enforced",
+      "how": "Unexpected errors answer a generic 500 with only the request id.",
+      "evidence": [
+        "supabase/functions/_shared/http.ts#\"unhandled\""
+      ]
+    },
+    "V16.5.2": {
+      "status": "enforced",
+      "how": "If the rate-limit check fails the call errors rather than letting the invite through; if email fails the invite is kept and the answer says emailed: false.",
+      "evidence": [
+        "supabase/functions/invitations/index.ts#PT429",
+        "supabase/functions/invitations/index.ts#emailed"
+      ]
+    },
+    "V16.5.3": {
+      "status": "enforced",
+      "how": "Default deny: RLS on every table, enforced by the migration gate.",
+      "evidence": [
+        "scripts/security/check-migrations.mjs#table-no-rls"
+      ]
+    }
+  }
+}
