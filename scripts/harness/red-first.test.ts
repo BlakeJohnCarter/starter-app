@@ -8,7 +8,7 @@ import { mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { redFirstCandidates, redFirstVerdict } from "./red-first-files.ts";
+import { copiedToBase, redFirstCandidates, redFirstVerdict } from "./red-first-files.ts";
 
 describe("redFirstCandidates", () => {
   it("runs unit tests that sit beside code, not endpoint or browser tests (they need the local stack)", () => {
@@ -23,6 +23,19 @@ describe("redFirstCandidates", () => {
       unit: ["src/features/notes/NoteCard.test.tsx", "supabase/functions/_shared/domain/notes.test.ts", "scripts/harness/x.test.ts"],
       stackOnly: ["tests/api/notes.test.ts", "e2e/notes.spec.ts"],
     });
+  });
+});
+
+describe("copiedToBase", () => {
+  it("takes tests, fixtures and docs to the base, but not production code or generated output (that is what the base must produce)", () => {
+    expect(copiedToBase([
+      "scripts/docs/api-spec.test.ts",
+      "tests/api/support/actors.ts",
+      "README.md",
+      "docs/api/openapi.json",
+      "docs/api/index.html",
+      "scripts/docs/build-api.ts",
+    ])).toEqual(["scripts/docs/api-spec.test.ts", "tests/api/support/actors.ts", "README.md"]);
   });
 });
 

@@ -23,7 +23,11 @@ describe("grantsFrom", () => {
 const spec = (): Spec => ({
   paths: {
     "/": { get: { responses: { 200: { description: "OK" } } } },
-    "/notes": { get: { responses: {} }, post: { responses: {} }, delete: { responses: {} } },
+    "/notes": {
+      get: { parameters: [{ $ref: "#/parameters/rowFilter.notes.id" }, { $ref: "#/parameters/rowFilter.notes.secret" }], responses: {} },
+      post: { responses: {} },
+      delete: { responses: {} },
+    },
     "/audit_log": { get: { responses: {} } },
     "/rpc/create_workspace": { post: { responses: {} } },
     "/rpc/internal_only": { post: { responses: {} } },
@@ -51,6 +55,7 @@ describe("pruneToGrants", () => {
     expect(Object.keys(s.definitions!)).toEqual(["notes"]);
     expect(Object.keys(s.definitions!.notes!.properties!)).toEqual(["id"]);
     expect(Object.keys(s.parameters!)).toEqual(["rowFilter.notes.id", "body.notes", "select"]);
+    expect(s.paths["/notes"]!.get!.parameters).toEqual([{ $ref: "#/parameters/rowFilter.notes.id" }]);
     expect(removed).toEqual(["post /notes", "get /audit_log", "post /rpc/internal_only"]);
   });
 

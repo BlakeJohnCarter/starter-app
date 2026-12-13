@@ -42,6 +42,14 @@ describe("committed docs/api/openapi.json", () => {
     expect(missing).toEqual([]);
   });
 
+  it("resolves every $ref", () => {
+    const text = JSON.stringify(committed);
+    const dangling = [...text.matchAll(/"\$ref":"#\/(\w+)\/([^"]+)"/g)]
+      .filter(([, section, name]) => !(name! in ((committed as unknown as Record<string, Record<string, unknown>>)[section!] ?? {})))
+      .map(([, section, name]) => `${section}/${name}`);
+    expect([...new Set(dangling)]).toEqual([]);
+  });
+
   it("never documents the invitation token hash as readable", () => {
     expect(Object.keys(committed.definitions?.invitations?.properties ?? {})).not.toContain("token_hash");
   });
