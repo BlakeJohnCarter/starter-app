@@ -12,6 +12,8 @@ edge-function auth check updates this file in the same pull request.
 | Authority | `role_permissions` seed + RLS policies calling `private.has_permission()` | The database decides. Nothing else is trusted |
 | Proof | `tests/api/permission-matrix.test.ts` | Calls the real REST API as every actor for every permission |
 | Drift check | `tests/api/security-rules.test.ts` | Fails if the seeded `role_permissions` differ from `permissions.ts` |
+| Lint | `npm run security:migrations`, `npm run db:lint:security` | Our rules on each migration file, then Supabase's own security linter on the built schema |
+| Review | `.github/CODEOWNERS` | Migrations and the matrix need Blake's review once branch protection is on (#7) |
 | Courtesy | `can(role, permission)` in the browser | Hides buttons. Never a security check |
 
 ## The actors

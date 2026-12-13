@@ -8,6 +8,7 @@ Every change starts with a failing test. The kind depends on what changes:
 | **Endpoints per role** — REST, RPC, edge functions, MCP | Vitest + supabase-js / fetch / MCP client | local Supabase | `npm run test:api` |
 | User flows and role-aware UI | Playwright | `vite dev` + local Supabase | `npm run test:e2e` |
 | Migration rules | `check-migrations.mjs` | SQL files | `npm run security:migrations` |
+| Supabase security linter (RLS off, `using (true)`, definer views) | `supabase issues` | local Supabase | `npm run db:lint:security` |
 | Coverage of shared domain rules (90% lines) | Vitest + v8 | memory | `npm run test:coverage` |
 | Test-first gate | `scripts/harness/check-tests-changed.ts` | git diff | `npm run test:gate` |
 

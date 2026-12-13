@@ -33,6 +33,7 @@
     "stack": "node scripts/dev/stack.mjs",
     "stack:stop": "pkill -f 'supabase functions serve'; supabase stop",
     "db:drift": "node --experimental-strip-types scripts/db/check-drift.ts",
+    "db:lint:security": "supabase issues --type security --fail-on warning",
     "db:reset": "supabase db reset",
     "db:new": "supabase migration new",
     "functions:serve": "supabase functions serve",
