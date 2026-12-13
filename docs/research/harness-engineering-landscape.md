@@ -8,6 +8,22 @@ Sources are primary: the companies' own engineering blogs and product docs. Ever
 links to its source and gives the publication date. Lines marked **(inference)** are this report's
 reading, not something the source says. Lines marked **(opinion)** are judgement calls.
 
+## Status (updated 13 Dec 2026)
+
+This is a dated snapshot. Some ranked changes below are already in open draft PRs, not yet merged to `main`:
+
+| Ranked item | Status |
+|---|---|
+| 1. Harness eval with cost tracking (keystone) | Not started |
+| 2. Stop hook keeps blocking | In draft PR #36 (loop guard removed, relies on Claude Code's cap) |
+| 3. Prove red before green | In draft PR #36 (`scripts/harness/red-first.ts`, unit tests only) |
+| 4. Prose rules into checks | `ilike` rule in draft PR #5 (Semgrep). Colours, logging and the access-change bundle not checked yet |
+| 5. Reviewer agent | Partly: draft PR #36 adds a security reviewer. It has Bash, so it is not read-only by its tool list |
+| 6 to 11 | Not started |
+
+Check the PRs before starting any of these. Without item 1, nothing shows whether #5 and #36 made agents
+better or only slower.
+
 ## Summary
 
 - The field has converged on one idea: **the model is not the product, the loop around it is.** Anthropic
@@ -226,9 +242,10 @@ Ordered by how much each gap matters **(opinion)**.
    answer "what did that PR cost?" from the repo.
 2. **The Stop hook only blocks once.** `stop-checks.sh` exits 0 whenever `stop_hook_active` is true. That flag
    is set when the agent is already continuing because of a Stop hook. So if the first fix attempt still
-   fails typecheck or tests, the second stop is allowed through. Claude Code now caps consecutive Stop-hook
-   blocks at eight by itself, so this guard trades away most of the enforcement for loop protection the
-   harness already provides **(inference from the Claude Code best practices page)**.
+   fails typecheck or tests, the second stop is allowed through. The Claude Code best practices page says:
+   "If the hook blocks eight stops in a row with no tool call between them, Claude Code overrides the next
+   block and ends the turn" (read 12 Dec 2026). The cap is documented. That the repo's own guard is then
+   unnecessary is this report's **(inference)**.
 3. **The test-first gate is easy to satisfy.** (PR #3) `scripts/harness/tests-changed.ts` passes if any test file
    changed anywhere in the diff. An unrelated one-line test edit unlocks any production change. It also
    cannot tell whether the test failed before the fix. `docs/testing.md` says this openly.
