@@ -14,6 +14,9 @@ db.from("notes").select("*");
 db.from("notes").insert({ title: "a" }).select();
 // ok: select-all-columns
 db.from("notes").select("id, title");
+declare const field: { select(): void };
+// ok: select-all-columns
+field.select();
 
 // ruleid: dynamic-code-execution
 eval(input);
@@ -45,10 +48,20 @@ declare const url: string;
 fetch("https://api.example.com/send", { method: "POST" });
 // ruleid: outbound-fetch-follows-redirects
 fetch(url);
+// ruleid: outbound-fetch-follows-redirects
+fetch(url, { redirect: "follow" });
 // ok: outbound-fetch-follows-redirects
 fetch("https://api.example.com/send", { method: "POST", redirect: "error" });
+// ok: outbound-fetch-follows-redirects
+fetch(url, { redirect: "manual" });
 
 // ruleid: browser-storage
 localStorage.setItem("draft", input);
 // ruleid: browser-storage
 sessionStorage.getItem("x");
+// ok: browser-storage
+const store = new Map<string, string>();
+// ok: browser-storage
+store.set("draft", input);
+// ok: browser-storage
+export const cookieLength = document.cookie.length;

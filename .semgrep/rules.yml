@@ -46,9 +46,10 @@ rules:
     severity: ERROR
     languages: [typescript]
     paths: { include: [src/, supabase/functions/, .semgrep/tests/] }
+    # Only supabase-js query chains (they start at .from()), so input.select() on a form field is not a hit.
     pattern-either:
-      - pattern: $Q.select("*", ...)
-      - pattern: $Q.select()
+      - pattern: $DB.from(...). ... .select("*", ...)
+      - pattern: $DB.from(...). ... .select()
   - id: dynamic-code-execution
     message: "No eval, new Function or string timers (ASVS 5.0 V1.3.2, OWASP A05 Injection)."
     severity: ERROR
@@ -92,7 +93,9 @@ rules:
       - pattern-either:
           - pattern: fetch($URL)
           - pattern: fetch($URL, $OPTS)
-      - pattern-not: 'fetch($URL, {..., redirect: $R, ...})'
+      # Only redirect: "error" or "manual" passes; "follow" (the default) and options in a variable are hits.
+      - pattern-not-inside: 'fetch($URL, {..., redirect: "error", ...})'
+      - pattern-not-inside: 'fetch($URL, {..., redirect: "manual", ...})'
   - id: browser-storage
     message: >-
       Keep data out of localStorage and sessionStorage (ASVS 5.0 V14.3.3): it outlives sign-out and any script

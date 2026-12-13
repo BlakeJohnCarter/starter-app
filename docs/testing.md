@@ -19,7 +19,9 @@ Every change starts with a failing test. The kind depends on what changes:
 - **Stop hook** (`.claude/hooks/stop-checks.sh`): an agent cannot end a turn with uncommitted production changes
   and no test change, failing unit tests, a type error or a migration rule broken.
 - **Red-first** (`npm run test:red-first`, CI on PRs): the PR's changed unit tests must fail when run
-  against the base branch's code, so an unrelated test edit can't unlock a production change. Endpoint and
+  against the base branch's code, so an unrelated test edit can't unlock a production change. A test file
+  that only fails to load on the base (it imports a module the PR adds) proves nothing and doesn't count:
+  a new module also needs one test that runs against code that already exists, or the label. Endpoint and
   browser tests need the local stack, so red-first reports them as not checked. Still commit the failing
   test before the fix: history is the record for those layers.
 

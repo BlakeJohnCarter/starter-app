@@ -6,7 +6,7 @@
     "V17": "No WebRTC in this product"
   },
   "ratchet": {
-    "gaps": 21
+    "gaps": 25
   },
   "controls": {
     "V1.1.1": {
@@ -28,17 +28,15 @@
       ]
     },
     "V1.2.2": {
-      "status": "tested",
-      "how": "Invite links are built by inviteLink(); the token goes in the URL fragment, never a server-visible query.",
-      "evidence": [
-        "supabase/functions/_shared/domain/invitations.test.ts#puts the token in the fragment"
-      ]
+      "status": "gap",
+      "how": "inviteLink() builds from a fixed origin and puts the token in the fragment, but no test shows untrusted data is URL-encoded or that only http(s) links are rendered.",
+      "phase": 2
     },
     "V1.2.3": {
       "status": "tested",
       "how": "Edge functions build JSON only with JSON.stringify in json().",
       "evidence": [
-        "supabase/functions/_shared/http.test.ts#Content-Type names the charset"
+        "supabase/functions/_shared/http.test.ts#V1.2.3 a value with quotes"
       ]
     },
     "V1.2.4": {
@@ -213,18 +211,13 @@
       ]
     },
     "V2.3.3": {
-      "status": "tested",
-      "how": "Multi-step changes run inside one database function (one transaction), e.g. account deletion.",
-      "evidence": [
-        "tests/api/account.test.ts#deletes the user, their solo workspaces and memberships"
-      ]
+      "status": "gap",
+      "how": "Account deletion runs in one database function, but no test shows a failure part-way rolls everything back.",
+      "phase": 2
     },
     "V2.3.4": {
-      "status": "tested",
-      "how": "The one scarce resource is 'last owner'; it cannot be removed.",
-      "evidence": [
-        "tests/api/security-rules.test.ts#the last owner cannot leave"
-      ]
+      "status": "na",
+      "how": "No limited-quantity resources (seats, slots, stock). Revisit when one is added. The last-owner rule is an invariant, not a quantity."
     },
     "V2.4.1": {
       "status": "gap",
@@ -450,15 +443,16 @@
       ]
     },
     "V5.4.1": {
-      "status": "tested",
-      "how": "Uploaded file names are reduced to plain characters before they are used in a path or served.",
+      "status": "gap",
+      "how": "Uploaded names are reduced to plain characters (tested), but no test shows a download sets Content-Disposition with a safe filename.",
+      "phase": 2,
       "evidence": [
         "supabase/functions/_shared/domain/attachments.test.ts#strips path separators"
       ]
     },
     "V5.4.2": {
       "status": "tested",
-      "how": "Uploaded file names are reduced to plain characters before they are used in a path or served.",
+      "how": "Partial: uploaded names are reduced to plain characters before they are stored or served, so a served name cannot break a header. No test reads a served Content-Disposition.",
       "evidence": [
         "supabase/functions/_shared/domain/attachments.test.ts#strips path separators"
       ]
@@ -542,8 +536,9 @@
       ]
     },
     "V6.2.9": {
-      "status": "tested",
-      "how": "64+ characters accepted.",
+      "status": "gap",
+      "how": "64 ASCII characters are accepted (tested), but bcrypt in Supabase Auth reads 72 bytes, so 64 non-ASCII characters (e.g. 64 x \"é\" = 128 bytes) are refused. Needs a provider change or pre-hashing.",
+      "phase": 4,
       "evidence": [
         "supabase/functions/_shared/domain/password.test.ts#V6.2.9"
       ]
@@ -735,7 +730,7 @@
     },
     "V7.4.2": {
       "status": "tested",
-      "how": "Deleting an account removes the auth user, its sessions and memberships.",
+      "how": "Partial: deleting an account removes the auth user, its refresh tokens and memberships (tested). An access token already issued stays valid until it expires (V7.4.1 gap).",
       "evidence": [
         "tests/api/account.test.ts#deletes the user, their solo workspaces and memberships"
       ]
@@ -1549,7 +1544,7 @@
     },
     "V16.3.3": {
       "status": "tested",
-      "how": "Defined security events are documented; role changes are audited.",
+      "how": "Partial: security events are defined in the policy and role changes are audited (tested). Logging of bypass attempts is not tested.",
       "evidence": [
         "docs/security/policy.md### Security events",
         "tests/api/invitations.test.ts#records who changed a member's role"

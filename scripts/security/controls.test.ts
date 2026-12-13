@@ -15,6 +15,12 @@ const csv = [
 
 const files: Record<string, string> = {
   "tests/api/notes.test.ts": 'it("viewer cannot write", () => {})',
+  "src/a.test.ts": [
+    "// viewer can read: says so in a comment only",
+    'it.skip("viewer can delete", () => {});',
+    'it.todo("viewer can share");',
+    'test(`viewer sees ${name}: V3.4.4 nosniff`, () => {});',
+  ].join("\n"),
   ".semgrep/rules.yml": "id: no-raw-sql",
   "docs/compliance/shared-responsibility.md": "## TLS",
 };
@@ -99,5 +105,23 @@ describe("checkControls", () => {
     const map = base();
     map.controls["V1.2.4"] = { status: "done" as never, how: "x", evidence: ["tests/api/notes.test.ts"] };
     expect(checkControls(reqs, map, deps).errors.join()).toContain("unknown status");
+  });
+
+  describe("evidence in a test file must name a real, running test", () => {
+    const withEvidence = (ev: string) => {
+      const map = base();
+      map.controls["V1.2.4"]!.evidence = [ev];
+      return checkControls(reqs, map, deps).errors.join();
+    };
+    it("a needle that is only in a comment is not a test", () =>
+      expect(withEvidence("src/a.test.ts#viewer can read")).toContain("not the title of a running test"));
+    it("a skipped test is not evidence", () =>
+      expect(withEvidence("src/a.test.ts#viewer can delete")).toContain("not the title of a running test"));
+    it("a todo is not evidence", () =>
+      expect(withEvidence("src/a.test.ts#viewer can share")).toContain("not the title of a running test"));
+    it("part of a test title is fine, template titles included", () =>
+      expect(withEvidence("src/a.test.ts#V3.4.4 nosniff")).toBe(""));
+    it("a needle in a non-test file (a rule id, a doc heading) is matched as text", () =>
+      expect(withEvidence(".semgrep/rules.yml#no-raw-sql")).toBe(""));
   });
 });

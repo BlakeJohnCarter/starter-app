@@ -44,7 +44,8 @@ agent runs a command
   └─ permissions       (.claude/settings.json)                      allow list (no prompts) / deny list
 agent tries to finish its turn
   └─ Stop hook         (.claude/hooks/stop-checks.sh)        ~30s  typecheck, migration rules, test gate, unit tests → keep working if red
-                                                                    (blocks every stop while red; Claude Code caps it at 8 in a row)
+                                                                    (red checks block every stop, capped at 8 in a row; the test gate
+                                                                    blocks the first stop only, so the agent can stop to ask)
 agent opens a PR
   └─ CI                (.github/workflows/ci.yml)                    test gate, red-first (changed unit tests fail on the base code),
                                                                     ASVS control map, pinned workflows, everything else, endpoint-per-role
@@ -76,7 +77,8 @@ deploy
   `docs/security/policy.md` holds the rules ASVS wants written down.
 - **Harness:** semgrep rules named after ASVS ids, the migration gate, header and password tests, the
   dependency audit, pinned actions and least-privilege CI tokens. `security/asvs-controls.json` maps all 246
-  Level 1 and 2 requirements to a test, rule, provider or gap, and CI fails if that map stops being true
+  Level 1 and 2 requirements to a test, rule, provider or gap. CI fails if a requirement is unmapped, cited
+  evidence disappears or the gap count rises; whether a test really covers its requirement is review
   (`docs/security/controls.md`).
 - **Agentic risks** (OWASP Top 10 for Agentic Applications 2026): the guard hook and deny list limit tool
   misuse (ASI02), the MCP server acts as the caller (ASI03), pinned MCP servers and actions cover the agentic

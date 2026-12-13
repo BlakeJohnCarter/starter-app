@@ -104,7 +104,11 @@ export function checkControls(reqs: Requirement[], map: ControlMap, deps: Deps):
     for (const ev of c.evidence ?? []) {
       const [path, needle] = splitEvidence(ev);
       if (!deps.exists(path)) errors.push(`${id}: evidence ${path} does not exist`);
-      else if (needle && !deps.read(path).includes(needle)) errors.push(`${id}: "${needle}" is no longer in ${path}`);
+      else if (needle && TEST_FILE.test(path)) {
+        if (!testTitles(deps.read(path)).some((t) => t.includes(needle))) {
+          errors.push(`${id}: "${needle}" is not the title of a running test in ${path} (a comment, it.skip or it.todo is not evidence)`);
+        }
+      } else if (needle && !deps.read(path).includes(needle)) errors.push(`${id}: "${needle}" is no longer in ${path}`);
     }
     if (c.status === "gap" && c.issue === undefined && c.phase === undefined) {
       errors.push(`${id}: a gap needs a GitHub issue or phase from the rollout plan`);
@@ -116,6 +120,16 @@ export function checkControls(reqs: Requirement[], map: ControlMap, deps: Deps):
   if (gaps < map.ratchet.gaps) errors.push(`Only ${gaps} gap(s) now: lower ratchet.gaps to ${gaps} so it can't creep back up`);
 
   return { errors, summary: { inScope: inScope.length, byStatus } };
+}
+
+const TEST_FILE = /\.(test|spec)\.tsx?$/;
+/** it("...") / test(`...`), plain, .only, .concurrent or .each(...); never .skip, .todo or .fails. */
+const TEST_CALL = /(?<![\w.])(?:it|test)(?:\.only|\.concurrent|\.each\([^)]*\))?\s*\(\s*(["'`])((?:\\.|(?!\1)[^\\])*)\1/g;
+
+/** Titles of the tests that run in a test file. A needle in a comment or a skipped test does not count. */
+export function testTitles(source: string): string[] {
+  const code = source.replace(/^\s*\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "");
+  return [...code.matchAll(TEST_CALL)].map((m) => m[2] ?? "");
 }
 
 function splitEvidence(ev: string): [string, string | undefined] {
