@@ -8,9 +8,12 @@ coding, and what is left for people, money and an auditor.
 
 - **OWASP** publishes a testable standard for applications: the Application Security Verification Standard
   (ASVS). This branch adopts **ASVS 5.0 Level 2**, maps all 246 Level 1 and 2 requirements to code, tests,
-  providers or named gaps, and makes CI fail if that map stops being true. Today: 48 tested, 42 enforced by
-  code or rules, 34 provided by Supabase/Vercel, 31 documented, 70 not applicable, **21 gaps**, each with an
-  issue or rollout phase.
+  providers or named gaps. CI checks that the map is complete, that every piece of evidence still exists
+  (a test cited as evidence must be a running test, not a comment or a skipped one) and that the gap count
+  does not rise. CI cannot check that a test asserts what the requirement says; that is review. Today:
+  43 tested, 42 enforced by code or rules, 34 provided by Supabase/Vercel, 31 documented, 71 not
+  applicable, **25 gaps**, each with an issue or rollout phase. A review of PR 36 re-graded five entries
+  whose tests asserted something else.
 - **SOC 2** is not something code can be. It is a CPA firm's report on an organisation's controls over a
   period. Code covers most of change management (CC8), a large part of access (CC6) and operations (CC7),
   and produces the evidence an auditor samples. Policies, people processes, vendor reviews, a compliance
@@ -40,12 +43,12 @@ health) and needs things like HSM-backed keys that would cost far more than they
 
 | Gate | Where | ASVS / OWASP | Fails when |
 |------|-------|--------------|------------|
-| Control map check | `npm run security:controls` (in `npm run check` and CI) | All | A requirement is unmapped, evidence moved, a gap has no owner, or gaps rise above the ratchet |
-| Dependency audit with remediation windows | `npm run security:audit` (Security workflow) | V15.1.1, V15.2.1, A03 | A high (30 days) or critical (7 days) advisory has no unexpired exception |
+| Control map check | `npm run security:controls` (in `npm run check` and CI) | All | A requirement is unmapped, evidence moved, a cited test is not a running test, a gap has no owner, or gaps rise above the ratchet |
+| Dependency audit with remediation windows | `npm run security:audit` (Security workflow) | V15.1.1, V15.2.1, A03 | A high (30 days) or critical (7 days) advisory has no unexpired exception, an exception is future-dated or malformed, or npm audit produced no report |
 | SBOM | Security workflow artifact (CycloneDX) | V15.1.2, A03 | — (evidence) |
-| Pinned workflows | `npm run security:workflows` | A03, A08 | An action is not pinned to a commit SHA, or a workflow has no `permissions:` |
-| Red-first | `npm run test:red-first` (CI, PRs) | Test-first rule, issue #15 | The PR's changed unit tests already pass on the base code |
-| Stop hook fix | `.claude/hooks/stop-checks.sh` | — | It used to let the second stop through with checks red; now it blocks every stop (Claude Code's own cap is 8 in a row) |
+| Pinned workflows | `npm run security:workflows` | A03, A08 | An action is not pinned to a commit SHA, a `docker://` image has no sha256 digest, or a workflow has no `permissions:` |
+| Red-first | `npm run test:red-first` (CI, PRs) | Test-first rule, issue #15 | No changed unit test runs and fails on the base code. A test file that only fails to load there (it imports a module the PR adds) is inconclusive and does not count |
+| Stop hook fix | `.claude/hooks/stop-checks.sh` | — | Typecheck, migration rules and unit tests block every stop while red (Claude Code caps this at 8 in a row and resets on any tool call). The test gate blocks the first stop only, so the agent can still stop to ask a question |
 | New semgrep rules | `.semgrep/rules.yml` + fixtures | V15.3.1, V1.3.2, V11.5.1, V16.2.5, V15.3.2, V14.3.3 | `select('*')`, `eval`, `Math.random` on the server, secrets in logs, redirect-following fetch, browser storage |
 | Header tests | `scripts/security/headers.test.ts` | V3.4.1–V3.4.6 | HSTS, CSP, nosniff, referrer or frame-ancestors regress |
 
@@ -54,10 +57,10 @@ health) and needs things like HSM-backed keys that would cost far more than they
 | ASVS | Was | Now |
 |------|-----|-----|
 | V6.2.5 (L1) | Passwords had to contain a letter and a digit (client and Supabase Auth) | Any characters; length only |
-| V6.2.8, V6.2.9 | Over 72 bytes was silently truncated by bcrypt | Refused with a message; 64+ characters accepted |
+| V6.2.8 | Over 72 bytes was silently truncated by bcrypt | Refused with a message. 64 ASCII characters are accepted; 64 non-ASCII characters can exceed 72 bytes, so V6.2.9 stays a gap |
 | V6.2.3 (L1) | Password change needed neither the current password nor a recent sign-in | Both required (Supabase Auth config) |
 | V4.1.1 (L1) | Edge JSON had no charset | `application/json; charset=utf-8` |
-| V14.3.2, V3.4.4 | Edge responses could be cached; no nosniff | `no-store`, `nosniff` |
+| V14.3.2, V3.4.4 | Edge responses could be cached; no nosniff | `no-store`, `nosniff` on every edge response, CORS preflight included |
 | V3.4.3 | CSP lacked `object-src` and allowed `base-uri 'self'` | `object-src 'none'`, `base-uri 'none'` |
 | V15.3.2 | The Resend call would follow a redirect with the API key | `redirect: "error"` |
 | A03 | Actions on moving tags; semgrep installed unpinned; CI token permissions inherited | SHA-pinned, semgrep pinned, `contents: read` |
@@ -107,7 +110,7 @@ judgement calls a rule can't make, such as whether a new RLS policy is right.
 **Phase 1: this PR.** Gates, map, fixes, skill, reviewer, docs. Merge after PR #3 and PR #5. CI is the
 proof for the endpoint and browser tests (Docker isn't available in this session).
 
-**Phase 2: hosted settings and plan (a week, mostly Blake, mostly clicks).** Closes 8 gaps.
+**Phase 2: hosted settings and plan (a week, mostly Blake, mostly clicks).** Closes 11 gaps.
 1. Supabase Pro: leaked password protection (V6.2.4, V6.2.12), session inactivity 7 days and lifetime
    30 days (V7.3.1, V7.3.2), PITR, longer log retention.
 2. Supabase: confirm pg_graphql is off or introspection disabled (V4.3.1, V4.3.2); check whether the REST
@@ -117,6 +120,8 @@ proof for the endpoint and browser tests (Docker isn't available in this session
 4. GitHub Team or Pro so branch protection binds (#7); turn on private vulnerability reporting; consider
    Secret Protection and Code Security.
 5. MFA on every admin account: Google, GitHub, Supabase, Vercel, Sentry, Resend.
+6. Tests for three entries re-graded in review: URL encoding and http(s)-only links (V1.2.2), a rolled-back
+   failure inside account deletion (V2.3.3), a safe `Content-Disposition` filename on download (V5.4.1).
 
 **Phase 3: features (2 to 4 weeks of agent work).** Closes 11 gaps. Change and reset password screens
 with "sign out other devices" (#24: V6.2.2, V6.4.3, V7.4.3); TOTP MFA (V6.3.3); session list (V7.5.2);
@@ -125,6 +130,7 @@ shorter access token or session check for sign-out (V7.4.1); context word list v
 (V5.2.2); logging RLS denials (V16.3.2).
 
 **Phase 4: before customers who ask for SOC 2.** Malware scanning (V5.4.3), egress control (V13.2.5),
+passwords of 64 non-ASCII characters (V6.2.9: needs pre-hashing or a provider change, as bcrypt reads 72 bytes),
 written policies, a compliance platform, a pentest, then Type 1 and Type 2 (section 7).
 
 Each closed gap: change the entry to `tested` or `enforced`, add evidence, lower `ratchet.gaps`.
@@ -165,6 +171,8 @@ this run likely cost **$15–30**. The coordinator's usage page has the real num
 ## 10. Limits of this work
 
 - `tests/api` and Playwright did not run here; CI runs them on the PR.
-- The control map is my reading of each requirement. Statuses `documented` and `provider` are claims a
-  reviewer or auditor should sample, not proofs.
+- The control map is my reading of each requirement. CI checks that evidence exists and that cited tests
+  run, not that they assert the requirement. Every status is a claim a reviewer or auditor should sample;
+  the PR 36 review sampled 18 `tested` entries and five were re-graded. `V5.4.2`, `V7.4.2` and `V16.3.3`
+  are marked partial in their `how`.
 - The LLM Top 10 2026 list comes from a secondary source; the OWASP page itself could not be read in full.

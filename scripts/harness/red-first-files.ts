@@ -11,3 +11,36 @@ export function redFirstCandidates(files: string[]): { unit: string[]; stackOnly
     stackOnly: tests.filter((f) => NEEDS_STACK.some((r) => r.test(f))),
   };
 }
+
+/** The parts of vitest's `--reporter=json` output that the verdict reads. */
+export interface VitestReport {
+  testResults: { name: string; status: string; message?: string; assertionResults: { fullName: string; status: string }[] }[];
+}
+
+export interface RedFirstVerdict {
+  /** red: a test failed when it ran; green: everything passed; inconclusive: nothing ran far enough to tell. */
+  verdict: "red" | "green" | "inconclusive";
+  /** Tests that ran and failed on the base code. */
+  red: string[];
+  /** Files that failed before any test ran (an import of a module that does not exist yet, a syntax error). */
+  inconclusive: string[];
+}
+
+/**
+ * A changed test proves the change only if it ran on the base code and failed there. A file that cannot
+ * even load on the base (it imports a module this branch adds) fails whatever it asserts, so it is
+ * inconclusive, not red. No report, or no tests, is inconclusive too.
+ */
+export function redFirstVerdict(report: VitestReport | undefined): RedFirstVerdict {
+  const red: string[] = [];
+  const inconclusive: string[] = [];
+  let ran = 0;
+  for (const file of report?.testResults ?? []) {
+    const done = file.assertionResults.filter((a) => a.status === "passed" || a.status === "failed");
+    ran += done.length;
+    if (!done.length && file.status === "failed") inconclusive.push(file.name);
+    for (const a of done) if (a.status === "failed") red.push(`${file.name} > ${a.fullName}`);
+  }
+  const verdict = red.length ? "red" : ran && !inconclusive.length ? "green" : "inconclusive";
+  return { verdict, red, inconclusive };
+}

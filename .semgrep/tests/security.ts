@@ -64,4 +64,4 @@ const store = new Map<string, string>();
 // ok: browser-storage
 store.set("draft", input);
 // ok: browser-storage
-document.cookie.length;
+export const cookieLength = document.cookie.length;

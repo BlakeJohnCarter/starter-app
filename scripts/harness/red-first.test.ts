@@ -118,8 +118,8 @@ describe("red-first gate (end to end in a temporary repo)", { timeout: 60_000 },
 
   it("copies changed test helpers the tests import (any non-production file), not only src/test/", () => {
     const { dir, commit } = repo();
-    writeFileSync(join(dir, "src/fixtures.ts"), "export const cases: [number, number, number][] = [[1, 2, 3]];\n");
-    writeFileSync(join(dir, "src/a.test.ts"), `${TEST}\nimport { cases } from "./fixtures.ts";\ntest.each(cases)("adds %i+%i", (a, b, c) => expect(add(a, b)).toBe(c));\n`);
+    writeFileSync(join(dir, "src/cases.json"), "[[1, 2, 3]]\n");
+    writeFileSync(join(dir, "src/a.test.ts"), `${TEST}\nimport cases from "./cases.json";\ntest.each(cases as number[][])("adds %i+%i", (a, b, c) => expect(add(a!, b!)).toBe(c));\n`);
     commit("test: failing, with fixtures");
     writeFileSync(join(dir, "src/a.ts"), "export const add = (a: number, b: number) => a + b;\n");
     commit("fix");

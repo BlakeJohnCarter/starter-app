@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # Stop hook: a turn cannot end with a broken tree. Exit 2 sends stderr back to Claude and keeps it working.
-# No loop guard of our own: Claude Code caps consecutive Stop-hook continuations at 8 and resets the count
-# whenever Claude calls a tool (https://code.claude.com/docs/en/hooks). The old early exit on
-# stop_hook_active let the second stop through with checks still red.
+# Typecheck, migration rules and unit tests block every stop while they are red: Claude Code caps consecutive
+# Stop-hook continuations at 8 and resets the count whenever Claude calls a tool
+# (https://code.claude.com/docs/en/hooks), so a broken tree is fixed or reported, never left silently.
+# The test gate is different: production code with no test can be a question for the user, a config-only
+# change, or work in progress. It blocks the first stop; a second stop in a row goes through with a warning,
+# so Claude can stop to ask. TEST_GATE_SKIP=1 skips the test gate (CI sets it from the no-test-needed label).
 cd "$CLAUDE_PROJECT_DIR" || exit 0
 input=$(cat)
 again=""
@@ -18,7 +21,12 @@ block() { printf "%s%s\n" "$again" "$1" >&2; exit 2; }
 out=$(npx --no-install tsc -b --noEmit 2>&1) || block "Typecheck fails:
 $out"
 out=$(node scripts/security/check-migrations.mjs 2>&1) || block "$out"
-out=$(node --experimental-strip-types scripts/harness/check-tests-changed.ts --working 2>&1) || block "$out"
 out=$(npx --no-install vitest run --project unit --reporter=dot 2>&1) || block "Unit tests fail:
 $(echo "$out" | tail -40)"
+if ! out=$(node --experimental-strip-types scripts/harness/check-tests-changed.ts --working 2>&1); then
+  [ -z "$again" ] && block "$out"
+  # Second stop in a row: let it through, and say so where the user sees it.
+  printf '{"systemMessage": "Stopped with production code changed but without a test changing. Ask for a failing test first, or set the no-test-needed label if none can apply."}\n'
+  printf "Stopping without a test changing (test gate still red):\n%s\n" "$out" >&2
+fi
 exit 0

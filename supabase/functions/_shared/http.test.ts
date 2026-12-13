@@ -15,6 +15,12 @@ describe("edge function responses", () => {
       expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff"));
   }
 
+  it("V1.2.3 a value with quotes, braces and a script tag cannot change the JSON structure", async () => {
+    const evil = '"}, "admin": true, "x": {"</script><script>alert(1)</script>';
+    const body = await json(200, { title: evil }).json();
+    expect(body).toEqual({ title: evil });
+  });
+
   it("a caller can still override a header", () =>
     expect(json(200, {}, { "Cache-Control": "max-age=60" }).headers.get("Cache-Control")).toBe("max-age=60"));
 });
