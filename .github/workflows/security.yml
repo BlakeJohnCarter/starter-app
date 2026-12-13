@@ -23,7 +23,7 @@ jobs:
         run: |
           python3 -m pip install --quiet semgrep==1.189.0
           semgrep scan --config .semgrep --error --metrics off
-          semgrep --test --config .semgrep/rules.yml .semgrep/tests/ --metrics off
+          for f in .semgrep/tests/*.ts; do semgrep --test --config .semgrep/rules.yml "$f" --metrics off; done
       - name: Migration rules
         run: node scripts/security/check-migrations.mjs
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0

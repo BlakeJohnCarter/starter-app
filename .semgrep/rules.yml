@@ -39,3 +39,45 @@ rules:
       - metavariable-regex:
           metavariable: $COL
           regex: ^(email|id|.*_id)$
+  - id: select-all-columns
+    message: >-
+      Name the columns you need (ASVS 5.0 V15.3.1: return only the fields the caller needs). select("*") or
+      select() also starts leaking any column added later, such as a token hash.
+    severity: ERROR
+    languages: [typescript]
+    paths: { include: [src/, supabase/functions/, .semgrep/tests/] }
+    pattern-either:
+      - pattern: $Q.select("*", ...)
+      - pattern: $Q.select()
+  - id: dynamic-code-execution
+    message: "No eval, new Function or string timers (ASVS 5.0 V1.3.2, OWASP A05 Injection)."
+    severity: ERROR
+    languages: [typescript]
+    paths: { include: [src/, supabase/functions/, scripts/, .semgrep/tests/] }
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: new Function(...)
+      - pattern: setTimeout("...", ...)
+      - pattern: setInterval("...", ...)
+  - id: insecure-random-on-server
+    message: >-
+      Math.random() is predictable. Use crypto.randomUUID() or crypto.getRandomValues() for tokens, ids and
+      anything an attacker could guess (ASVS 5.0 V11.5.1).
+    severity: ERROR
+    languages: [typescript]
+    paths: { include: [supabase/functions/, .semgrep/tests/] }
+    pattern: Math.random()
+  - id: sensitive-field-in-log
+    message: >-
+      Never log emails, passwords, tokens, secrets or auth headers (CLAUDE.md hard rule, ASVS 5.0 V16.2.5).
+      Log ids and counts instead.
+    severity: ERROR
+    languages: [typescript]
+    paths: { include: [supabase/functions/, .semgrep/tests/] }
+    patterns:
+      - pattern-either:
+          - pattern: 'log($L, $E, {..., $K: $V, ...})'
+          - pattern: 'console.$M(..., {..., $K: $V, ...}, ...)'
+      - metavariable-regex:
+          metavariable: $K
+          regex: (?i).*(email|password|token|secret|authorization|cookie|api_?key).*
