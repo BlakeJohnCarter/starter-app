@@ -12,7 +12,10 @@ edge-function auth check updates this file in the same pull request.
 | Authority | `role_permissions` seed + RLS policies calling `private.has_permission()` | The database decides. Nothing else is trusted |
 | Proof | `tests/api/permission-matrix.test.ts` | Calls the real REST API as every actor for every permission |
 | Drift check | `tests/api/security-rules.test.ts` | Fails if the seeded `role_permissions` differ from `permissions.ts` |
-| Courtesy | `can(role, permission)` in the browser | Hides buttons. Never a security check |
+| Record rules | `supabase/functions/_shared/domain/policies.ts` | Pundit-style policies for rules that depend on the row (leaving, last owner). Predict the database, never replace it (ADR 0007) |
+| Agreement | `tests/api/policy-agreement.test.ts` | Runs every record rule as every actor; fails if a policy and the database disagree |
+| Gate | `npm run security:functions` | Every edge function checks its caller and calls `authorizeCaller()` before the service role (R8) |
+| Courtesy | `can(role, permission)` / `policies` in the browser | Hides buttons. Never a security check |
 
 ## The actors
 
@@ -59,7 +62,7 @@ A member may always remove **themselves** (leave), except the last owner.
 | R5 | No content table is open to `anon` | `content-open-to-anon`, `security-rules.test.ts` |
 | R6 | Columns a role may change are granted per column (`grant update (title, body)`), so ids, owners and money columns are never writable through a broad policy | Migrations, review |
 | R7 | Roles are read **live** from tables, not from JWT claims, so a revoked role stops working on the next request | ADR 0002 |
-| R8 | Edge functions authorize **as the caller** (`rpc('authorize')`) before using the service role, and write as the caller where they can | `supabase/functions/CLAUDE.md`, `edge-functions.test.ts` |
+| R8 | Edge functions authorize **as the caller** (`authorizeCaller()`, which asks the database) before using the service role, and write as the caller where they can | `security:functions` gate, `edge-functions.test.ts` |
 | R9 | The MCP server never uses the service role. Every tool runs as the caller | `mcp.test.ts` |
 | R10 | Every endpoint that does work for a caller is rate limited per user (`consume_rate_limit`), with limits fixed server-side in `rate_limit_buckets` (callers name a bucket only): `invitations` 20/hour (applied inside `create_invitation()`, the only way to create one), `mcp` 120/minute. Sign-up and sign-in are limited by Supabase Auth (`auth.rate_limit` in `config.jsonc`) | `rate-limit.test.ts`, review |
 | R11 | Membership needs the invitee's consent: no INSERT on `workspace_members` for `authenticated`; joins only through `create_workspace()` or `accept_invitation()` (token hash + exact email) | `invitations.test.ts`, ADR 0005 |
@@ -68,7 +71,8 @@ A member may always remove **themselves** (leave), except the last owner.
 
 ## Changing access
 
-1. Write the failing test first: add or change the cell's expectation in `permissions.ts`; `npm run test:api` fails.
+1. Write the failing test first: add or change the cell's expectation in `permissions.ts` (or the rule in `policies.ts` for a
+   row-dependent rule); `npm run test:api` fails.
 2. Change the seed and/or policies in a **new** migration.
 3. `npm run test:api` passes. `npm run docs:matrix && npm run docs:api`.
 4. Open a pull request. The reviewer reads this file's diff.

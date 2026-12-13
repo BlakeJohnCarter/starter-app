@@ -12,7 +12,8 @@ Every feature folder has the same shape. Copy `notes/` when starting a new one (
 | `index.ts` | The public surface. Other features import only this | — |
 
 Rules:
-- Permission checks in the UI use `can(role, "x.y")` from `@domain/permissions.ts` — courtesy only.
+- Permission checks in the UI use `can(role, "x.y")` from `@domain/permissions.ts`, or `policies.<resource>.<action>(actor, record)`
+  from `@domain/policies.ts` when the answer depends on the row (e.g. the last owner). Courtesy only: the database decides.
 - Forms: react-hook-form + the zod schema from `@domain/*` (same schema the server uses).
 - Ids for form fields come from `useId()` — two forms on one page must not share ids.
 - New query keys go in the feature's key factory; never inline array keys in components.

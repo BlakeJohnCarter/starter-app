@@ -793,18 +793,20 @@
     },
     "V8.2.1": {
       "status": "tested",
-      "how": "Every permission is called over the real API as every actor.",
+      "how": "Every permission and every record-aware rule is called over the real API as every actor.",
       "evidence": [
         "tests/api/permission-matrix.test.ts",
-        "tests/api/security-rules.test.ts#co-members see each other"
+        "tests/api/security-rules.test.ts#co-members see each other",
+        "tests/api/policy-agreement.test.ts"
       ]
     },
     "V8.2.2": {
       "status": "tested",
-      "how": "Every permission is called over the real API as every actor.",
+      "how": "Every permission and every record-aware rule is called over the real API as every actor.",
       "evidence": [
         "tests/api/permission-matrix.test.ts",
-        "tests/api/security-rules.test.ts#co-members see each other"
+        "tests/api/security-rules.test.ts#co-members see each other",
+        "tests/api/policy-agreement.test.ts"
       ]
     },
     "V8.2.3": {
@@ -817,10 +819,11 @@
     },
     "V8.3.1": {
       "status": "tested",
-      "how": "RLS in Postgres decides; every table must have RLS (migration gate).",
+      "how": "RLS in Postgres decides; every table must have RLS (migration gate); edge functions authorize before the service role (gate).",
       "evidence": [
         "tests/api/permission-matrix.test.ts",
-        "scripts/security/check-migrations.mjs#table-no-rls"
+        "scripts/security/check-migrations.mjs#table-no-rls",
+        "scripts/security/edge-authz.test.ts#flags the service role used before the caller was authorized"
       ]
     },
     "V8.4.1": {
@@ -828,7 +831,8 @@
       "how": "Tenant (workspace) isolation is tested for REST, Storage and MCP.",
       "evidence": [
         "tests/api/attachments.test.ts#an editor elsewhere cannot upload into this workspace's note",
-        "tests/api/mcp.test.ts#outsider sees no workspaces"
+        "tests/api/mcp.test.ts#outsider sees no workspaces",
+        "e2e/tenant-isolation.spec.ts#the app's own session cannot change another workspace's note"
       ]
     },
     "V9.1.1": {

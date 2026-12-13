@@ -18,7 +18,7 @@ proves every layer; copy its shape for new resources. Keep this file short: deta
 
 | Change | Failing test to write first |
 |--------|-----------------------------|
-| Who may do what (policy, grant, role, permission) | `tests/api/permission-matrix.test.ts` (edit `permissions.ts`) |
+| Who may do what (policy, grant, role, permission) | `tests/api/permission-matrix.test.ts` (edit `permissions.ts`); a rule that depends on the row: `policies.test.ts` + `tests/api/policy-agreement.test.ts` |
 | Any REST endpoint / RPC / edge function | `tests/api/*.test.ts` — call it over HTTP as each relevant role |
 | MCP tool | `tests/api/mcp.test.ts` |
 | A user-visible flow | `e2e/*.spec.ts` (Playwright, real local stack) |
@@ -30,7 +30,7 @@ proves every layer; copy its shape for new resources. Keep this file short: deta
 |-----|-----------|
 | Read data | A table or `security_invoker` view, read in `src/features/<name>/api.ts` |
 | Single-table write | The table, protected by RLS |
-| Who can see/change what | `permissions.ts` + RLS calling `private.has_permission()` — never checks in components |
+| Who can see/change what | `permissions.ts` + RLS calling `private.has_permission()`; record rules in `policies.ts`, mirrored in SQL and proven by `policy-agreement.test.ts` (ADR 0007). Never ad-hoc checks in components |
 | Multi-table write that must succeed together | A database function (`.rpc()`) |
 | Secrets, outside services (email, payments, AI), service-role steps | An edge function in `supabase/functions/<resource-verb>/`, wrapped in `withHandler`, rate limited |
 | Files | Private bucket + metadata table, path-based storage policies (ADR 0006, `attachments` feature) |
