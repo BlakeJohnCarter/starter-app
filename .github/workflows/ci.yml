@@ -1,6 +1,7 @@
 name: CI
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches: [main]
 
@@ -8,18 +9,37 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Least privilege for GITHUB_TOKEN (OWASP A03/A08). Nothing here writes to the repo.
+permissions:
+  contents: read
+
 jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version-file: .nvmrc, cache: npm }
       - run: npm ci
+      - name: Test-first gate (production code needs a test in the same PR)
+        if: github.event_name == 'pull_request'
+        env:
+          TEST_GATE_SKIP: ${{ contains(github.event.pull_request.labels.*.name, 'no-test-needed') && '1' || '0' }}
+        run: npm run test:gate -- origin/${{ github.base_ref }}
+      - name: Red-first (the changed unit tests fail on the base code)
+        if: github.event_name == 'pull_request'
+        env:
+          TEST_GATE_SKIP: ${{ contains(github.event.pull_request.labels.*.name, 'no-test-needed') && '1' || '0' }}
+        run: npm run test:red-first -- origin/${{ github.base_ref }}
       - run: npm run typecheck
       - run: npm run lint
-      - run: npm test
+      - name: Unit tests with coverage gate on shared domain rules
+        run: npm run test:coverage
       - run: npm run security:migrations
+      - name: ASVS control map is complete and its evidence exists
+        run: npm run security:controls
+      - run: npm run security:workflows
       - run: npm run docs:matrix:check
       - run: npm run docs:check-links
       - run: npm run build
@@ -30,36 +50,33 @@ jobs:
   api-and-e2e:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version-file: .nvmrc, cache: npm }
       - run: npm ci
-      - uses: supabase/setup-cli@v1
-        with: { version: latest }
-      - name: Start local Supabase (applies every migration from scratch)
-        run: supabase start -x studio,imgproxy,vector,logflare,supavisor,realtime,mailpit
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1.7.3
+        with: { version: 3.6.0 } # pinned: generated types and docs/api depend on the CLI version
+      - name: Start the test database, the same command developers and agents use (every migration from scratch)
+        run: npm run stack
       - name: Generated types are up to date
         run: |
           npm run db:types
           git diff --exit-code src/lib/database.types.ts || (echo "::error::Run npm run db:types and commit" && exit 1)
-      - name: Serve edge functions
-        run: |
-          supabase functions serve > functions.log 2>&1 &
-          for i in $(seq 1 30); do curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:54321/functions/v1/mcp | grep -q 401 && break; sleep 2; done
+      - name: Schema matches the migrations (exercises the drift check that runs against hosted projects)
+        run: npm run db:drift -- --local
       - name: Endpoint tests per role (REST, RPC, edge functions, MCP)
         run: npm run test:api
       - name: Swagger is up to date
         run: |
           npm run docs:api
           git diff --exit-code docs/api || (echo "::error::Run npm run docs:api and commit" && exit 1)
-      - run: npm run env:local
       - run: npx playwright install --with-deps chromium
       - name: Playwright
         run: npm run test:e2e
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: e2e-report
           path: |
             playwright-report
-            functions.log
+            logs/functions.log

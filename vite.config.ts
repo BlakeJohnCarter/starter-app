@@ -14,6 +14,14 @@ export default defineConfig({
   },
   server: { port: 5173 },
   test: {
+    // Coverage gate on the rules every layer shares. UI is covered by e2e, the database by tests/api.
+    coverage: {
+      provider: "v8",
+      include: ["supabase/functions/_shared/domain/**/*.ts", "scripts/harness/tests-changed.ts"],
+      exclude: ["**/*.test.ts"],
+      thresholds: { lines: 90, functions: 90, branches: 85, statements: 90 },
+      reporter: ["text-summary"],
+    },
     projects: [
       {
         extends: true,

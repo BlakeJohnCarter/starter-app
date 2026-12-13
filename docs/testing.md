@@ -8,13 +8,27 @@ Every change starts with a failing test. The kind depends on what changes:
 | **Endpoints per role** — REST, RPC, edge functions, MCP | Vitest + supabase-js / fetch / MCP client | local Supabase | `npm run test:api` |
 | User flows and role-aware UI | Playwright | `vite dev` + local Supabase | `npm run test:e2e` |
 | Migration rules | `check-migrations.mjs` | SQL files | `npm run security:migrations` |
+| Coverage of shared domain rules (90% lines) | Vitest + v8 | memory | `npm run test:coverage` |
+| Test-first gate | `scripts/harness/check-tests-changed.ts` | git diff | `npm run test:gate` |
+
+## How test-first is checked (partly)
+
+- **CI** (`checks` job): a PR that changes production code (`src/`, `supabase/`, `scripts/`) without changing any
+  test file fails. Helpers and fixtures (`tests/api/support/`, `e2e/support/`) do not count. Genuine exceptions (a copy fix, a config bump) get the PR label `no-test-needed` and a reason in
+  the description.
+- **Stop hook** (`.claude/hooks/stop-checks.sh`): runs whenever the branch differs from `main`, and stops a turn
+  with failing unit tests, a type error, a broken migration rule or production changes with no test change.
+- **Red-first** (`npm run test:red-first`, CI on PRs): the PR's changed unit tests must fail when run
+  against the base branch's code, so an unrelated test edit can't unlock a production change. A test file
+  that only fails to load on the base (it imports a module the PR adds) proves nothing and doesn't count:
+  a new module also needs one test that runs against code that already exists, or the label. Endpoint and
+  browser tests need the local stack, so red-first reports them as not checked. Still commit the failing
+  test before the fix: history is the record for those layers.
 
 ## The loop
 
 ```bash
-npm run db:start            # once per session (Docker)
-npm run functions:serve     # separate terminal
-npm run env:local           # writes .env.local for the app
+npm run stack               # once per session: Supabase (Docker), edge functions, .env.local
 ```
 
 1. Write the test (e.g. add `notes.archive: ["editor","owner"]` to `permissions.ts` → the matrix test

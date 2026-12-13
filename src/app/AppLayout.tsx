@@ -16,6 +16,7 @@ export function AppLayout() {
           <Link to="/" className="font-semibold">Starter App</Link>
           <span className="flex items-center gap-3 text-sm text-muted-foreground">
             {roles.data?.includes("admin") && <Badge>admin</Badge>}
+            <Link to="/account" className="hover:underline">Account</Link>
             {email}
             <Button size="sm" variant="outline" onClick={() => signOut.mutate()}>Sign out</Button>
           </span>
@@ -24,6 +25,9 @@ export function AppLayout() {
       <main className="mx-auto max-w-5xl px-4 py-8">
         <Outlet />
       </main>
+      <footer className="mx-auto max-w-5xl px-4 pb-8 text-xs text-muted-foreground">
+        <Link to="/privacy" className="hover:underline">Privacy</Link>
+      </footer>
     </div>
   );
 }

@@ -37,9 +37,15 @@ edge-function auth check updates this file in the same pull request.
 | `notes.create` | ✅ | ✅ | — | — | — | — |
 | `notes.update` | ✅ | ✅ | — | — | — | — |
 | `notes.delete` | ✅ | ✅ | — | — | — | — |
+| `attachments.read` | ✅ | ✅ | ✅ | — | — | — |
+| `attachments.create` | ✅ | ✅ | — | — | — | — |
+| `attachments.delete` | ✅ | ✅ | — | — | — | — |
 <!-- GENERATED:matrix END -->
 
 Workspace creation is not a cell: any signed-in user may call `rpc/create_workspace` and becomes its owner.
+Joining is not a cell either: an invitee calls `rpc/accept_invitation` with the emailed token (R11).
+Invitations are covered by `members.manage` (only owners create, read and revoke them).
+Every user may call `rpc/export_my_data` and `rpc/delete_my_account` for themselves only (`docs/privacy.md`).
 A member may always remove **themselves** (leave), except the last owner.
 
 ## Security rules
@@ -55,7 +61,10 @@ A member may always remove **themselves** (leave), except the last owner.
 | R7 | Roles are read **live** from tables, not from JWT claims, so a revoked role stops working on the next request | ADR 0002 |
 | R8 | Edge functions authorize **as the caller** (`rpc('authorize')`) before using the service role, and write as the caller where they can | `supabase/functions/CLAUDE.md`, `edge-functions.test.ts` |
 | R9 | The MCP server never uses the service role. Every tool runs as the caller | `mcp.test.ts` |
-| R10 | Public endpoints (none yet) need captcha or a rate limit before launch | Review |
+| R10 | Every endpoint that does work for a caller is rate limited per user (`consume_rate_limit`), with limits fixed server-side in `rate_limit_buckets` (callers name a bucket only): `invitations` 20/hour (applied inside `create_invitation()`, the only way to create one), `mcp` 120/minute. Sign-up and sign-in are limited by Supabase Auth (`auth.rate_limit` in `config.jsonc`) | `rate-limit.test.ts`, review |
+| R11 | Membership needs the invitee's consent: no INSERT on `workspace_members` for `authenticated`; joins only through `create_workspace()` or `accept_invitation()` (token hash + exact email) | `invitations.test.ts`, ADR 0005 |
+| R12 | Files: one private bucket; storage policies decide from the object path, never from an editable row; no UPDATE or DELETE on objects for users (deletion is queued) | `attachments.test.ts`, ADR 0006 |
+| R13 | Emails are compared exactly (`eq` on lower-cased values), never with `like`/`ilike` | `invitations.test.ts` |
 
 ## Changing access
 

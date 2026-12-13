@@ -37,6 +37,15 @@ async function freshNote(): Promise<string> {
   return data!.id;
 }
 
+async function freshAttachment(): Promise<string> {
+  const noteId = await freshNote();
+  const { data } = await check(world.service.from("note_attachments").insert({
+    workspace_id: world.workspaceId, note_id: noteId, object_path: `${world.workspaceId}/${noteId}/${crypto.randomUUID()}-seed.txt`,
+    file_name: "seed.txt", content_type: "text/plain", size_bytes: 1, created_by: world.userIds.owner,
+  }).select("id").single());
+  return data!.id;
+}
+
 /** Returns true when the database let the actor do it. */
 const attempts: Record<Permission, (db: Db) => Promise<boolean>> = {
   "workspace.read": async (db) => (await db.from("workspaces").select("id").eq("id", world.workspaceId)).data?.length === 1,
@@ -66,6 +75,24 @@ const attempts: Record<Permission, (db: Db) => Promise<boolean>> = {
   "notes.delete": async (db) => {
     const id = await freshNote();
     return (await db.from("notes").delete().eq("id", id).select("id")).data?.length === 1;
+  },
+  "attachments.read": async (db) => {
+    const id = await freshAttachment();
+    return (await db.from("note_attachments").select("id").eq("id", id)).data?.length === 1;
+  },
+  "attachments.create": async (db) => {
+    const noteId = await freshNote();
+    const path = `${world.workspaceId}/${noteId}/${crypto.randomUUID()}-new.txt`;
+    const uploaded = await db.storage.from("attachments").upload(path, new Blob(["x"], { type: "text/plain" }), { contentType: "text/plain" });
+    if (uploaded.error) return false;
+    const row = await db.from("note_attachments").insert({
+      workspace_id: world.workspaceId, note_id: noteId, object_path: path, file_name: "new.txt", content_type: "text/plain", size_bytes: 1,
+    });
+    return !row.error;
+  },
+  "attachments.delete": async (db) => {
+    const id = await freshAttachment();
+    return (await db.from("note_attachments").delete().eq("id", id).select("id")).data?.length === 1;
   },
 };
 

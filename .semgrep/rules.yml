@@ -25,3 +25,96 @@ rules:
     languages: [typescript]
     paths: { include: [supabase/functions/mcp/, supabase/functions/_shared/mcp/] }
     pattern: serviceClient(...)
+  - id: identity-compared-with-like
+    message: >-
+      Emails and ids are compared exactly: .eq(col, value.toLowerCase()). In like/ilike, `_` and `%` are
+      wildcards, so `john_smith@x.com` matches `johnxsmith@x.com` (the PR #3 invite bug). CLAUDE.md hard rule.
+    severity: ERROR
+    languages: [typescript]
+    paths: { include: [src/, supabase/functions/, .semgrep/tests/] }
+    patterns:
+      - pattern-either:
+          - pattern: $Q.ilike("$COL", ...)
+          - pattern: $Q.like("$COL", ...)
+      - metavariable-regex:
+          metavariable: $COL
+          regex: ^(email|id|.*_id)$
+  - id: select-all-columns
+    message: >-
+      Name the columns you need (ASVS 5.0 V15.3.1: return only the fields the caller needs). select("*") or
+      select() also starts leaking any column added later, such as a token hash.
+    severity: ERROR
+    languages: [typescript]
+    paths: { include: [src/, supabase/functions/, .semgrep/tests/] }
+    # Only supabase-js query chains (they start at .from()), so input.select() on a form field is not a hit.
+    pattern-either:
+      - pattern: $DB.from(...). ... .select("*", ...)
+      - pattern: $DB.from(...). ... .select()
+  - id: dynamic-code-execution
+    message: "No eval, new Function or string timers (ASVS 5.0 V1.3.2, OWASP A05 Injection)."
+    severity: ERROR
+    languages: [typescript]
+    paths: { include: [src/, supabase/functions/, scripts/, .semgrep/tests/] }
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: new Function(...)
+      - pattern: setTimeout("...", ...)
+      - pattern: setInterval("...", ...)
+  - id: insecure-random-on-server
+    message: >-
+      Math.random() is predictable. Use crypto.randomUUID() or crypto.getRandomValues() for tokens, ids and
+      anything an attacker could guess (ASVS 5.0 V11.5.1).
+    severity: ERROR
+    languages: [typescript]
+    paths: { include: [supabase/functions/, .semgrep/tests/] }
+    pattern: Math.random()
+  - id: sensitive-field-in-log
+    message: >-
+      Never log emails, passwords, tokens, secrets or auth headers (CLAUDE.md hard rule, ASVS 5.0 V16.2.5).
+      Log ids and counts instead.
+    severity: ERROR
+    languages: [typescript]
+    paths: { include: [supabase/functions/, .semgrep/tests/] }
+    patterns:
+      - pattern-either:
+          - pattern: 'log($L, $E, {..., $K: $V, ...})'
+          - pattern: 'console.$M(..., {..., $K: $V, ...}, ...)'
+      - metavariable-regex:
+          metavariable: $K
+          regex: (?i).*(email|password|token|secret|authorization|cookie|api_?key).*
+  - id: outbound-fetch-follows-redirects
+    message: >-
+      Server-side fetch must not follow redirects silently: pass { redirect: "error" } or "manual"
+      (ASVS 5.0 V15.3.2, OWASP A01 SSRF). A redirect can send the request, and its secret headers, elsewhere.
+    severity: ERROR
+    languages: [typescript]
+    paths: { include: [supabase/functions/, .semgrep/tests/] }
+    patterns:
+      - pattern-either:
+          - pattern: fetch($URL)
+          - pattern: fetch($URL, $OPTS)
+      # Only redirect: "error" or "manual" passes; "follow" (the default) and options in a variable are hits.
+      - pattern-not-inside: 'fetch($URL, {..., redirect: "error", ...})'
+      - pattern-not-inside: 'fetch($URL, {..., redirect: "manual", ...})'
+  - id: browser-storage
+    message: >-
+      Keep data out of localStorage and sessionStorage (ASVS 5.0 V14.3.3): it outlives sign-out and any script
+      can read it. Only supabase-js's session lives there (src/lib/supabase.ts).
+    severity: ERROR
+    languages: [typescript]
+    paths: { include: [src/, .semgrep/tests/], exclude: [src/lib/supabase.ts] }
+    pattern-either:
+      - pattern: localStorage.$F(...)
+      - pattern: sessionStorage.$F(...)
+      - pattern: window.localStorage
+      - pattern: window.sessionStorage
+  - id: identity-like-in-filter-string
+    message: >-
+      Same rule as identity-compared-with-like, for PostgREST filter strings: `email.ilike.%x%` inside .or(),
+      or .filter(col, "like", x). Compare emails and ids exactly with eq.
+    severity: ERROR
+    languages: [typescript]
+    paths: { include: [src/, supabase/functions/, .semgrep/tests/] }
+    pattern-either:
+      - pattern-regex: \.or\(\s*[`"'][^`"']*\b(email|id|\w+_id)\.i?like\.
+      - pattern-regex: \.filter\(\s*[`"'](email|id|\w+_id)[`"']\s*,\s*[`"']i?like[`"']

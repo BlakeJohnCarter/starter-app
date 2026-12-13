@@ -14,11 +14,12 @@ export default function setup(project: TestProject) {
     url: status.API_URL,
     publishableKey: status.PUBLISHABLE_KEY ?? status.ANON_KEY!,
     secretKey: status.SECRET_KEY ?? status.SERVICE_ROLE_KEY!,
+    serviceRoleJwt: status.SERVICE_ROLE_KEY!,
   });
 }
 
 declare module "vitest" {
   export interface ProvidedContext {
-    supabase: { url: string; publishableKey: string; secretKey: string };
+    supabase: { url: string; publishableKey: string; secretKey: string; serviceRoleJwt: string };
   }
 }
