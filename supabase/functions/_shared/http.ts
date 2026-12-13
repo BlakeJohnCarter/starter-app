@@ -2,7 +2,7 @@ import { corsHeaders } from "./cors.ts";
 
 /** Every edge function answers { success, error?, ...data } with a real HTTP status. */
 export function json(status: number, body: Record<string, unknown>, headers: Record<string, string> = {}): Response {
-  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", ...headers } });
+  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", ...headers } });
 }
 
 export const ok = (data: Record<string, unknown> = {}) => json(200, { success: true, ...data });
@@ -24,8 +24,8 @@ export interface RequestContext {
 }
 
 /**
- * Wrap every edge function in this. It answers CORS preflight, stamps x-request-id on every
- * response, logs one line per request (no bodies, no tokens), and turns a thrown error into a
+ * Wrap every edge function in this. It answers CORS preflight, stamps x-request-id, nosniff and
+ * (unless the handler chose one) Cache-Control: no-store on every response, logs one line per request (no bodies, no tokens), and turns a thrown error into a
  * 500 with the request id instead of a stack trace.
  */
 export function withHandler(name: string, handler: (req: Request, ctx: RequestContext) => Promise<Response>) {
@@ -47,6 +47,9 @@ export function withHandler(name: string, handler: (req: Request, ctx: RequestCo
     const headers = new Headers(res.headers);
     Object.entries(corsHeaders(req)).forEach(([k, v]) => headers.set(k, v));
     headers.set("x-request-id", requestId);
+    // ASVS V3.4.4 and V14.3.2 on every response, the preflight and handler-built ones included.
+    headers.set("X-Content-Type-Options", "nosniff");
+    if (!headers.has("Cache-Control")) headers.set("Cache-Control", "no-store");
     log("info", "request", { fn: name, requestId, method: req.method, status: res.status, ms: Date.now() - started });
     return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
   };

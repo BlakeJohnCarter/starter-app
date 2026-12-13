@@ -9,13 +9,17 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Least privilege for GITHUB_TOKEN (OWASP A03/A08). Nothing here writes to the repo.
+permissions:
+  contents: read
+
 jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with: { fetch-depth: 0 }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with: { node-version-file: .nvmrc, cache: npm }
       - run: npm ci
       - name: Test-first gate (production code needs a test in the same PR)
@@ -23,11 +27,19 @@ jobs:
         env:
           TEST_GATE_SKIP: ${{ contains(github.event.pull_request.labels.*.name, 'no-test-needed') && '1' || '0' }}
         run: npm run test:gate -- origin/${{ github.base_ref }}
+      - name: Red-first (the changed unit tests fail on the base code)
+        if: github.event_name == 'pull_request'
+        env:
+          TEST_GATE_SKIP: ${{ contains(github.event.pull_request.labels.*.name, 'no-test-needed') && '1' || '0' }}
+        run: npm run test:red-first -- origin/${{ github.base_ref }}
       - run: npm run typecheck
       - run: npm run lint
       - name: Unit tests with coverage gate on shared domain rules
         run: npm run test:coverage
       - run: npm run security:migrations
+      - name: ASVS control map is complete and its evidence exists
+        run: npm run security:controls
+      - run: npm run security:workflows
       - run: npm run docs:matrix:check
       - run: npm run docs:check-links
       - run: npm run build
@@ -38,11 +50,11 @@ jobs:
   api-and-e2e:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with: { node-version-file: .nvmrc, cache: npm }
       - run: npm ci
-      - uses: supabase/setup-cli@v1
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1.7.3
         with: { version: 3.6.0 } # pinned: generated types and docs/api depend on the CLI version
       - name: Start local Supabase (applies every migration from scratch)
         run: supabase start -x studio,imgproxy,vector,logflare,supavisor,realtime,mailpit
@@ -65,7 +77,7 @@ jobs:
       - name: Playwright
         run: npm run test:e2e
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: e2e-report
           path: |

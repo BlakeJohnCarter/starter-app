@@ -64,6 +64,9 @@ docs/                    access-matrix.md, api/ (Swagger), architecture, testing
 - ❌ Compare emails or ids with `like`/`ilike`. Exact, lower-cased `=` (semgrep).
 - ❌ Add someone to a workspace without their consent. Invitations only (ADR 0005).
 - ❌ Log request bodies, tokens or emails. Use `log()` from `_shared/http.ts` with ids.
+- 🔒 Security target is OWASP ASVS 5.0 Level 2. Touching auth, data access, input, files, secrets, outside
+  services, logging or dependencies: use the `secure-change` skill first; before the PR, run the
+  `security-reviewer` agent. The map is `security/asvs-controls.json` (`npm run security:controls`).
 
 ## Commands
 
@@ -81,4 +84,5 @@ docs/                    access-matrix.md, api/ (Swagger), architecture, testing
 `docs/environments.md` (local/staging/prod databases) · `docs/deploy.md` (Vercel + Supabase) ·
 `docs/mcp.md` · `docs/privacy.md` (before storing anything about a person) · `docs/operations.md` (backups,
 restore, jobs, incidents) · `docs/harness.md` (how the agent setup works) · `docs/backlog.md` ·
-`docs/decisions/` (why things are the way they are)
+`docs/decisions/` (why things are the way they are) · `docs/security/policy.md` (security rules) ·
+`docs/compliance/soc2.md` (what SOC 2 needs beyond code)
