@@ -59,3 +59,16 @@ describe("MCP server", () => {
     expect(JSON.parse(text(res))).toEqual([]);
   });
 });
+
+describe("MCP hardening", () => {
+  it("every response carries a request id, even a 401", async () => {
+    const res = await fetch(functionsUrl("mcp"), { method: "POST" });
+    expect(res.headers.get("x-request-id")).toMatch(/^[0-9a-f-]{36}$/);
+  });
+
+  it("create_note uses the same rules as the UI form: a blank title is refused", async () => {
+    const client = await connect(world.tokens.editor);
+    const res = await client.callTool({ name: "create_note", arguments: { workspaceId: world.workspaceId, title: "   " } });
+    expect(res.isError).toBe(true);
+  });
+});

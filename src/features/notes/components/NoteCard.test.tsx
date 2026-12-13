@@ -19,3 +19,10 @@ describe("NoteCard", () => {
     expect(screen.getByRole("button", { name: "Delete" })).toBeInTheDocument();
   });
 });
+
+describe("NoteCard footer slot", () => {
+  it("renders content another feature passes in (attachments live there)", () => {
+    render(<NoteCard note={note} canEdit={false} canDelete={false} onEdit={vi.fn()} onDelete={vi.fn()} footer={<p>files here</p>} />);
+    expect(screen.getByText("files here")).toBeInTheDocument();
+  });
+});

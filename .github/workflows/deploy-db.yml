@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
-        with: { version: latest }
+        with: { version: 3.6.0 } # keep in step with ci.yml
       - run: supabase link --project-ref "$PROJECT_REF"
       - name: Migrations first
         run: supabase db push
