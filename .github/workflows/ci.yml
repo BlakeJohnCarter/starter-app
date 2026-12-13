@@ -1,6 +1,7 @@
 name: CI
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches: [main]
 
@@ -13,12 +14,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
+        with: { node-version-file: .nvmrc, cache: npm }
       - run: npm ci
+      - name: Test-first gate (production code needs a test in the same PR)
+        if: github.event_name == 'pull_request'
+        env:
+          TEST_GATE_SKIP: ${{ contains(github.event.pull_request.labels.*.name, 'no-test-needed') && '1' || '0' }}
+        run: npm run test:gate -- origin/${{ github.base_ref }}
       - run: npm run typecheck
       - run: npm run lint
-      - run: npm test
+      - name: Unit tests with coverage gate on shared domain rules
+        run: npm run test:coverage
       - run: npm run security:migrations
       - run: npm run docs:matrix:check
       - run: npm run docs:check-links
@@ -32,10 +40,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm }
+        with: { node-version-file: .nvmrc, cache: npm }
       - run: npm ci
       - uses: supabase/setup-cli@v1
-        with: { version: latest }
+        with: { version: 3.6.0 } # pinned: generated types and docs/api depend on the CLI version
       - name: Start local Supabase (applies every migration from scratch)
         run: supabase start -x studio,imgproxy,vector,logflare,supavisor,realtime,mailpit
       - name: Generated types are up to date

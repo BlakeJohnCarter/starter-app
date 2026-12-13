@@ -35,5 +35,16 @@ export async function signIn(page: Page, email: string) {
   await page.getByRole("heading", { name: "Workspaces" }).waitFor();
 }
 
+/** A pending invitation with a known token (the real token only ever travels by email). */
+export async function seedInvitation(workspaceId: string, email: string, invitedBy: string, role: "viewer" | "editor" = "viewer") {
+  const token = `${crypto.randomUUID()}${crypto.randomUUID()}`.replace(/-/g, "");
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+  const token_hash = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const { data, error } = await service.from("invitations")
+    .insert({ workspace_id: workspaceId, email: email.toLowerCase(), role, invited_by: invitedBy, token_hash }).select("id").single();
+  if (error) throw error;
+  return { id: data.id as string, token };
+}
+
 export const test = base;
 export { expect } from "@playwright/test";

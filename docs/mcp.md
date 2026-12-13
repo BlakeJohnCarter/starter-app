@@ -17,7 +17,8 @@ Two separate things:
 
 **Auth:** the caller's Supabase access token as `Authorization: Bearer <token>`. The server creates a
 client *as that user*, so RLS is the only authorization — exactly the same answers as the web app, proven
-by `tests/api/mcp.test.ts`. No token → `401` with `WWW-Authenticate: Bearer`.
+by `tests/api/mcp.test.ts`. No token → `401` with `WWW-Authenticate: Bearer`. Each user gets 120
+requests a minute (`429` after that), so an agent stuck in a loop hits the limit, not the database.
 
 **Third-party clients (Claude, ChatGPT connectors)** need OAuth to get that token. Supabase Auth can act
 as the OAuth 2.1 server (`auth.oauth_server` in `supabase/config.jsonc`, plus a consent page at

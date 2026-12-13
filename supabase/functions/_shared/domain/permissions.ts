@@ -29,13 +29,17 @@ export const PERMISSIONS = {
   "notes.create": ["editor", "owner"],
   "notes.update": ["editor", "owner"],
   "notes.delete": ["editor", "owner"],
+  "attachments.read": ["viewer", "editor", "owner"],
+  "attachments.create": ["editor", "owner"],
+  "attachments.delete": ["editor", "owner"],
 } as const satisfies Record<string, readonly WorkspaceRole[]>;
 
 export type Permission = keyof typeof PERMISSIONS;
 
 /**
  * What an app admin may do across every workspace. Admins are support staff:
- * they can read, not write. Least privilege; add here deliberately.
+ * they can read, not write. Least privilege; add here deliberately. They cannot open
+ * users' files (no attachments.read): support needs metadata, not the contents.
  */
 export const ADMIN_PERMISSIONS: readonly Permission[] = ["workspace.read", "members.read", "notes.read"];
 

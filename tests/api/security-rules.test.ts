@@ -23,7 +23,7 @@ describe("anon", () => {
     expect(error).not.toBeNull();
   });
   it("cannot read any table", async () => {
-    for (const table of ["notes", "workspaces", "workspace_members", "profiles", "user_roles"] as const) {
+    for (const table of ["notes", "workspaces", "workspace_members", "profiles", "user_roles", "invitations", "note_attachments"] as const) {
       const { data, error } = await world.clients.anon.from(table).select("*").limit(1);
       expect(error ?? data?.length === 0, table).toBeTruthy();
     }
