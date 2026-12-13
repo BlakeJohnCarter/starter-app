@@ -11,14 +11,14 @@ Every change starts with a failing test. The kind depends on what changes:
 | Coverage of shared domain rules (90% lines) | Vitest + v8 | memory | `npm run test:coverage` |
 | Test-first gate | `scripts/harness/check-tests-changed.ts` | git diff | `npm run test:gate` |
 
-## How test-first is enforced, not just asked for
+## How test-first is checked (partly)
 
 - **CI** (`checks` job): a PR that changes production code (`src/`, `supabase/`, `scripts/`) without changing any
-  test fails. Genuine exceptions (a copy fix, a config bump) get the PR label `no-test-needed` and a reason in
+  test file fails. Helpers and fixtures (`tests/api/support/`, `e2e/support/`) do not count. Genuine exceptions (a copy fix, a config bump) get the PR label `no-test-needed` and a reason in
   the description.
-- **Stop hook** (`.claude/hooks/stop-checks.sh`): an agent cannot end a turn with uncommitted production changes
-  and no test change, failing unit tests, a type error or a migration rule broken.
-- The gate proves a test changed, not that it was written first. Commit history shows that: put the failing
+- **Stop hook** (`.claude/hooks/stop-checks.sh`): runs whenever the branch differs from `main`, and stops a turn
+  with failing unit tests, a type error, a broken migration rule or production changes with no test change.
+- The gate proves a test file changed, not that it was written first or that it covers the change. Commit history shows that: put the failing
   test in its own commit before the fix.
 
 ## The loop

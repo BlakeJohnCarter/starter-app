@@ -123,6 +123,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"rate_limit_buckets": {
+                  Row: {
+                    "bucket": string,"max_hits": number,"window_seconds": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "bucket": string,"max_hits": number,"window_seconds": number
+                  }
+                  Update: {
+                    "bucket"?: string,"max_hits"?: number,"window_seconds"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"rate_limits": {
                   Row: {
                     "bucket": string,"hits": number,"user_id": string,"window_start": string
@@ -135,7 +149,13 @@ isOneToOne: false
                     "bucket"?: string,"hits"?: number,"user_id"?: string,"window_start"?: string
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "rate_limits_bucket_fkey"
+      columns: ["bucket"]
+isOneToOne: false
+      referencedRelation: "rate_limit_buckets"
+      referencedColumns: ["bucket"]
+    }
                   ]
                 },"role_permissions": {
                   Row: {
@@ -246,7 +266,7 @@ isOneToOne: false
 { Args: { "permission": string,"workspace_id": string }; Returns: boolean
                            },
 "consume_rate_limit":
-{ Args: { "bucket": string,"max_hits": number,"window_seconds": number }; Returns: boolean
+{ Args: { "bucket": string }; Returns: boolean
                            },
 "create_workspace":
 { Args: { "name": string }; Returns: string

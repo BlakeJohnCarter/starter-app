@@ -19,6 +19,24 @@ describe("export_my_data()", () => {
     expect(out.notes.every((n) => n.created_by === world.userIds.editor)).toBe(true);
   });
 
+  it("leaves out notes and files from workspaces the caller was removed from", async () => {
+    const former = await makeUser(world.service, "former");
+    await check(world.service.from("workspace_members").insert({ workspace_id: world.workspaceId, user_id: former.id, role: "editor" }));
+    const { data: note } = await check(former.client.from("notes").insert({ workspace_id: world.workspaceId, title: "Written before removal" }).select("id").single());
+    await check(world.service.from("note_attachments").insert({
+      note_id: note!.id, workspace_id: world.workspaceId, object_path: `${world.workspaceId}/${note!.id}/x.txt`,
+      file_name: "before-removal.txt", content_type: "text/plain", size_bytes: 1, created_by: former.id,
+    }));
+    await check(world.service.from("workspace_members").delete().eq("workspace_id", world.workspaceId).eq("user_id", former.id));
+
+    const { data, error } = await former.client.rpc("export_my_data");
+    expect(error).toBeNull();
+    const out = data as { memberships: unknown[]; notes: { title: string }[]; attachments: { file_name: string }[] };
+    expect(out.memberships).toEqual([]);
+    expect(out.notes.map((n) => n.title)).not.toContain("Written before removal");
+    expect(out.attachments.map((a) => a.file_name)).not.toContain("before-removal.txt");
+  });
+
   it("anon cannot call it", async () => {
     const { error } = await world.clients.anon.rpc("export_my_data");
     expect(error).not.toBeNull();

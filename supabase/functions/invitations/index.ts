@@ -3,7 +3,7 @@
 // The answer is the same whether or not the email has an account, so it cannot be used to find
 // out who has signed up. See docs/decisions/0005-consent-based-invitations.md.
 import { inviteInputSchema } from "../_shared/domain/notes.ts";
-import { INVITE_TTL_DAYS, INVITES_PER_HOUR, inviteLink, normalizeEmail } from "../_shared/domain/invitations.ts";
+import { INVITE_TTL_DAYS, inviteLink, normalizeEmail } from "../_shared/domain/invitations.ts";
 import { created, fail, log, methodNotAllowed, withHandler } from "../_shared/http.ts";
 import { requireUser, userClient } from "../_shared/supabase.ts";
 
@@ -18,7 +18,7 @@ Deno.serve(withHandler("invitations", async (req, { requestId }) => {
   const { workspaceId, role } = parsed.data;
   const email = normalizeEmail(parsed.data.email);
 
-  const { data: allowedRate, error: rateError } = await caller.rpc("consume_rate_limit", { bucket: "invitations", max_hits: INVITES_PER_HOUR, window_seconds: 3600 });
+  const { data: allowedRate, error: rateError } = await caller.rpc("consume_rate_limit", { bucket: "invitations" });
   if (rateError) throw new Error(`rate limit check failed: ${rateError.message}`); // 500, not a fake 429
   if (!allowedRate) return fail(429, "Too many invitations. Try again later.", "rate_limited");
 

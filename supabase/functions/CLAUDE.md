@@ -9,7 +9,7 @@ Shape (copy `invitations/`). Name a function after the resource it serves (`invi
 1. Reject wrong methods with 405.
 2. `const caller = userClient(req)`; `requireUser(caller)` → 401.
 3. Validate the body with the zod schema from `_shared/domain/` → 400.
-4. **Rate limit** anything that does work: `caller.rpc('consume_rate_limit', { bucket, max_hits, window_seconds })` → 429.
+4. **Rate limit** anything that does work: `caller.rpc('consume_rate_limit', { bucket })` → 429. Limits live in `rate_limit_buckets`; add a bucket in a migration.
 5. **Authorize as the caller**: `caller.rpc('authorize', { workspace_id, permission })` → 403.
 6. Only now, if needed, `serviceClient()` for the one step the caller cannot do.
 7. Write as the caller where possible, so RLS still has the last word.
