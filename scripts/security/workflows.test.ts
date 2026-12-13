@@ -34,6 +34,12 @@ describe("checkWorkflow", () => {
     expect(checkWorkflow(yml)).toEqual([expect.stringContaining("org/repo/.github/workflows/x.yml@v1")]);
   });
 
+  it("needs a sha256 digest on docker:// images, since a tag can be moved", () => {
+    const sha = "a".repeat(64);
+    const yml = `permissions: {}\njobs:\n  a:\n    steps:\n      - uses: docker://alpine:latest\n      - uses: docker://alpine@sha256:${sha}\n`;
+    expect(checkWorkflow(yml)).toEqual([expect.stringContaining("docker://alpine:latest")]);
+  });
+
   it("flags a workflow with no top-level permissions", () => {
     expect(checkWorkflow("jobs:\n  a:\n    steps: []\n")).toEqual([expect.stringContaining("permissions")]);
   });

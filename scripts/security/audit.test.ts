@@ -64,4 +64,31 @@ describe("checkAudit", () => {
     const r = checkAudit(audit({ lodash: { severity: "high", via: [advisory("https://github.com/advisories/GHSA-aaaa", "high")] } }), ex, today);
     expect(r.failures.join()).toContain("reason");
   });
+
+  const high = () => audit({ lodash: { severity: "high", via: [advisory("https://github.com/advisories/GHSA-aaaa", "high")] } });
+
+  it("an exception dated in the future is refused (it would last as long as you like)", () => {
+    const ex: AuditException[] = [{ advisory: "GHSA-aaaa", reason: "r", added: "2027-12-01", expires: "2027-12-30" }];
+    expect(checkAudit(high(), ex, today).failures.join()).toContain("future");
+  });
+
+  it("an exception with a malformed date is refused", () => {
+    const ex: AuditException[] = [{ advisory: "GHSA-aaaa", reason: "r", added: "2027-1-8", expires: "soon" }];
+    expect(checkAudit(high(), ex, today).failures.join()).toContain("YYYY-MM-DD");
+  });
+});
+
+describe("checkAudit fails closed when npm audit did not produce a report", () => {
+  it("npm's own error JSON (registry down, no lockfile) fails", () => {
+    const r = checkAudit({ error: { code: "ENOLOCK", summary: "This command requires an existing lockfile." } }, [], today);
+    expect(r.failures.join()).toContain("ENOLOCK");
+  });
+
+  it("empty output fails", () => {
+    expect(checkAudit({}, [], today).failures).toHaveLength(1);
+  });
+
+  it("JSON that is not an audit report fails", () => {
+    expect(checkAudit({ vulnerabilities: {} }, [], today).failures.join()).toContain("auditReportVersion");
+  });
 });
