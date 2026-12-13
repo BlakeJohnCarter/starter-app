@@ -1,13 +1,14 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { passwordSchema } from "@domain/password.ts";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 
 const schema = z.object({
   email: z.email("Enter a valid email"),
-  password: z.string().min(8, "At least 8 characters"),
+  password: passwordSchema,
 });
 export type SignInValues = z.infer<typeof schema>;
 

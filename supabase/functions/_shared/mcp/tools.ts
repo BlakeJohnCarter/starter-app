@@ -2,7 +2,7 @@
  * MCP tools for the example resource. Each tool is a thin wrapper:
  *   validate with the shared zod schema -> call PostgREST AS THE CALLER -> shape the result.
  * There is NO permission logic here: RLS decides, exactly as for the web app.
- * Imported by supabase/functions/mcp (Deno) and by tools.test.ts (Vitest).
+ * Imported by supabase/functions/mcp (Deno); tested over HTTP as each role in tests/api/mcp.test.ts.
  */
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { SupabaseClient } from "@supabase/supabase-js";
