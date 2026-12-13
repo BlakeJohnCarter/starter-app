@@ -40,6 +40,7 @@ jobs:
       - name: ASVS control map is complete and its evidence exists
         run: npm run security:controls
       - run: npm run security:workflows
+      - run: npm run security:functions
       - run: npm run docs:matrix:check
       - run: npm run docs:check-links
       - run: npm run build

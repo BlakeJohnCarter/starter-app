@@ -5,7 +5,7 @@
 import { inviteInputSchema } from "../_shared/domain/notes.ts";
 import { INVITE_TTL_DAYS, inviteLink, normalizeEmail } from "../_shared/domain/invitations.ts";
 import { created, fail, log, methodNotAllowed, withHandler } from "../_shared/http.ts";
-import { requireUser, userClient } from "../_shared/supabase.ts";
+import { authorizeCaller, requireUser, userClient } from "../_shared/supabase.ts";
 
 Deno.serve(withHandler("invitations", async (req, { requestId }) => {
   if (req.method !== "POST") return methodNotAllowed("POST");
@@ -18,8 +18,7 @@ Deno.serve(withHandler("invitations", async (req, { requestId }) => {
   const { workspaceId, role } = parsed.data;
   const email = normalizeEmail(parsed.data.email);
 
-  const { data: allowed } = await caller.rpc("authorize", { workspace_id: workspaceId, permission: "members.manage" });
-  if (!allowed) return fail(403, "You cannot manage members of this workspace", "forbidden");
+  if (!(await authorizeCaller(caller, workspaceId, "members.manage"))) return fail(403, "You cannot manage members of this workspace", "forbidden");
 
   // Everything below runs AS THE CALLER: RLS stays the last word, and no service role is needed.
   // An owner can see co-members' profiles, so this reveals nothing they could not already see.

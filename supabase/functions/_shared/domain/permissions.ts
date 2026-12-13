@@ -51,3 +51,18 @@ export function can(role: WorkspaceRole | null | undefined, permission: Permissi
 export function isWorkspaceRole(value: unknown): value is WorkspaceRole {
   return typeof value === "string" && (WORKSPACE_ROLES as readonly string[]).includes(value);
 }
+
+/** Who is asking, as the policies see them. `role` is their role in the workspace in question, if any. */
+export interface Actor {
+  userId: string;
+  role: WorkspaceRole | null;
+  isAdmin: boolean;
+}
+
+/**
+ * The full role rule, members and admins together: exactly what `private.has_permission()` OR
+ * `private.admin_can()` answer in the database. permission-matrix.test.ts proves they agree.
+ */
+export function allows(actor: Actor, permission: Permission): boolean {
+  return can(actor.role, permission) || (actor.isAdmin && ADMIN_PERMISSIONS.includes(permission));
+}

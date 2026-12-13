@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Actor } from "./permissions.ts";
+import { allows, type Actor, type Permission } from "./permissions.ts";
 import { authorize, NotAuthorizedError, policies } from "./policies.ts";
 
 const owner: Actor = { userId: "owner", role: "owner", isAdmin: false };
@@ -13,7 +13,27 @@ const viewerRow = { userId: "viewer", role: "viewer" as const };
 const oneOwner = { ownerCount: 1 };
 const twoOwners = { ownerCount: 2 };
 
+/** Each role-only policy and the permission it must equal. A new policy without a row here is not tested. */
+const ROLE_ONLY: [string, (a: Actor) => boolean, Permission][] = [
+  ["workspace.read", policies.workspace.read, "workspace.read"],
+  ["workspace.update", policies.workspace.update, "workspace.update"],
+  ["workspace.delete", policies.workspace.delete, "workspace.delete"],
+  ["note.read", policies.note.read, "notes.read"],
+  ["note.create", policies.note.create, "notes.create"],
+  ["note.update", policies.note.update, "notes.update"],
+  ["note.delete", policies.note.delete, "notes.delete"],
+  ["attachment.read", policies.attachment.read, "attachments.read"],
+  ["attachment.create", policies.attachment.create, "attachments.create"],
+  ["attachment.delete", policies.attachment.delete, "attachments.delete"],
+  ["member.read", policies.member.read, "members.read"],
+];
+
 describe("role-only policies follow the matrix", () => {
+  it.each(ROLE_ONLY)("%s equals allows() for every actor", (_name, policy, permission) => {
+    for (const actor of [owner, editor, viewer, admin, outsider]) expect(policy(actor)).toBe(allows(actor, permission));
+  });
+
+
   it("notes: editors write, viewers read, outsiders nothing", () => {
     expect(policies.note.update(editor)).toBe(true);
     expect(policies.note.update(viewer)).toBe(false);
