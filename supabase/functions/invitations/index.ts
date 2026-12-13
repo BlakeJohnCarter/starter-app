@@ -61,6 +61,7 @@ async function sendInviteEmail(to: string, link: string): Promise<boolean> {
   if (!key) return false; // local dev: no email provider configured
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
+    redirect: "error", // ASVS V15.3.2: never follow a redirect with the API key attached
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       from: Deno.env.get("EMAIL_FROM") ?? "noreply@example.com",

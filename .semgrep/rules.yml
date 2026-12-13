@@ -81,3 +81,27 @@ rules:
       - metavariable-regex:
           metavariable: $K
           regex: (?i).*(email|password|token|secret|authorization|cookie|api_?key).*
+  - id: outbound-fetch-follows-redirects
+    message: >-
+      Server-side fetch must not follow redirects silently: pass { redirect: "error" } or "manual"
+      (ASVS 5.0 V15.3.2, OWASP A01 SSRF). A redirect can send the request, and its secret headers, elsewhere.
+    severity: ERROR
+    languages: [typescript]
+    paths: { include: [supabase/functions/, .semgrep/tests/] }
+    patterns:
+      - pattern-either:
+          - pattern: fetch($URL)
+          - pattern: fetch($URL, $OPTS)
+      - pattern-not: 'fetch($URL, {..., redirect: $R, ...})'
+  - id: browser-storage
+    message: >-
+      Keep data out of localStorage and sessionStorage (ASVS 5.0 V14.3.3): it outlives sign-out and any script
+      can read it. Only supabase-js's session lives there (src/lib/supabase.ts).
+    severity: ERROR
+    languages: [typescript]
+    paths: { include: [src/, .semgrep/tests/], exclude: [src/lib/supabase.ts] }
+    pattern-either:
+      - pattern: localStorage.$F(...)
+      - pattern: sessionStorage.$F(...)
+      - pattern: window.localStorage
+      - pattern: window.sessionStorage

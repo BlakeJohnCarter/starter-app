@@ -2,7 +2,7 @@ import { corsHeaders } from "./cors.ts";
 
 /** Every edge function answers { success, error?, ...data } with a real HTTP status. */
 export function json(status: number, body: Record<string, unknown>, headers: Record<string, string> = {}): Response {
-  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...headers } });
+  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", ...headers } });
 }
 
 export const ok = (data: Record<string, unknown> = {}) => json(200, { success: true, ...data });

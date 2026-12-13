@@ -28,6 +28,8 @@ runtime and GitHub Action versions.
   that skips the schema still cannot store bad data.
 - Combined rules (an attachment row must point at a note in the same workspace; an invitation's email must
   match the signed-in user) live in the database: RLS policies and `SECURITY DEFINER` functions.
+- Untrusted JSON is parsed by Zod into new objects. No deep merges or dynamic property names from input
+  (prototype pollution, V15.3.6). Comparisons use `===` under TypeScript `strict`.
 - Business limits: invitations and other abusable actions go through `consume_rate_limit()`, per user and
   per action. Supabase Auth has its own per-IP limits (`supabase/config.jsonc`, `auth.rate_limit`). Notes
   and workspaces have no global quota yet; add one before opening sign-ups to the public.
@@ -47,7 +49,8 @@ runtime and GitHub Action versions.
 
 One pathway: email and password through Supabase Auth. Invitation links do not sign anyone in; they need a
 signed-in account whose email matches. No anonymous sign-ins, no social providers, no magic links, no
-phone sign-in. Adding a pathway means updating this section and `supabase/config.jsonc` in the same PR.
+phone sign-in. No password hints or secret questions. Passwords never expire on a timer; they change when
+the user changes them or when one is known to be leaked (V6.2.10). Adding a pathway means updating this section and `supabase/config.jsonc` in the same PR.
 
 - Passwords: at least 10 characters, no composition rules, any characters, never trimmed, up to 72 bytes
   (bcrypt's limit). Changing a password needs a recent sign-in and the current password.

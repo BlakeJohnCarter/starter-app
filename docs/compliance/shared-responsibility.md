@@ -29,7 +29,8 @@ sensitive than notes (health, payment data).
 Supabase Auth (GoTrue) hashes passwords with bcrypt, issues and signs JWTs with keys it manages, runs
 refresh-token rotation and reuse detection, sends sign-up and reset emails, and enforces per-IP rate
 limits. Ours: the settings in `supabase/config.jsonc` and the hosted dashboard (password policy, leaked
-password protection, MFA, CAPTCHA, session limits, email confirmation).
+password protection, MFA, CAPTCHA, session limits, email confirmation). An admin can end every session of a
+user by banning or deleting them in the dashboard or through the Auth admin API.
 
 ## Token validation
 
