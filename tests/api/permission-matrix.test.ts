@@ -4,7 +4,7 @@
  * Add a permission -> add its `attempt` here, or this file fails to type-check.
  */
 import { beforeAll, describe, expect, it } from "vitest";
-import { ADMIN_PERMISSIONS, can, PERMISSIONS, type Permission } from "../../supabase/functions/_shared/domain/permissions.ts";
+import { allows, PERMISSIONS, type Permission } from "../../supabase/functions/_shared/domain/permissions.ts";
 import { ACTORS, buildWorld, check, type Actor, type Db, type World } from "./support/actors.ts";
 
 let world: World;
@@ -12,9 +12,9 @@ beforeAll(async () => {
   world = await buildWorld();
 });
 
+/** What the app's own policy predicts. The database must agree, cell by cell. */
 function expected(actor: Actor, permission: Permission): boolean {
-  if (can(world.roleOf(actor), permission)) return true;
-  return actor === "admin" && ADMIN_PERMISSIONS.includes(permission);
+  return allows({ userId: actor, role: world.roleOf(actor), isAdmin: actor === "admin" }, permission);
 }
 
 /** A disposable workspace with the same members as the main one. */

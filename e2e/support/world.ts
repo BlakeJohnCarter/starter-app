@@ -46,5 +46,15 @@ export async function seedInvitation(workspaceId: string, email: string, invited
   return { id: data.id as string, token };
 }
 
+/** The REST endpoint and public key the app itself uses, for tests that act through the app's session. */
+export const rest = { url: `${status.API_URL}/rest/v1`, key: (status.PUBLISHABLE_KEY ?? status.ANON_KEY)! };
+
+/** Reads a note straight from the database, bypassing RLS, to check what really changed. */
+export async function readNote(workspaceId: string) {
+  const { data, error } = await service.from("notes").select("id, title").eq("workspace_id", workspaceId).limit(1).single();
+  if (error) throw error;
+  return data;
+}
+
 export const test = base;
 export { expect } from "@playwright/test";
