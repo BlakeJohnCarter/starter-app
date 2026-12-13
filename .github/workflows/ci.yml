@@ -64,6 +64,8 @@ jobs:
           git diff --exit-code src/lib/database.types.ts || (echo "::error::Run npm run db:types and commit" && exit 1)
       - name: Schema matches the migrations (exercises the drift check that runs against hosted projects)
         run: npm run db:drift -- --local
+      - name: Supabase security linter on the built schema (same checks as the dashboard's Security Advisor)
+        run: npm run db:lint:security
       - name: Endpoint tests per role (REST, RPC, edge functions, MCP)
         run: npm run test:api
       - name: Swagger is up to date

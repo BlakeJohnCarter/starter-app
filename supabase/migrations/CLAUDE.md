@@ -2,6 +2,7 @@
 
 `npm run db:new <name>` creates a file. Never edit a migration that is on `main`; add a new one.
 `npm run security:migrations` checks every rule marked † below (CI blocks on it).
+`npm run db:lint:security` runs Supabase's own security linter on the built schema; CI fails on any warning.
 
 Checklist for every migration:
 - † `alter table … enable row level security` for every new table (`table-no-rls`).
