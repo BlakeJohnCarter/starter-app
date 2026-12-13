@@ -10,6 +10,9 @@ describe("edge function responses", () => {
 
     it(`${name}: V14.3.2 personal data is not cached by the browser (no-store)`, () =>
       expect(res.headers.get("Cache-Control")).toBe("no-store"));
+
+    it(`${name}: V3.4.4 the browser never sniffs another content type (nosniff)`, () =>
+      expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff"));
   }
 
   it("a caller can still override a header", () =>

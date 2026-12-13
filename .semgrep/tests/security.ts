@@ -39,3 +39,16 @@ console.error("failed", { password: input });
 log("info", "invite_sent", { userId: user.id, count: 1 });
 
 export { token, safe };
+
+declare const url: string;
+// ruleid: outbound-fetch-follows-redirects
+fetch("https://api.example.com/send", { method: "POST" });
+// ruleid: outbound-fetch-follows-redirects
+fetch(url);
+// ok: outbound-fetch-follows-redirects
+fetch("https://api.example.com/send", { method: "POST", redirect: "error" });
+
+// ruleid: browser-storage
+localStorage.setItem("draft", input);
+// ruleid: browser-storage
+sessionStorage.getItem("x");
