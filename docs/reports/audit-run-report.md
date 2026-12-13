@@ -129,6 +129,6 @@ Status codes come from PostgREST. Access is the same rule whichever client calls
    paging when a list can grow past a screenful.
 4. **Hidden rows look like empty results.** A PATCH or DELETE on a row RLS hides answers 200 with `[]` or 204,
    not 404. That's PostgREST behaviour. The client should treat "nothing changed" as not found.
-5. **Owners can insert invitations directly** through `POST /rest/v1/invitations`, skipping the rate limit. No
-   email goes out that way, and the invitee must still accept with their own sign-in. Moving the insert into a
-   database function would close it.
+5. ~~**Owners can insert invitations directly**, skipping the rate limit.~~ Closed after review: invitations are
+   created only through `rpc/create_invitation`, which applies the rate limit and replaces a pending invite in one
+   transaction. The insert grant is gone.

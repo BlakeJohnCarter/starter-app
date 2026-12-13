@@ -2296,6 +2296,67 @@
         "description": "Database function. Callable by signed-in users."
       }
     },
+    "/rpc/create_invitation": {
+      "post": {
+        "parameters": [
+          {
+            "in": "body",
+            "name": "args",
+            "required": true,
+            "schema": {
+              "properties": {
+                "email": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "role": {
+                  "format": "workspace_role",
+                  "type": "string"
+                },
+                "token_hash": {
+                  "format": "text",
+                  "type": "string"
+                },
+                "workspace_id": {
+                  "format": "uuid",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "workspace_id",
+                "email",
+                "role",
+                "token_hash"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "$ref": "#/parameters/preferParams"
+          }
+        ],
+        "produces": [
+          "application/json",
+          "application/vnd.pgrst.object+json;nulls=stripped",
+          "application/vnd.pgrst.object+json"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "tags": [
+          "(rpc) create_invitation"
+        ],
+        "security": [
+          {
+            "apikey": [],
+            "bearer": []
+          }
+        ],
+        "description": "Database function. Callable by signed-in users."
+      }
+    },
     "/rpc/get_invitation": {
       "get": {
         "parameters": [

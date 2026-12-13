@@ -268,6 +268,9 @@ isOneToOne: false
 "consume_rate_limit":
 { Args: { "bucket": string }; Returns: boolean
                            },
+"create_invitation":
+{ Args: { "email": string,"role": Database["public"]['Enums']["workspace_role"],"token_hash": string,"workspace_id": string }; Returns: string
+                           },
 "create_workspace":
 { Args: { "name": string }; Returns: string
                            },

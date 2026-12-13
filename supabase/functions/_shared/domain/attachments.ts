@@ -10,8 +10,6 @@ export const ATTACHMENT_MAX_BYTES = 10 * 1024 * 1024;
 /** Keep in step with allowed_mime_types on the bucket (migration). */
 export const ATTACHMENT_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif", "application/pdf", "text/plain"] as const;
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 /** Lower-case, ASCII letters/digits/dot/dash only, no directories. Never empty. */
 export function safeFileName(name: string): string {
   const base = name.split(/[\\/]/).filter(Boolean).filter((part) => part !== ".." && part !== ".").join("-");
@@ -21,13 +19,6 @@ export function safeFileName(name: string): string {
 
 export function attachmentPath(workspaceId: string, noteId: string, attachmentId: string, fileName: string): string {
   return `${workspaceId}/${noteId}/${attachmentId}-${safeFileName(fileName)}`;
-}
-
-export function parseAttachmentPath(path: string): { workspaceId: string; noteId: string } | null {
-  const [workspaceId, noteId, file, ...rest] = path.split("/");
-  if (!workspaceId || !noteId || !file || rest.length) return null;
-  if (!UUID.test(workspaceId) || !UUID.test(noteId)) return null;
-  return { workspaceId, noteId };
 }
 
 export const attachmentFileSchema = z.object({
