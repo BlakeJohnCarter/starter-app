@@ -5,7 +5,8 @@
 import { describe, expect, it } from "vitest";
 import { checkAudit, type AuditException } from "./audit.ts";
 
-const audit = (vulns: Record<string, { severity: string; via: unknown[] }>) => ({
+type Via = string | { source: number; title: string; url: string; severity: string };
+const audit = (vulns: Record<string, { severity: string; via: Via[] }>) => ({
   auditReportVersion: 2,
   vulnerabilities: Object.fromEntries(Object.entries(vulns).map(([name, v]) => [name, { name, ...v }])),
 });

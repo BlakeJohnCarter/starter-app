@@ -11,7 +11,7 @@ export function checkWorkflow(yml: string): string[] {
   for (const line of yml.split("\n")) {
     const m = line.match(USES);
     if (!m) continue;
-    const ref = m[1];
+    const ref = m[1] ?? "";
     if (ref.startsWith("./") || ref.startsWith("docker://")) continue;
     if (!PINNED.test(ref)) problems.push(`${ref} is not pinned to a commit SHA (use owner/repo@<40-char sha> # vX.Y.Z)`);
   }

@@ -39,7 +39,7 @@ export interface Requirement {
 /** Parses the official ASVS CSV export (columns: chapter_id, …, req_id, req_description, L). */
 export function parseAsvsCsv(csv: string): Requirement[] {
   const rows = parseCsv(csv);
-  const [header, ...body] = rows;
+  const [header = [], ...body] = rows;
   const col = (name: string) => {
     const i = header.indexOf(name);
     if (i < 0) throw new Error(`ASVS CSV has no ${name} column`);
@@ -48,7 +48,7 @@ export function parseAsvsCsv(csv: string): Requirement[] {
   const [chapter, id, text, level] = [col("chapter_id"), col("req_id"), col("req_description"), col("L")];
   return body
     .filter((r) => r[id])
-    .map((r) => ({ id: r[id], level: Number(r[level]), chapter: r[chapter], text: r[text] }));
+    .map((r) => ({ id: r[id] ?? "", level: Number(r[level]), chapter: r[chapter] ?? "", text: r[text] ?? "" }));
 }
 
 function parseCsv(csv: string): string[][] {

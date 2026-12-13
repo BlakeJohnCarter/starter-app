@@ -18,8 +18,10 @@ Every change starts with a failing test. The kind depends on what changes:
   the description.
 - **Stop hook** (`.claude/hooks/stop-checks.sh`): an agent cannot end a turn with uncommitted production changes
   and no test change, failing unit tests, a type error or a migration rule broken.
-- The gate proves a test changed, not that it was written first. Commit history shows that: put the failing
-  test in its own commit before the fix.
+- **Red-first** (`npm run test:red-first`, CI on PRs): the PR's changed unit tests must fail when run
+  against the base branch's code, so an unrelated test edit can't unlock a production change. Endpoint and
+  browser tests need the local stack, so red-first reports them as not checked. Still commit the failing
+  test before the fix: history is the record for those layers.
 
 ## The loop
 

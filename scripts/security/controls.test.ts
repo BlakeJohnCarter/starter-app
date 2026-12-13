@@ -39,7 +39,7 @@ describe("parseAsvsCsv", () => {
     const reqs = parseAsvsCsv(csv);
     expect(reqs).toHaveLength(4);
     expect(reqs[0]).toMatchObject({ id: "V1.2.4", level: 1, chapter: "V1" });
-    expect(reqs[0].text).toContain("parameterized, always");
+    expect(reqs[0]!.text).toContain("parameterized, always");
   });
 });
 
@@ -66,13 +66,13 @@ describe("checkControls", () => {
 
   it("fails when evidence names a file that no longer exists", () => {
     const map = base();
-    map.controls["V1.2.4"].evidence = ["tests/api/gone.test.ts"];
+    map.controls["V1.2.4"]!.evidence = ["tests/api/gone.test.ts"];
     expect(checkControls(reqs, map, deps).errors.join()).toContain("tests/api/gone.test.ts");
   });
 
   it("fails when the named test or rule is no longer in the file", () => {
     const map = base();
-    map.controls["V1.2.4"].evidence = ["tests/api/notes.test.ts#editor can write"];
+    map.controls["V1.2.4"]!.evidence = ["tests/api/notes.test.ts#editor can write"];
     expect(checkControls(reqs, map, deps).errors.join()).toContain("editor can write");
   });
 

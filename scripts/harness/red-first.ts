@@ -36,10 +36,9 @@ if (!unit.length) {
 
 const root = process.cwd();
 const dir = mkdtempSync(join(tmpdir(), "red-first-"));
-const mergeBase = git("merge-base", base, "HEAD")[0];
+const mergeBase = git("merge-base", base, "HEAD")[0] ?? base;
 execFileSync("git", ["worktree", "add", "--quiet", "--detach", dir, mergeBase], { stdio: "pipe" });
-let red = false;
-try {
+function runInBase(): boolean {
   // Shared test setup the PR changed goes along with its tests.
   const support = files.filter((f) => f.startsWith("src/test/"));
   for (const f of [...unit, ...support]) {
@@ -49,8 +48,13 @@ try {
   if (existsSync(join(root, "node_modules")) && !existsSync(join(dir, "node_modules"))) {
     symlinkSync(join(root, "node_modules"), join(dir, "node_modules"), "dir");
   }
-  const [cmd, ...args] = (process.env.RED_FIRST_CMD || "npx vitest run --project unit --reporter=dot").split(/\s+/);
-  red = spawnSync(cmd, [...args, ...unit], { cwd: dir, encoding: "utf8" }).status !== 0;
+  const [cmd = "npx", ...args] = (process.env.RED_FIRST_CMD || "npx vitest run --project unit --reporter=dot").split(/\s+/);
+  return spawnSync(cmd, [...args, ...unit], { cwd: dir, encoding: "utf8" }).status !== 0;
+}
+
+let red: boolean;
+try {
+  red = runInBase();
 } finally {
   // process.exit would skip this, so the verdict is printed after cleanup.
   execFileSync("git", ["worktree", "remove", "--force", dir], { stdio: "pipe" });

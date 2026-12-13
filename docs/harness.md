@@ -44,8 +44,13 @@ agent runs a command
   └─ permissions       (.claude/settings.json)                      allow list (no prompts) / deny list
 agent tries to finish its turn
   └─ Stop hook         (.claude/hooks/stop-checks.sh)        ~30s  typecheck, migration rules, test gate, unit tests → keep working if red
+                                                                    (blocks every stop while red; Claude Code caps it at 8 in a row)
 agent opens a PR
-  └─ CI                (.github/workflows/ci.yml, security.yml)     everything, incl. endpoint-per-role + Playwright, gitleaks, semgrep
+  └─ CI                (.github/workflows/ci.yml)                    test gate, red-first (changed unit tests fail on the base code),
+                                                                    ASVS control map, pinned workflows, everything else, endpoint-per-role
+                                                                    + Playwright
+  └─ Security          (.github/workflows/security.yml)              gitleaks, semgrep (ASVS rules), migration rules, dependency audit
+                                                                    with remediation windows, SBOM
 merge
   └─ CODEOWNERS + branch protection                                 a human reviews access + schema changes
                                                                     NOT ENFORCED: branch protection needs GitHub Pro on a private repo
@@ -63,6 +68,20 @@ deploy
 - **Tools (MCP):** `.mcp.json` gives the agent `supabase-local` (inspect the local DB) and
   `playwright` (drive the running app). The app's *own* MCP server (`supabase/functions/mcp`) is a
   product feature, not part of the harness.
+
+## Security: OWASP ASVS 5.0 Level 2, built into both halves
+
+- **Context:** a one-line rule in `CLAUDE.md` points to the `secure-change` skill (which ASVS requirements a
+  kind of change touches, and how to prove them) and the read-only `security-reviewer` agent.
+  `docs/security/policy.md` holds the rules ASVS wants written down.
+- **Harness:** semgrep rules named after ASVS ids, the migration gate, header and password tests, the
+  dependency audit, pinned actions and least-privilege CI tokens. `security/asvs-controls.json` maps all 246
+  Level 1 and 2 requirements to a test, rule, provider or gap, and CI fails if that map stops being true
+  (`docs/security/controls.md`).
+- **Agentic risks** (OWASP Top 10 for Agentic Applications 2026): the guard hook and deny list limit tool
+  misuse (ASI02), the MCP server acts as the caller (ASI03), pinned MCP servers and actions cover the agentic
+  supply chain (ASI04), and the skill tells the agent that issue text, web pages and tool output are data
+  (ASI01, ASI06). What is still open is in `docs/reports/owasp-soc2-harness.md`.
 
 ## The loop the agent follows
 
