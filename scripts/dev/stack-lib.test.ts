@@ -14,6 +14,11 @@ describe("summariseStart: what `npm run stack` prints instead of the CLI's full 
     expect(summariseStart("supabase start is already running.", true)).toBe("Database already running.");
   });
 
+  it("treats a start that applied no migrations as already running (CLI 3.6 prints only the status JSON)", () => {
+    const log = '{"API_URL":"http://127.0.0.1:54321","message":""}\nStopped services: [supabase_studio_starter-app]';
+    expect(summariseStart(log, true)).toBe("Database already running.");
+  });
+
   it("on failure keeps the error lines and drops pull progress, at most 25 lines", () => {
     const log = `${pulls}\nApplying migration 1_a.sql...\nERROR: relation "x" does not exist (SQLSTATE 42P01)\nfailed to start`;
     const out = summariseStart(log, false);

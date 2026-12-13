@@ -58,21 +58,30 @@ jobs:
         with: { version: 3.6.0 } # pinned: generated types and docs/api depend on the CLI version
       - name: Start the test database, the same command developers and agents use (every migration from scratch)
         run: npm run stack
-      - name: Generated types are up to date
-        run: |
-          npm run db:types
-          git diff --exit-code src/lib/database.types.ts || (echo "::error::Run npm run db:types and commit" && exit 1)
+      # Types and Swagger are checked together, and a stale result doesn't stop the tests below: one CI run
+      # reports everything, and the job fails at the end with the patch to apply (issue #14).
+      - name: Generated files (types + Swagger) are up to date
+        id: gen
+        continue-on-error: true
+        run: npm run gen:check
       - name: Schema matches the migrations (exercises the drift check that runs against hosted projects)
         run: npm run db:drift -- --local
       - name: Endpoint tests per role (REST, RPC, edge functions, MCP)
         run: npm run test:api
-      - name: Swagger is up to date
-        run: |
-          npm run docs:api
-          git diff --exit-code docs/api || (echo "::error::Run npm run docs:api and commit" && exit 1)
       - run: npx playwright install --with-deps chromium
       - name: Playwright
         run: npm run test:e2e
+      - name: Fail if generated files were stale
+        if: always() && steps.gen.outcome == 'failure'
+        run: |
+          echo "::error::Generated files are stale. Run npm run gen locally and commit, or download the generated-patch artifact and git apply logs/generated.patch"
+          cat logs/generated.patch | head -200
+          exit 1
+      - if: always() && steps.gen.outcome == 'failure'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: generated-patch
+          path: logs/generated.patch
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

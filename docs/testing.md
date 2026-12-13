@@ -28,15 +28,15 @@ Every change starts with a failing test. The kind depends on what changes:
 ## The loop
 
 ```bash
-npm run stack               # once per session: Supabase (Docker), edge functions, .env.local
+npm run stack               # once per session (cloud sessions start it themselves): Supabase, edge functions, .env.local
 ```
 
 1. Write the test (e.g. add `notes.archive: ["editor","owner"]` to `permissions.ts` → the matrix test
    now fails to type-check until you add an `attempt`, then fails at runtime).
 2. `npm run test:api -- -t notes.archive` — see it fail for the right reason.
-3. Add the migration (`npm run db:new notes_archive`), `npm run db:reset`, `npm run db:types`.
+3. Add the migration (`npm run db:new notes_archive`), `npm run db:reset`, `npm run gen`.
 4. Green. Then the UI: Playwright spec first, then the component.
-5. `npm run docs:api && npm run docs:matrix`, `npm run check:full`, open a PR.
+5. `npm run gen`, `npm run check:full`, open a PR.
 
 ## Swagger
 

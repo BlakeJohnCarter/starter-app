@@ -24,9 +24,9 @@ describe("one Supabase CLI version everywhere", () => {
 
 describe("one command starts the test database", () => {
   it("npm run stack starts Supabase, serves functions and writes .env.local", () => {
-    expect(pkg.scripts.stack).toBe("node scripts/dev/stack.mjs");
+    expect(pkg.scripts.stack).toBe("node --experimental-strip-types scripts/dev/stack.ts");
     expect(pkg.scripts["stack:stop"]).toBeDefined();
-    expect(existsSync("scripts/dev/stack.mjs")).toBe(true);
+    expect(existsSync("scripts/dev/stack.ts")).toBe(true);
   });
 
   it("CI starts the stack with the same command a developer or agent uses", () => {

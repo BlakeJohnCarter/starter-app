@@ -51,7 +51,7 @@ Format: **What happened** · **Why** (root cause, including the bias) · **Chang
 ### L6. A rule was broken because the tool that obeys it was missing
 - **What:** PR #3 hand-wrote `database.types.ts` because the local Supabase stack would not start. CI caught it.
 - **Why:** Pressure to finish. The rule had no "if you can't, stop and say so" branch.
-- **Changed:** Open: #14 (CI pushes regenerated files), #11 (cloud sessions start the stack), #10 (laptop).
+- **Changed:** `npm run gen`, a Stop-hook check and one CI check with a patch (#14); cloud sessions start the stack (#11). Open: #10 (laptop), edge functions in the sandbox.
 
 ### L7. A failed check posed as a refusal
 - **What:** The rate limiter's SQL error was read as "limit reached", so 17 API tests saw a plausible 429.
@@ -61,7 +61,7 @@ Format: **What happened** · **Why** (root cause, including the bias) · **Chang
 ### L8. Red was never observed for the API tests
 - **What:** PR #3 committed failing API tests first, but the next push cancelled the CI run, so nobody saw red.
 - **Why:** The test gate proves a test changed, not that it failed. No local stack to run it.
-- **Changed:** Open: #11 (local stack in cloud sessions), #15 (test gate).
+- **Changed:** Cloud sessions start the stack (#11), so API tests can be seen red before a push; edge-function tests still CI only. Open: #15 (test gate).
 
 ### L9. Prose rules were added where a check was possible
 - **What:** PR #3 added "never compare emails with like/ilike" to root CLAUDE.md as prose only.

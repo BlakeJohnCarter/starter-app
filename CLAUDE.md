@@ -57,7 +57,7 @@ docs/                    access-matrix.md, api/ (Swagger), architecture, testing
 - ❌ Components over 150 lines or functions over 60 (lint error). Split into `components/`.
 - ❌ Fetch in `useEffect`. Use React Query with a key from the feature's key factory.
 - ❌ Change access without updating `permissions.ts`, the seed, the tests and `docs/access-matrix.md` in the same PR.
-- ❌ Hand-edit `src/lib/database.types.ts` or `docs/api/`. Regenerate: `npm run db:types`, `npm run docs:api`.
+- ❌ Hand-edit `src/lib/database.types.ts` or `docs/api/`. Regenerate: `npm run gen` (needs the stack).
 - ❌ Use the service role where acting as the caller would work. Never in the MCP server.
 - ❌ Point tests or scripts at a hosted project. They refuse anything but `127.0.0.1`.
 - ❌ Hard-code colours. Use the tokens in `src/index.css`.
@@ -73,11 +73,11 @@ docs/                    access-matrix.md, api/ (Swagger), architecture, testing
 
 | | |
 |---|---|
-| `npm run stack` / `stack:stop` | Test database: local Supabase (Docker) + edge functions + `.env.local`, one command (`docs/environments.md`) |
+| `npm run stack` / `stack:stop` | Test database: local Supabase (Docker) + edge functions + `.env.local` (`--db-only` skips functions). Cloud sessions start it themselves: `logs/agent-setup.log` |
 | `npm run db:reset` / `db:drift -- --local` | Re-apply migrations + seed / check the schema matches the migrations |
 | `npm run dev` | App at http://127.0.0.1:5173 (copy `.env.example` → `.env.local`) |
 | `npm test` / `test:api` / `test:e2e` | Unit / endpoint-per-role / browser |
-| `npm run db:types && npm run docs:api && npm run docs:matrix` | After any migration |
+| `npm run gen` | After any migration: types, Swagger, access matrix (`gen:check` to verify) |
 
 ## Read when relevant
 

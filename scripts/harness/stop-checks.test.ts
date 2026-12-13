@@ -60,7 +60,7 @@ function greenRepo() {
 function migrationRepo() {
   const dir = greenRepo();
   writeFileSync(join(dir, "src/a.test.ts"), 'import { it } from "vitest";\nit("ok", () => {});\n');
-  writeFileSync(join(dir, "supabase/migrations/20261213000000_x.sql"), "create table public.x (id int primary key);\n");
+  writeFileSync(join(dir, "supabase/migrations/20261213000000_x.sql"), "comment on schema public is 'x';\n");
   return dir;
 }
 

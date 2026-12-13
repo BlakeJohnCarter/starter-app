@@ -12,7 +12,7 @@ description: Write or review a Supabase SQL migration in this repo (tables, poli
    - `(select auth.uid())`, not bare `auth.uid()`;
    - `SECURITY DEFINER` without `set search_path = ''` and the revoke/grant pair.
 4. `npm run security:migrations` (must print 0 findings), then
-   `npm run db:reset && npm run db:types && npm run test:api`.
+   `npm run db:reset && npm run gen && npm run test:api`.
 5. If access changed: `permissions.ts`, the `role_permissions` seed, `npm run docs:matrix`. Always `npm run docs:api`.
 6. Backwards compatibility: the live frontend keeps running while this applies. Add → deploy → switch → remove in a later PR.
 7. Never run `supabase db push` or `link` yourself; deploys happen through `.github/workflows/deploy-db.yml` after merge.

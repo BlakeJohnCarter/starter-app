@@ -37,15 +37,18 @@ Principles used here:
 ## Harness: gates and feedback, fastest first
 
 ```
+session starts (cloud only)
+  └─ SessionStart hook (.claude/hooks/session-start.sh)       <1s   starts Docker + the local stack in the background
 agent edits a file
   └─ PostToolUse hook  (.claude/hooks/lint-edited-file.sh)   ~2s   ESLint on that file → errors back to the agent
 agent runs a command
   └─ PreToolUse guard  (.claude/hooks/guard-command.mjs)      <1s   blocks push to main, force push, hosted db push/link, reading .env
   └─ permissions       (.claude/settings.json)                      allow list (no prompts) / deny list
 agent tries to finish its turn
-  └─ Stop hook         (.claude/hooks/stop-checks.sh)        ~30s  typecheck, migration rules, test gate, unit tests → keep working if red
+  └─ Stop hook         (.claude/hooks/stop-checks.sh)        ~30s  typecheck, migration rules, generated files, test gate, unit tests → keep working if red
                                                                     (red checks block every stop, capped at 8 in a row; the test gate
-                                                                    blocks the first stop only, so the agent can stop to ask)
+                                                                    and a missing stack for stale generated files block the first stop
+                                                                    only, so the agent can stop to ask)
 agent opens a PR
   └─ CI                (.github/workflows/ci.yml)                    test gate, red-first (changed unit tests fail on the base code),
                                                                     ASVS control map, pinned workflows, everything else, endpoint-per-role
@@ -84,6 +87,34 @@ deploy
   misuse (ASI02), the MCP server acts as the caller (ASI03), pinned MCP servers and actions cover the agentic
   supply chain (ASI04), and the skill tells the agent that issue text, web pages and tool output are data
   (ASI01, ASI06). What is still open is in `docs/reports/owasp-soc2-harness.md`.
+
+## Cloud agent sessions (measured 13 Dec 2026, issue #11)
+
+The endpoint tests and `npm run gen` are expected to run in cloud sessions, not only in CI. A wait on CI costs
+about 3 minutes per run with the whole context loaded, and in PR #3 8 of 11 red runs were stale generated files.
+
+- **Start:** the SessionStart hook (`.claude/hooks/session-start.sh`) runs `scripts/dev/agent-setup.sh` in the
+  background when `CLAUDE_CODE_REMOTE=true`: `npm ci` if needed, `dockerd`, then `npm run stack`. The session
+  doesn't wait. Progress and the final READY line are in `logs/agent-setup.log`. `AGENT_SETUP=0` turns it off.
+- **Docker** is installed but not running in a fresh sandbox; the setup starts `dockerd` (as root, or `sudo -n`).
+- **Cold start takes about 5 minutes** (4m53s measured): the CLI pulls about 5 GB of images. Pulls from
+  `pkg-containers.githubusercontent.com` are refused by the network policy; the CLI falls back to
+  `public.ecr.aws`, so this works without changes. A restart with images cached takes about 1 second.
+- **Edge functions don't start here.** The edge runtime fetches `npm:` modules at boot and doesn't trust the
+  sandbox's TLS proxy (`invalid peer certificate: UnknownIssuer` in `logs/functions.log`). It ignores
+  `DENO_CERT`, `DENO_TLS_CA_STORE` and the system CA store (all tried), and has no CA option. `npm run stack`
+  says so after about 30 seconds and exits 3 (database ready, functions not) instead of waiting 2 minutes.
+  Installing a Deno CLI to pre-fill the module cache was blocked by auto mode, so this needs a decision.
+- **So, in a cloud session:** 124 of 147 endpoint tests run locally in about 30 seconds. The 23 that call
+  `/functions/v1` (`edge-functions`, `mcp`, parts of `invitations` and `attachments`) run in CI only.
+  `npm run gen` works (it needs only the database).
+- **Context:** `npm run stack` keeps the CLI's output in `logs/stack.log` (75 KB on a cold start, about
+  19k tokens) and prints one line. Read the log only when the summary says something failed.
+
+Generated files (issue #14): `npm run gen` rebuilds types, Swagger and the access matrix. The Stop hook runs
+`gen.ts --check` when the branch touches their inputs (migrations, config, seed, shared domain schemas,
+`build-api.ts`), so stale files are fixed before a push. CI checks types and Swagger in one step, keeps running
+the tests, then fails once with `logs/generated.patch` as the `generated-patch` artifact.
 
 ## The loop the agent follows
 

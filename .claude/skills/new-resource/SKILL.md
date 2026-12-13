@@ -15,9 +15,9 @@ Use `notes` as the reference for every step. Follow the `tdd` skill throughout.
 3. **Migration** `npm run db:new <resource>`: table with `workspace_id`, `enable row level security`, per-column grants,
    policies via `(select private.has_permission(workspace_id, '<perm>'))`, seed rows for `role_permissions`,
    indexes on `workspace_id`. Follow `supabase/migrations/CLAUDE.md`. Add the table to `CONTENT_TABLES` in `scripts/security/check-migrations.mjs`.
-4. `npm run db:reset && npm run db:types && npm run test:api` → green.
+4. `npm run db:reset && npm run gen && npm run test:api` → green.
 5. **Shared rules:** zod input schema in `_shared/domain/<resource>.ts` (+ unit test).
 6. **Feature slice** `src/features/<resource>/`: `api.ts` → `queries.ts` (key factory) → `components/` → panel/page → `index.ts`.
    Playwright spec first for the main flow and one role-aware assertion.
 7. **MCP (ask):** should AI clients use it? If yes: failing case in `tests/api/mcp.test.ts`, then tools in `_shared/mcp/tools.ts`; list them in `docs/mcp.md`.
-8. `npm run docs:api && npm run docs:matrix && npm run check:full`. PR with the template.
+8. `npm run gen && npm run check:full`. PR with the template.

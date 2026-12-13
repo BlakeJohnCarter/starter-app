@@ -26,6 +26,15 @@ $out"
 out=$(node scripts/security/check-migrations.mjs 2>&1) || block "$out"
 out=$(npx --no-install vitest run --project unit --reporter=dot 2>&1) || block "Unit tests fail:
 $(echo "$out" | tail -40)"
+# Generated files (issue #14): when the branch touches their inputs, regenerate and compare here instead of
+# finding out in CI. Stale blocks every stop (the check already regenerated them: commit). No stack blocks the
+# first stop only, like the test gate, so Claude can stop and say no stack can run here.
+out=$(node --experimental-strip-types scripts/dev/gen.ts --check --if-affected "$base" 2>&1)
+case $? in
+  1) block "$out" ;;
+  3) if [ -z "$again" ]; then block "$out"; fi
+     printf "Stopping with generated files unchecked (no local stack):\n%s\n" "$out" >&2 ;;
+esac
 if ! out=$(node --experimental-strip-types scripts/harness/check-tests-changed.ts --working 2>&1); then
   [ -z "$again" ] && block "$out"
   # Second stop in a row: let it through, and say so where the user sees it.
