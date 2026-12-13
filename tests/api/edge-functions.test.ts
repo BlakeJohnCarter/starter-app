@@ -7,16 +7,9 @@ beforeAll(async () => {
   world = await buildWorld();
 });
 
-// Locally, the Supabase CLI's gateway (Kong) runs its `cors` plugin with default settings on /functions/v1/,
-// so every response through it says "Access-Control-Allow-Origin: *" whatever the function sent. The hosted
-// gateway does not. So the allow-list rules (echo only listed origins, never "*") are unit tested in
-// supabase/functions/_shared/domain/cors.test.ts, and docs/deploy.md has a curl check against a hosted project.
-describe("CORS", () => {
-  it("never reflects an unlisted origin back", async () => {
-    const evil = await fetch(functionsUrl("invitations"), { method: "OPTIONS", headers: { Origin: "https://evil.example" } });
-    expect(evil.headers.get("access-control-allow-origin")).not.toBe("https://evil.example");
-  });
-});
+// CORS is not tested here: locally the CLI's gateway (Kong) adds "Access-Control-Allow-Origin: *" to every
+// /functions/v1/ response, so a test here passes whatever the function does. The allow-list rules are unit tested
+// in supabase/functions/_shared/domain/cors.test.ts, and docs/deploy.md has a curl check for a hosted project.
 
 async function invite(token: string | null, body: unknown) {
   const res = await fetch(functionsUrl("invitations"), {
