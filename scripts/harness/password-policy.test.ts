@@ -4,9 +4,17 @@ import { describe, expect, it } from "vitest";
 import { PASSWORD_MIN } from "../../supabase/functions/_shared/domain/password.ts";
 
 describe("password policy", () => {
+  const config = readFileSync("supabase/config.jsonc", "utf8");
+
   it("matches supabase/config.jsonc", () => {
-    const config = readFileSync("supabase/config.jsonc", "utf8");
     expect(config).toMatch(new RegExp(`"minimum_password_length":\\s*${PASSWORD_MIN}\\b`));
-    expect(config).toMatch(/"password_requirements":\s*"letters_digits"/);
+  });
+
+  it("ASVS V6.2.5: no composition rules on the server either", () => {
+    expect(config).toMatch(/"password_requirements":\s*""/);
+  });
+
+  it("ASVS V6.2.3 (partly): changing a password needs a recent sign-in (secure_password_change)", () => {
+    expect(config).toMatch(/"secure_password_change":\s*true/);
   });
 });
