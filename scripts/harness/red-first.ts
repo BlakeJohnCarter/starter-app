@@ -1,7 +1,7 @@
 /**
  * Red-first gate (issue #15): the test gate proves a test changed; this proves the changed unit tests FAIL
  * on the base branch's code. It checks out the merge base in a temporary worktree, copies in the PR's
- * changed tests and every other changed non-production file (fixtures, helpers), and runs the tests. At
+ * changed tests and every other changed non-production file (fixtures, helpers; not generated docs/api), and runs the tests. At
  * least one test must run and fail. A file that only fails to load (it imports a module the branch adds) is
  * inconclusive, so a brand-new module needs one test against code that already exists, or the label.
  * Endpoint and browser tests need the local stack, so they are reported, not checked.
@@ -13,7 +13,7 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, symlink
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { classify } from "./tests-changed.ts";
-import { redFirstCandidates, redFirstVerdict, type RedFirstVerdict, type VitestReport } from "./red-first-files.ts";
+import { copiedToBase, redFirstCandidates, redFirstVerdict, type RedFirstVerdict, type VitestReport } from "./red-first-files.ts";
 
 const git = (...args: string[]) => execFileSync("git", args, { encoding: "utf8" }).split("\n").filter(Boolean);
 
@@ -42,9 +42,9 @@ const dir = mkdtempSync(join(tmpdir(), "red-first-"));
 const mergeBase = git("merge-base", base, "HEAD")[0] ?? base;
 execFileSync("git", ["worktree", "add", "--quiet", "--detach", dir, mergeBase], { stdio: "pipe" });
 function runInBase(): RedFirstVerdict {
-  // Everything the branch changed except production code goes along with the tests: fixtures, helpers,
-  // setup. The production code stays at the base, which is the point.
-  for (const f of files.filter((f) => !production.includes(f))) {
+  // Everything the branch changed except production code and its generated output goes along with the
+  // tests: fixtures, helpers, setup. The production code stays at the base, which is the point.
+  for (const f of copiedToBase(files)) {
     mkdirSync(dirname(join(dir, f)), { recursive: true });
     copyFileSync(resolve(root, f), join(dir, f));
   }

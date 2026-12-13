@@ -3,7 +3,7 @@
   "info": {
     "title": "Starter App API",
     "version": "0.1.0",
-    "description": "PostgREST is the API; RLS is the authorization. See docs/access-matrix.md."
+    "description": "PostgREST is the API; RLS is the authorization. See docs/access-matrix.md. Lists only what a signed-in user holds a grant for; `x-access` on each operation says who may call it. File bytes go through Supabase Storage (`/storage/v1`, private bucket `attachments`, policies in docs/decisions/0006-storage-paths.md), which is Supabase's own API and not listed here."
   },
   "host": "<project-ref>.supabase.co",
   "basePath": "/rest/v1",
@@ -38,6 +38,8 @@
         "tags": [
           "Introspection"
         ],
+        "x-access": "Any signed-in user.",
+        "description": "Any signed-in user.",
         "security": [
           {
             "apikey": [],
@@ -94,90 +96,8 @@
         "tags": [
           "role_permissions"
         ],
-        "security": [
-          {
-            "apikey": [],
-            "bearer": []
-          }
-        ]
-      },
-      "post": {
-        "parameters": [
-          {
-            "$ref": "#/parameters/body.role_permissions"
-          },
-          {
-            "$ref": "#/parameters/select"
-          },
-          {
-            "$ref": "#/parameters/preferPost"
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Created"
-          }
-        },
-        "tags": [
-          "role_permissions"
-        ],
-        "security": [
-          {
-            "apikey": [],
-            "bearer": []
-          }
-        ]
-      },
-      "delete": {
-        "parameters": [
-          {
-            "$ref": "#/parameters/rowFilter.role_permissions.role"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.role_permissions.permission"
-          },
-          {
-            "$ref": "#/parameters/preferReturn"
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        },
-        "tags": [
-          "role_permissions"
-        ],
-        "security": [
-          {
-            "apikey": [],
-            "bearer": []
-          }
-        ]
-      },
-      "patch": {
-        "parameters": [
-          {
-            "$ref": "#/parameters/rowFilter.role_permissions.role"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.role_permissions.permission"
-          },
-          {
-            "$ref": "#/parameters/body.role_permissions"
-          },
-          {
-            "$ref": "#/parameters/preferReturn"
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        },
-        "tags": [
-          "role_permissions"
-        ],
+        "x-access": "Any signed-in user. The permission matrix is not secret.",
+        "description": "Any signed-in user. The permission matrix is not secret.",
         "security": [
           {
             "apikey": [],
@@ -237,448 +157,8 @@
         "tags": [
           "user_roles"
         ],
-        "security": [
-          {
-            "apikey": [],
-            "bearer": []
-          }
-        ]
-      },
-      "post": {
-        "parameters": [
-          {
-            "$ref": "#/parameters/body.user_roles"
-          },
-          {
-            "$ref": "#/parameters/select"
-          },
-          {
-            "$ref": "#/parameters/preferPost"
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Created"
-          }
-        },
-        "tags": [
-          "user_roles"
-        ],
-        "security": [
-          {
-            "apikey": [],
-            "bearer": []
-          }
-        ]
-      },
-      "delete": {
-        "parameters": [
-          {
-            "$ref": "#/parameters/rowFilter.user_roles.user_id"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.user_roles.role"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.user_roles.created_at"
-          },
-          {
-            "$ref": "#/parameters/preferReturn"
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        },
-        "tags": [
-          "user_roles"
-        ],
-        "security": [
-          {
-            "apikey": [],
-            "bearer": []
-          }
-        ]
-      },
-      "patch": {
-        "parameters": [
-          {
-            "$ref": "#/parameters/rowFilter.user_roles.user_id"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.user_roles.role"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.user_roles.created_at"
-          },
-          {
-            "$ref": "#/parameters/body.user_roles"
-          },
-          {
-            "$ref": "#/parameters/preferReturn"
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        },
-        "tags": [
-          "user_roles"
-        ],
-        "security": [
-          {
-            "apikey": [],
-            "bearer": []
-          }
-        ]
-      }
-    },
-    "/rate_limits": {
-      "get": {
-        "parameters": [
-          {
-            "$ref": "#/parameters/rowFilter.rate_limits.bucket"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.rate_limits.user_id"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.rate_limits.window_start"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.rate_limits.hits"
-          },
-          {
-            "$ref": "#/parameters/select"
-          },
-          {
-            "$ref": "#/parameters/order"
-          },
-          {
-            "$ref": "#/parameters/range"
-          },
-          {
-            "$ref": "#/parameters/rangeUnit"
-          },
-          {
-            "$ref": "#/parameters/offset"
-          },
-          {
-            "$ref": "#/parameters/limit"
-          },
-          {
-            "$ref": "#/parameters/preferCount"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "items": {
-                "$ref": "#/definitions/rate_limits"
-              },
-              "type": "array"
-            }
-          },
-          "206": {
-            "description": "Partial Content"
-          }
-        },
-        "tags": [
-          "rate_limits"
-        ],
-        "security": [
-          {
-            "apikey": [],
-            "bearer": []
-          }
-        ]
-      },
-      "post": {
-        "parameters": [
-          {
-            "$ref": "#/parameters/body.rate_limits"
-          },
-          {
-            "$ref": "#/parameters/select"
-          },
-          {
-            "$ref": "#/parameters/preferPost"
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Created"
-          }
-        },
-        "tags": [
-          "rate_limits"
-        ],
-        "security": [
-          {
-            "apikey": [],
-            "bearer": []
-          }
-        ]
-      },
-      "delete": {
-        "parameters": [
-          {
-            "$ref": "#/parameters/rowFilter.rate_limits.bucket"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.rate_limits.user_id"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.rate_limits.window_start"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.rate_limits.hits"
-          },
-          {
-            "$ref": "#/parameters/preferReturn"
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        },
-        "tags": [
-          "rate_limits"
-        ],
-        "security": [
-          {
-            "apikey": [],
-            "bearer": []
-          }
-        ]
-      },
-      "patch": {
-        "parameters": [
-          {
-            "$ref": "#/parameters/rowFilter.rate_limits.bucket"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.rate_limits.user_id"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.rate_limits.window_start"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.rate_limits.hits"
-          },
-          {
-            "$ref": "#/parameters/body.rate_limits"
-          },
-          {
-            "$ref": "#/parameters/preferReturn"
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        },
-        "tags": [
-          "rate_limits"
-        ],
-        "security": [
-          {
-            "apikey": [],
-            "bearer": []
-          }
-        ]
-      }
-    },
-    "/audit_log": {
-      "get": {
-        "parameters": [
-          {
-            "$ref": "#/parameters/rowFilter.audit_log.id"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.audit_log.at"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.audit_log.actor_id"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.audit_log.table_name"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.audit_log.action"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.audit_log.workspace_id"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.audit_log.old_row"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.audit_log.new_row"
-          },
-          {
-            "$ref": "#/parameters/select"
-          },
-          {
-            "$ref": "#/parameters/order"
-          },
-          {
-            "$ref": "#/parameters/range"
-          },
-          {
-            "$ref": "#/parameters/rangeUnit"
-          },
-          {
-            "$ref": "#/parameters/offset"
-          },
-          {
-            "$ref": "#/parameters/limit"
-          },
-          {
-            "$ref": "#/parameters/preferCount"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "items": {
-                "$ref": "#/definitions/audit_log"
-              },
-              "type": "array"
-            }
-          },
-          "206": {
-            "description": "Partial Content"
-          }
-        },
-        "tags": [
-          "audit_log"
-        ],
-        "security": [
-          {
-            "apikey": [],
-            "bearer": []
-          }
-        ]
-      },
-      "post": {
-        "parameters": [
-          {
-            "$ref": "#/parameters/body.audit_log"
-          },
-          {
-            "$ref": "#/parameters/select"
-          },
-          {
-            "$ref": "#/parameters/preferPost"
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Created"
-          }
-        },
-        "tags": [
-          "audit_log"
-        ],
-        "security": [
-          {
-            "apikey": [],
-            "bearer": []
-          }
-        ]
-      },
-      "delete": {
-        "parameters": [
-          {
-            "$ref": "#/parameters/rowFilter.audit_log.id"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.audit_log.at"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.audit_log.actor_id"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.audit_log.table_name"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.audit_log.action"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.audit_log.workspace_id"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.audit_log.old_row"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.audit_log.new_row"
-          },
-          {
-            "$ref": "#/parameters/preferReturn"
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        },
-        "tags": [
-          "audit_log"
-        ],
-        "security": [
-          {
-            "apikey": [],
-            "bearer": []
-          }
-        ]
-      },
-      "patch": {
-        "parameters": [
-          {
-            "$ref": "#/parameters/rowFilter.audit_log.id"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.audit_log.at"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.audit_log.actor_id"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.audit_log.table_name"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.audit_log.action"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.audit_log.workspace_id"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.audit_log.old_row"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.audit_log.new_row"
-          },
-          {
-            "$ref": "#/parameters/body.audit_log"
-          },
-          {
-            "$ref": "#/parameters/preferReturn"
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        },
-        "tags": [
-          "audit_log"
-        ],
+        "x-access": "Any signed-in user; returns only their own app roles.",
+        "description": "Any signed-in user; returns only their own app roles.",
         "security": [
           {
             "apikey": [],
@@ -750,41 +230,8 @@
             "admin"
           ]
         },
+        "x-access": "Requires **members.read**: viewer, editor, owner, admin.",
         "description": "Requires **members.read**: viewer, editor, owner, admin.",
-        "security": [
-          {
-            "apikey": [],
-            "bearer": []
-          }
-        ]
-      },
-      "post": {
-        "parameters": [
-          {
-            "$ref": "#/parameters/body.workspace_members"
-          },
-          {
-            "$ref": "#/parameters/select"
-          },
-          {
-            "$ref": "#/parameters/preferPost"
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Created"
-          }
-        },
-        "tags": [
-          "workspace_members"
-        ],
-        "x-permissions": {
-          "permission": "members.manage",
-          "roles": [
-            "owner"
-          ]
-        },
-        "description": "Requires **members.manage**: owner.",
         "security": [
           {
             "apikey": [],
@@ -824,7 +271,8 @@
             "owner"
           ]
         },
-        "description": "Requires **members.manage**: owner.",
+        "x-access": "Requires **members.manage**: owner. Any member may also remove themselves (leave). A workspace always keeps one owner.",
+        "description": "Requires **members.manage**: owner. Any member may also remove themselves (leave). A workspace always keeps one owner.",
         "security": [
           {
             "apikey": [],
@@ -867,7 +315,8 @@
             "owner"
           ]
         },
-        "description": "Requires **members.manage**: owner.",
+        "x-access": "Requires **members.manage**: owner. Only `role` can change. A workspace always keeps one owner.",
+        "description": "Requires **members.manage**: owner. Only `role` can change. A workspace always keeps one owner.",
         "security": [
           {
             "apikey": [],
@@ -948,6 +397,7 @@
             "admin"
           ]
         },
+        "x-access": "Requires **notes.read**: viewer, editor, owner, admin.",
         "description": "Requires **notes.read**: viewer, editor, owner, admin.",
         "security": [
           {
@@ -983,7 +433,8 @@
             "owner"
           ]
         },
-        "description": "Requires **notes.create**: editor, owner.",
+        "x-access": "Requires **notes.create**: editor, owner. `created_by` must be the caller.",
+        "description": "Requires **notes.create**: editor, owner. `created_by` must be the caller.",
         "security": [
           {
             "apikey": [],
@@ -1033,6 +484,7 @@
             "owner"
           ]
         },
+        "x-access": "Requires **notes.delete**: editor, owner.",
         "description": "Requires **notes.delete**: editor, owner.",
         "security": [
           {
@@ -1086,7 +538,8 @@
             "owner"
           ]
         },
-        "description": "Requires **notes.update**: editor, owner.",
+        "x-access": "Requires **notes.update**: editor, owner. Only `title` and `body` can change.",
+        "description": "Requires **notes.update**: editor, owner. Only `title` and `body` can change.",
         "security": [
           {
             "apikey": [],
@@ -1158,34 +611,8 @@
             "admin"
           ]
         },
+        "x-access": "Requires **workspace.read**: viewer, editor, owner, admin.",
         "description": "Requires **workspace.read**: viewer, editor, owner, admin.",
-        "security": [
-          {
-            "apikey": [],
-            "bearer": []
-          }
-        ]
-      },
-      "post": {
-        "parameters": [
-          {
-            "$ref": "#/parameters/body.workspaces"
-          },
-          {
-            "$ref": "#/parameters/select"
-          },
-          {
-            "$ref": "#/parameters/preferPost"
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Created"
-          }
-        },
-        "tags": [
-          "workspaces"
-        ],
         "security": [
           {
             "apikey": [],
@@ -1225,6 +652,7 @@
             "owner"
           ]
         },
+        "x-access": "Requires **workspace.delete**: owner.",
         "description": "Requires **workspace.delete**: owner.",
         "security": [
           {
@@ -1268,7 +696,8 @@
             "owner"
           ]
         },
-        "description": "Requires **workspace.update**: owner.",
+        "x-access": "Requires **workspace.update**: owner. Only `name` can change.",
+        "description": "Requires **workspace.update**: owner. Only `name` can change.",
         "security": [
           {
             "apikey": [],
@@ -1331,66 +760,8 @@
         "tags": [
           "profiles"
         ],
-        "security": [
-          {
-            "apikey": [],
-            "bearer": []
-          }
-        ]
-      },
-      "post": {
-        "parameters": [
-          {
-            "$ref": "#/parameters/body.profiles"
-          },
-          {
-            "$ref": "#/parameters/select"
-          },
-          {
-            "$ref": "#/parameters/preferPost"
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Created"
-          }
-        },
-        "tags": [
-          "profiles"
-        ],
-        "security": [
-          {
-            "apikey": [],
-            "bearer": []
-          }
-        ]
-      },
-      "delete": {
-        "parameters": [
-          {
-            "$ref": "#/parameters/rowFilter.profiles.id"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.profiles.email"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.profiles.display_name"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.profiles.created_at"
-          },
-          {
-            "$ref": "#/parameters/preferReturn"
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        },
-        "tags": [
-          "profiles"
-        ],
+        "x-access": "Any signed-in user: their own profile and those of people they share a workspace with. App admins read all.",
+        "description": "Any signed-in user: their own profile and those of people they share a workspace with. App admins read all.",
         "security": [
           {
             "apikey": [],
@@ -1427,6 +798,8 @@
         "tags": [
           "profiles"
         ],
+        "x-access": "Any signed-in user, on their own profile. Only `display_name` can change.",
+        "description": "Any signed-in user, on their own profile. Only `display_name` can change.",
         "security": [
           {
             "apikey": [],
@@ -1504,6 +877,16 @@
         "tags": [
           "note_attachments"
         ],
+        "x-permissions": {
+          "permission": "attachments.read",
+          "roles": [
+            "viewer",
+            "editor",
+            "owner"
+          ]
+        },
+        "x-access": "Requires **attachments.read**: viewer, editor, owner.",
+        "description": "Requires **attachments.read**: viewer, editor, owner.",
         "security": [
           {
             "apikey": [],
@@ -1531,6 +914,15 @@
         "tags": [
           "note_attachments"
         ],
+        "x-permissions": {
+          "permission": "attachments.create",
+          "roles": [
+            "editor",
+            "owner"
+          ]
+        },
+        "x-access": "Requires **attachments.create**: editor, owner. Upload the file to the private `attachments` bucket first (ADR 0006).",
+        "description": "Requires **attachments.create**: editor, owner. Upload the file to the private `attachments` bucket first (ADR 0006).",
         "security": [
           {
             "apikey": [],
@@ -1579,215 +971,15 @@
         "tags": [
           "note_attachments"
         ],
-        "security": [
-          {
-            "apikey": [],
-            "bearer": []
-          }
-        ]
-      },
-      "patch": {
-        "parameters": [
-          {
-            "$ref": "#/parameters/rowFilter.note_attachments.id"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.note_attachments.note_id"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.note_attachments.workspace_id"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.note_attachments.object_path"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.note_attachments.file_name"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.note_attachments.content_type"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.note_attachments.size_bytes"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.note_attachments.created_by"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.note_attachments.created_at"
-          },
-          {
-            "$ref": "#/parameters/body.note_attachments"
-          },
-          {
-            "$ref": "#/parameters/preferReturn"
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
+        "x-permissions": {
+          "permission": "attachments.delete",
+          "roles": [
+            "editor",
+            "owner"
+          ]
         },
-        "tags": [
-          "note_attachments"
-        ],
-        "security": [
-          {
-            "apikey": [],
-            "bearer": []
-          }
-        ]
-      }
-    },
-    "/storage_deletion_queue": {
-      "get": {
-        "parameters": [
-          {
-            "$ref": "#/parameters/rowFilter.storage_deletion_queue.id"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.storage_deletion_queue.bucket_id"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.storage_deletion_queue.object_path"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.storage_deletion_queue.queued_at"
-          },
-          {
-            "$ref": "#/parameters/select"
-          },
-          {
-            "$ref": "#/parameters/order"
-          },
-          {
-            "$ref": "#/parameters/range"
-          },
-          {
-            "$ref": "#/parameters/rangeUnit"
-          },
-          {
-            "$ref": "#/parameters/offset"
-          },
-          {
-            "$ref": "#/parameters/limit"
-          },
-          {
-            "$ref": "#/parameters/preferCount"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "items": {
-                "$ref": "#/definitions/storage_deletion_queue"
-              },
-              "type": "array"
-            }
-          },
-          "206": {
-            "description": "Partial Content"
-          }
-        },
-        "tags": [
-          "storage_deletion_queue"
-        ],
-        "security": [
-          {
-            "apikey": [],
-            "bearer": []
-          }
-        ]
-      },
-      "post": {
-        "parameters": [
-          {
-            "$ref": "#/parameters/body.storage_deletion_queue"
-          },
-          {
-            "$ref": "#/parameters/select"
-          },
-          {
-            "$ref": "#/parameters/preferPost"
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Created"
-          }
-        },
-        "tags": [
-          "storage_deletion_queue"
-        ],
-        "security": [
-          {
-            "apikey": [],
-            "bearer": []
-          }
-        ]
-      },
-      "delete": {
-        "parameters": [
-          {
-            "$ref": "#/parameters/rowFilter.storage_deletion_queue.id"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.storage_deletion_queue.bucket_id"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.storage_deletion_queue.object_path"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.storage_deletion_queue.queued_at"
-          },
-          {
-            "$ref": "#/parameters/preferReturn"
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        },
-        "tags": [
-          "storage_deletion_queue"
-        ],
-        "security": [
-          {
-            "apikey": [],
-            "bearer": []
-          }
-        ]
-      },
-      "patch": {
-        "parameters": [
-          {
-            "$ref": "#/parameters/rowFilter.storage_deletion_queue.id"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.storage_deletion_queue.bucket_id"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.storage_deletion_queue.object_path"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.storage_deletion_queue.queued_at"
-          },
-          {
-            "$ref": "#/parameters/body.storage_deletion_queue"
-          },
-          {
-            "$ref": "#/parameters/preferReturn"
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        },
-        "tags": [
-          "storage_deletion_queue"
-        ],
+        "x-access": "Requires **attachments.delete**: editor, owner. The stored file is queued and removed by attachments-cleanup.",
+        "description": "Requires **attachments.delete**: editor, owner. The stored file is queued and removed by attachments-cleanup.",
         "security": [
           {
             "apikey": [],
@@ -1853,6 +1045,8 @@
         "tags": [
           "my_workspaces"
         ],
+        "x-access": "Any signed-in user; returns only their own memberships.",
+        "description": "Any signed-in user; returns only their own memberships.",
         "security": [
           {
             "apikey": [],
@@ -1875,9 +1069,6 @@
           },
           {
             "$ref": "#/parameters/rowFilter.invitations.role"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.invitations.token_hash"
           },
           {
             "$ref": "#/parameters/rowFilter.invitations.invited_by"
@@ -1930,33 +1121,14 @@
         "tags": [
           "invitations"
         ],
-        "security": [
-          {
-            "apikey": [],
-            "bearer": []
-          }
-        ]
-      },
-      "post": {
-        "parameters": [
-          {
-            "$ref": "#/parameters/body.invitations"
-          },
-          {
-            "$ref": "#/parameters/select"
-          },
-          {
-            "$ref": "#/parameters/preferPost"
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Created"
-          }
+        "x-permissions": {
+          "permission": "members.manage",
+          "roles": [
+            "owner"
+          ]
         },
-        "tags": [
-          "invitations"
-        ],
+        "x-access": "Requires **members.manage**: owner. `token_hash` is never readable.",
+        "description": "Requires **members.manage**: owner. `token_hash` is never readable.",
         "security": [
           {
             "apikey": [],
@@ -1977,9 +1149,6 @@
           },
           {
             "$ref": "#/parameters/rowFilter.invitations.role"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.invitations.token_hash"
           },
           {
             "$ref": "#/parameters/rowFilter.invitations.invited_by"
@@ -2005,206 +1174,14 @@
         "tags": [
           "invitations"
         ],
-        "security": [
-          {
-            "apikey": [],
-            "bearer": []
-          }
-        ]
-      },
-      "patch": {
-        "parameters": [
-          {
-            "$ref": "#/parameters/rowFilter.invitations.id"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.invitations.workspace_id"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.invitations.email"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.invitations.role"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.invitations.token_hash"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.invitations.invited_by"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.invitations.created_at"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.invitations.expires_at"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.invitations.accepted_at"
-          },
-          {
-            "$ref": "#/parameters/body.invitations"
-          },
-          {
-            "$ref": "#/parameters/preferReturn"
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
+        "x-permissions": {
+          "permission": "members.manage",
+          "roles": [
+            "owner"
+          ]
         },
-        "tags": [
-          "invitations"
-        ],
-        "security": [
-          {
-            "apikey": [],
-            "bearer": []
-          }
-        ]
-      }
-    },
-    "/rate_limit_buckets": {
-      "get": {
-        "parameters": [
-          {
-            "$ref": "#/parameters/rowFilter.rate_limit_buckets.bucket"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.rate_limit_buckets.max_hits"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.rate_limit_buckets.window_seconds"
-          },
-          {
-            "$ref": "#/parameters/select"
-          },
-          {
-            "$ref": "#/parameters/order"
-          },
-          {
-            "$ref": "#/parameters/range"
-          },
-          {
-            "$ref": "#/parameters/rangeUnit"
-          },
-          {
-            "$ref": "#/parameters/offset"
-          },
-          {
-            "$ref": "#/parameters/limit"
-          },
-          {
-            "$ref": "#/parameters/preferCount"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "items": {
-                "$ref": "#/definitions/rate_limit_buckets"
-              },
-              "type": "array"
-            }
-          },
-          "206": {
-            "description": "Partial Content"
-          }
-        },
-        "tags": [
-          "rate_limit_buckets"
-        ],
-        "security": [
-          {
-            "apikey": [],
-            "bearer": []
-          }
-        ]
-      },
-      "post": {
-        "parameters": [
-          {
-            "$ref": "#/parameters/body.rate_limit_buckets"
-          },
-          {
-            "$ref": "#/parameters/select"
-          },
-          {
-            "$ref": "#/parameters/preferPost"
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Created"
-          }
-        },
-        "tags": [
-          "rate_limit_buckets"
-        ],
-        "security": [
-          {
-            "apikey": [],
-            "bearer": []
-          }
-        ]
-      },
-      "delete": {
-        "parameters": [
-          {
-            "$ref": "#/parameters/rowFilter.rate_limit_buckets.bucket"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.rate_limit_buckets.max_hits"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.rate_limit_buckets.window_seconds"
-          },
-          {
-            "$ref": "#/parameters/preferReturn"
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        },
-        "tags": [
-          "rate_limit_buckets"
-        ],
-        "security": [
-          {
-            "apikey": [],
-            "bearer": []
-          }
-        ]
-      },
-      "patch": {
-        "parameters": [
-          {
-            "$ref": "#/parameters/rowFilter.rate_limit_buckets.bucket"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.rate_limit_buckets.max_hits"
-          },
-          {
-            "$ref": "#/parameters/rowFilter.rate_limit_buckets.window_seconds"
-          },
-          {
-            "$ref": "#/parameters/body.rate_limit_buckets"
-          },
-          {
-            "$ref": "#/parameters/preferReturn"
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        },
-        "tags": [
-          "rate_limit_buckets"
-        ],
+        "x-access": "Requires **members.manage**: owner. Revokes a pending invitation.",
+        "description": "Requires **members.manage**: owner. Revokes a pending invitation.",
         "security": [
           {
             "apikey": [],
@@ -2235,19 +1212,23 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "schema": {
+              "type": "null"
+            }
           }
         },
         "tags": [
           "(rpc) delete_my_account"
         ],
+        "x-access": "Any signed-in user, on their own account. Refused while they are the only owner of a workspace that has other members.",
+        "description": "Any signed-in user, on their own account. Refused while they are the only owner of a workspace that has other members.",
         "security": [
           {
             "apikey": [],
             "bearer": []
           }
-        ],
-        "description": "Database function. Callable by signed-in users."
+        ]
       }
     },
     "/rpc/create_workspace": {
@@ -2281,19 +1262,24 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         },
         "tags": [
           "(rpc) create_workspace"
         ],
+        "x-access": "Any signed-in user. Creates the workspace and makes the caller its owner, together.",
+        "description": "Any signed-in user. Creates the workspace and makes the caller its owner, together.",
         "security": [
           {
             "apikey": [],
             "bearer": []
           }
-        ],
-        "description": "Database function. Callable by signed-in users."
+        ]
       }
     },
     "/rpc/create_invitation": {
@@ -2342,19 +1328,24 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         },
         "tags": [
           "(rpc) create_invitation"
         ],
+        "x-access": "Requires **members.manage**: owner. Rate limited (20 per hour). Prefer the invitations edge function, which also emails the link.",
+        "description": "Requires **members.manage**: owner. Rate limited (20 per hour). Prefer the invitations edge function, which also emails the link.",
         "security": [
           {
             "apikey": [],
             "bearer": []
           }
-        ],
-        "description": "Database function. Callable by signed-in users."
+        ]
       }
     },
     "/rpc/get_invitation": {
@@ -2382,12 +1373,39 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "workspace_name": {
+                    "type": "string"
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "viewer",
+                      "editor"
+                    ]
+                  },
+                  "email": {
+                    "type": "string"
+                  },
+                  "expires_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              }
+            }
           }
         },
         "tags": [
           "(rpc) get_invitation"
         ],
+        "x-access": "The invited person (signed in with the invited email) holding the link's id and token. Same empty answer for every failure.",
+        "description": "The invited person (signed in with the invited email) holding the link's id and token. Same empty answer for every failure.",
         "security": [
           {
             "apikey": [],
@@ -2430,19 +1448,45 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "workspace_name": {
+                    "type": "string"
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "viewer",
+                      "editor"
+                    ]
+                  },
+                  "email": {
+                    "type": "string"
+                  },
+                  "expires_at": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              }
+            }
           }
         },
         "tags": [
           "(rpc) get_invitation"
         ],
+        "x-access": "The invited person (signed in with the invited email) holding the link's id and token. Same empty answer for every failure.",
+        "description": "The invited person (signed in with the invited email) holding the link's id and token. Same empty answer for every failure.",
         "security": [
           {
             "apikey": [],
             "bearer": []
           }
-        ],
-        "description": "Database function. Callable by signed-in users."
+        ]
       }
     },
     "/rpc/export_my_data": {
@@ -2454,12 +1498,50 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "exported_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "profile": {
+                  "type": "object"
+                },
+                "app_roles": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "memberships": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "notes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "attachments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
           }
         },
         "tags": [
           "(rpc) export_my_data"
         ],
+        "x-access": "Any signed-in user; returns only their own data. Notes and files only from workspaces they can still read.",
+        "description": "Any signed-in user; returns only their own data. Notes and files only from workspaces they can still read.",
         "security": [
           {
             "apikey": [],
@@ -2488,19 +1570,56 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "exported_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "profile": {
+                  "type": "object"
+                },
+                "app_roles": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "memberships": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "notes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                },
+                "attachments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
           }
         },
         "tags": [
           "(rpc) export_my_data"
         ],
+        "x-access": "Any signed-in user; returns only their own data. Notes and files only from workspaces they can still read.",
+        "description": "Any signed-in user; returns only their own data. Notes and files only from workspaces they can still read.",
         "security": [
           {
             "apikey": [],
             "bearer": []
           }
-        ],
-        "description": "Database function. Callable by signed-in users."
+        ]
       }
     },
     "/rpc/accept_invitation": {
@@ -2539,19 +1658,24 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         },
         "tags": [
           "(rpc) accept_invitation"
         ],
+        "x-access": "The invited person (signed in with the invited email) holding the link's id and token. Single use. Returns the workspace id.",
+        "description": "The invited person (signed in with the invited email) holding the link's id and token. Single use. Returns the workspace id.",
         "security": [
           {
             "apikey": [],
             "bearer": []
           }
-        ],
-        "description": "Database function. Callable by signed-in users."
+        ]
       }
     },
     "/rpc/authorize": {
@@ -2579,12 +1703,17 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "schema": {
+              "type": "boolean"
+            }
           }
         },
         "tags": [
           "(rpc) authorize"
         ],
+        "x-access": "Any signed-in user. Answers whether the caller holds a permission in a workspace.",
+        "description": "Any signed-in user. Answers whether the caller holds a permission in a workspace.",
         "security": [
           {
             "apikey": [],
@@ -2627,19 +1756,23 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "schema": {
+              "type": "boolean"
+            }
           }
         },
         "tags": [
           "(rpc) authorize"
         ],
+        "x-access": "Any signed-in user. Answers whether the caller holds a permission in a workspace.",
+        "description": "Any signed-in user. Answers whether the caller holds a permission in a workspace.",
         "security": [
           {
             "apikey": [],
             "bearer": []
           }
-        ],
-        "description": "Database function. Callable by signed-in users."
+        ]
       }
     },
     "/rpc/consume_rate_limit": {
@@ -2673,19 +1806,23 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "schema": {
+              "type": "boolean"
+            }
           }
         },
         "tags": [
           "(rpc) consume_rate_limit"
         ],
+        "x-access": "Any signed-in user; counts against the caller's own bucket. Used by other functions.",
+        "description": "Any signed-in user; counts against the caller's own bucket. Used by other functions.",
         "security": [
           {
             "apikey": [],
             "bearer": []
           }
-        ],
-        "description": "Database function. Callable by signed-in users."
+        ]
       }
     },
     "/functions/v1/invitations": {
@@ -2694,7 +1831,8 @@
           "Edge functions"
         ],
         "summary": "Invite someone to a workspace by email",
-        "description": "Absolute path (not under /rest/v1). Requires **members.manage**: owner. Creates a pending invitation and emails a single-use link; the invitee joins with rpc/accept_invitation. Answers the same whether or not the email has an account. Rate limited: 20 per owner per hour.",
+        "description": "Absolute path (not under /rest/v1). Creates a pending invitation and emails a single-use link; the invitee joins with rpc/accept_invitation. Answers the same whether or not the email has an account. Rate limited: 20 per owner per hour.",
+        "x-access": "Requires **members.manage**: owner.",
         "x-permissions": {
           "permission": "members.manage",
           "roles": [
@@ -2745,25 +1883,217 @@
         ],
         "responses": {
           "201": {
-            "description": "Invitation created"
+            "description": "Invitation created",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "enum": [
+                    true
+                  ]
+                },
+                "invited": {
+                  "type": "boolean"
+                },
+                "emailed": {
+                  "type": "boolean",
+                  "description": "False when no email provider is configured (local)"
+                },
+                "expiresInDays": {
+                  "type": "integer"
+                }
+              }
+            }
           },
           "400": {
-            "description": "Invalid input"
+            "description": "Invalid input",
+            "schema": {
+              "type": "object",
+              "required": [
+                "success",
+                "error"
+              ],
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "enum": [
+                    false
+                  ]
+                },
+                "error": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "requestId": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "401": {
-            "description": "Not signed in"
+            "description": "Not signed in",
+            "schema": {
+              "type": "object",
+              "required": [
+                "success",
+                "error"
+              ],
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "enum": [
+                    false
+                  ]
+                },
+                "error": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "requestId": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "403": {
-            "description": "Not an owner"
+            "description": "Not an owner",
+            "schema": {
+              "type": "object",
+              "required": [
+                "success",
+                "error"
+              ],
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "enum": [
+                    false
+                  ]
+                },
+                "error": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "requestId": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "405": {
-            "description": "Not POST"
+            "description": "Not POST",
+            "schema": {
+              "type": "object",
+              "required": [
+                "success",
+                "error"
+              ],
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "enum": [
+                    false
+                  ]
+                },
+                "error": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "requestId": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "409": {
-            "description": "Already a member"
+            "description": "Already a member",
+            "schema": {
+              "type": "object",
+              "required": [
+                "success",
+                "error"
+              ],
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "enum": [
+                    false
+                  ]
+                },
+                "error": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "requestId": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "429": {
-            "description": "Rate limited"
+            "description": "Rate limited",
+            "schema": {
+              "type": "object",
+              "required": [
+                "success",
+                "error"
+              ],
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "enum": [
+                    false
+                  ]
+                },
+                "error": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "requestId": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error (logged with requestId)",
+            "schema": {
+              "type": "object",
+              "required": [
+                "success",
+                "error"
+              ],
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "enum": [
+                    false
+                  ]
+                },
+                "error": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "requestId": {
+                  "type": "string"
+                }
+              }
+            }
           }
         }
       }
@@ -2775,6 +2105,7 @@
         ],
         "summary": "MCP server (Streamable HTTP, JSON-RPC). See docs/mcp.md",
         "description": "Tools act as the caller; RLS applies. 401 with WWW-Authenticate when no token. Rate limited: 120 requests per user per minute.",
+        "x-access": "Any signed-in user; each tool is limited by the same permissions as the REST call it makes.",
         "security": [
           {
             "bearer": []
@@ -2793,13 +2124,82 @@
         ],
         "responses": {
           "200": {
-            "description": "JSON-RPC response"
+            "description": "JSON-RPC response",
+            "schema": {
+              "type": "object",
+              "required": [
+                "jsonrpc"
+              ],
+              "properties": {
+                "jsonrpc": {
+                  "type": "string",
+                  "enum": [
+                    "2.0"
+                  ]
+                },
+                "id": {},
+                "result": {
+                  "type": "object"
+                },
+                "error": {
+                  "type": "object"
+                }
+              }
+            }
           },
           "401": {
-            "description": "No or invalid token"
+            "description": "No or invalid token",
+            "schema": {
+              "type": "object",
+              "required": [
+                "success",
+                "error"
+              ],
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "enum": [
+                    false
+                  ]
+                },
+                "error": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "requestId": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "429": {
-            "description": "Rate limited"
+            "description": "Rate limited",
+            "schema": {
+              "type": "object",
+              "required": [
+                "success",
+                "error"
+              ],
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "enum": [
+                    false
+                  ]
+                },
+                "error": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "requestId": {
+                  "type": "string"
+                }
+              }
+            }
           }
         }
       }
@@ -2810,7 +2210,8 @@
           "Edge functions"
         ],
         "summary": "Remove storage objects whose attachment rows were deleted (scheduled job)",
-        "description": "Service role only: send the service role key as the bearer token. Empties storage_deletion_queue in batches of 100. See docs/operations.md.",
+        "description": "Empties storage_deletion_queue in batches of 100. See docs/operations.md.",
+        "x-access": "Service role only: send the service role key as the bearer token.",
         "security": [
           {
             "bearer": []
@@ -2818,10 +2219,75 @@
         ],
         "responses": {
           "200": {
-            "description": "Batch removed"
+            "description": "Batch removed",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "enum": [
+                    true
+                  ]
+                },
+                "removed": {
+                  "type": "integer"
+                }
+              }
+            }
           },
           "403": {
-            "description": "Not the service role"
+            "description": "Not the service role",
+            "schema": {
+              "type": "object",
+              "required": [
+                "success",
+                "error"
+              ],
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "enum": [
+                    false
+                  ]
+                },
+                "error": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "requestId": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Not POST",
+            "schema": {
+              "type": "object",
+              "required": [
+                "success",
+                "error"
+              ],
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "enum": [
+                    false
+                  ]
+                },
+                "error": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "requestId": {
+                  "type": "string"
+                }
+              }
+            }
           }
         }
       }
@@ -2876,80 +2342,6 @@
           "default": "now()",
           "format": "timestamp with time zone",
           "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "rate_limits": {
-      "required": [
-        "bucket",
-        "user_id",
-        "window_start",
-        "hits"
-      ],
-      "properties": {
-        "bucket": {
-          "description": "Note:\nThis is a Primary Key.<pk/>\nThis is a Foreign Key to `rate_limit_buckets.bucket`.<fk table='rate_limit_buckets' column='bucket'/>",
-          "format": "text",
-          "type": "string"
-        },
-        "user_id": {
-          "description": "Note:\nThis is a Primary Key.<pk/>",
-          "format": "uuid",
-          "type": "string"
-        },
-        "window_start": {
-          "description": "Note:\nThis is a Primary Key.<pk/>",
-          "format": "timestamp with time zone",
-          "type": "string"
-        },
-        "hits": {
-          "default": 0,
-          "format": "int32",
-          "type": "integer"
-        }
-      },
-      "type": "object"
-    },
-    "audit_log": {
-      "required": [
-        "id",
-        "at",
-        "table_name",
-        "action"
-      ],
-      "properties": {
-        "id": {
-          "description": "Note:\nThis is a Primary Key.<pk/>",
-          "format": "int64",
-          "type": "integer"
-        },
-        "at": {
-          "default": "now()",
-          "format": "timestamp with time zone",
-          "type": "string"
-        },
-        "actor_id": {
-          "format": "uuid",
-          "type": "string"
-        },
-        "table_name": {
-          "format": "text",
-          "type": "string"
-        },
-        "action": {
-          "format": "text",
-          "type": "string"
-        },
-        "workspace_id": {
-          "format": "uuid",
-          "type": "string"
-        },
-        "old_row": {
-          "format": "jsonb"
-        },
-        "new_row": {
-          "format": "jsonb"
         }
       },
       "type": "object"
@@ -3149,35 +2541,6 @@
       },
       "type": "object"
     },
-    "storage_deletion_queue": {
-      "required": [
-        "id",
-        "bucket_id",
-        "object_path",
-        "queued_at"
-      ],
-      "properties": {
-        "id": {
-          "description": "Note:\nThis is a Primary Key.<pk/>",
-          "format": "int64",
-          "type": "integer"
-        },
-        "bucket_id": {
-          "format": "text",
-          "type": "string"
-        },
-        "object_path": {
-          "format": "text",
-          "type": "string"
-        },
-        "queued_at": {
-          "default": "now()",
-          "format": "timestamp with time zone",
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
     "my_workspaces": {
       "properties": {
         "id": {
@@ -3215,7 +2578,6 @@
         "workspace_id",
         "email",
         "role",
-        "token_hash",
         "created_at",
         "expires_at"
       ],
@@ -3244,10 +2606,6 @@
           "format": "public.workspace_role",
           "type": "string"
         },
-        "token_hash": {
-          "format": "text",
-          "type": "string"
-        },
         "invited_by": {
           "default": "auth.uid()",
           "format": "uuid",
@@ -3266,29 +2624,6 @@
         "accepted_at": {
           "format": "timestamp with time zone",
           "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "rate_limit_buckets": {
-      "required": [
-        "bucket",
-        "max_hits",
-        "window_seconds"
-      ],
-      "properties": {
-        "bucket": {
-          "description": "Note:\nThis is a Primary Key.<pk/>",
-          "format": "text",
-          "type": "string"
-        },
-        "max_hits": {
-          "format": "int32",
-          "type": "integer"
-        },
-        "window_seconds": {
-          "format": "int32",
-          "type": "integer"
         }
       },
       "type": "object"
@@ -3432,96 +2767,6 @@
     },
     "rowFilter.user_roles.created_at": {
       "name": "created_at",
-      "required": false,
-      "in": "query",
-      "type": "string"
-    },
-    "body.rate_limits": {
-      "name": "rate_limits",
-      "description": "rate_limits",
-      "required": false,
-      "in": "body",
-      "schema": {
-        "$ref": "#/definitions/rate_limits"
-      }
-    },
-    "rowFilter.rate_limits.bucket": {
-      "name": "bucket",
-      "required": false,
-      "in": "query",
-      "type": "string"
-    },
-    "rowFilter.rate_limits.user_id": {
-      "name": "user_id",
-      "required": false,
-      "in": "query",
-      "type": "string"
-    },
-    "rowFilter.rate_limits.window_start": {
-      "name": "window_start",
-      "required": false,
-      "in": "query",
-      "type": "string"
-    },
-    "rowFilter.rate_limits.hits": {
-      "name": "hits",
-      "required": false,
-      "in": "query",
-      "type": "string"
-    },
-    "body.audit_log": {
-      "name": "audit_log",
-      "description": "audit_log",
-      "required": false,
-      "in": "body",
-      "schema": {
-        "$ref": "#/definitions/audit_log"
-      }
-    },
-    "rowFilter.audit_log.id": {
-      "name": "id",
-      "required": false,
-      "in": "query",
-      "type": "string"
-    },
-    "rowFilter.audit_log.at": {
-      "name": "at",
-      "required": false,
-      "in": "query",
-      "type": "string"
-    },
-    "rowFilter.audit_log.actor_id": {
-      "name": "actor_id",
-      "required": false,
-      "in": "query",
-      "type": "string"
-    },
-    "rowFilter.audit_log.table_name": {
-      "name": "table_name",
-      "required": false,
-      "in": "query",
-      "type": "string"
-    },
-    "rowFilter.audit_log.action": {
-      "name": "action",
-      "required": false,
-      "in": "query",
-      "type": "string"
-    },
-    "rowFilter.audit_log.workspace_id": {
-      "name": "workspace_id",
-      "required": false,
-      "in": "query",
-      "type": "string"
-    },
-    "rowFilter.audit_log.old_row": {
-      "name": "old_row",
-      "required": false,
-      "in": "query",
-      "type": "string"
-    },
-    "rowFilter.audit_log.new_row": {
-      "name": "new_row",
       "required": false,
       "in": "query",
       "type": "string"
@@ -3739,39 +2984,6 @@
       "in": "query",
       "type": "string"
     },
-    "body.storage_deletion_queue": {
-      "name": "storage_deletion_queue",
-      "description": "storage_deletion_queue",
-      "required": false,
-      "in": "body",
-      "schema": {
-        "$ref": "#/definitions/storage_deletion_queue"
-      }
-    },
-    "rowFilter.storage_deletion_queue.id": {
-      "name": "id",
-      "required": false,
-      "in": "query",
-      "type": "string"
-    },
-    "rowFilter.storage_deletion_queue.bucket_id": {
-      "name": "bucket_id",
-      "required": false,
-      "in": "query",
-      "type": "string"
-    },
-    "rowFilter.storage_deletion_queue.object_path": {
-      "name": "object_path",
-      "required": false,
-      "in": "query",
-      "type": "string"
-    },
-    "rowFilter.storage_deletion_queue.queued_at": {
-      "name": "queued_at",
-      "required": false,
-      "in": "query",
-      "type": "string"
-    },
     "body.my_workspaces": {
       "name": "my_workspaces",
       "description": "my_workspaces",
@@ -3844,12 +3056,6 @@
       "in": "query",
       "type": "string"
     },
-    "rowFilter.invitations.token_hash": {
-      "name": "token_hash",
-      "required": false,
-      "in": "query",
-      "type": "string"
-    },
     "rowFilter.invitations.invited_by": {
       "name": "invited_by",
       "required": false,
@@ -3870,33 +3076,6 @@
     },
     "rowFilter.invitations.accepted_at": {
       "name": "accepted_at",
-      "required": false,
-      "in": "query",
-      "type": "string"
-    },
-    "body.rate_limit_buckets": {
-      "name": "rate_limit_buckets",
-      "description": "rate_limit_buckets",
-      "required": false,
-      "in": "body",
-      "schema": {
-        "$ref": "#/definitions/rate_limit_buckets"
-      }
-    },
-    "rowFilter.rate_limit_buckets.bucket": {
-      "name": "bucket",
-      "required": false,
-      "in": "query",
-      "type": "string"
-    },
-    "rowFilter.rate_limit_buckets.max_hits": {
-      "name": "max_hits",
-      "required": false,
-      "in": "query",
-      "type": "string"
-    },
-    "rowFilter.rate_limit_buckets.window_seconds": {
-      "name": "window_seconds",
       "required": false,
       "in": "query",
       "type": "string"
