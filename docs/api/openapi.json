@@ -2064,6 +2064,155 @@
         ]
       }
     },
+    "/rate_limit_buckets": {
+      "get": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.rate_limit_buckets.bucket"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.rate_limit_buckets.max_hits"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.rate_limit_buckets.window_seconds"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/order"
+          },
+          {
+            "$ref": "#/parameters/range"
+          },
+          {
+            "$ref": "#/parameters/rangeUnit"
+          },
+          {
+            "$ref": "#/parameters/offset"
+          },
+          {
+            "$ref": "#/parameters/limit"
+          },
+          {
+            "$ref": "#/parameters/preferCount"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "items": {
+                "$ref": "#/definitions/rate_limit_buckets"
+              },
+              "type": "array"
+            }
+          },
+          "206": {
+            "description": "Partial Content"
+          }
+        },
+        "tags": [
+          "rate_limit_buckets"
+        ],
+        "security": [
+          {
+            "apikey": [],
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/body.rate_limit_buckets"
+          },
+          {
+            "$ref": "#/parameters/select"
+          },
+          {
+            "$ref": "#/parameters/preferPost"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created"
+          }
+        },
+        "tags": [
+          "rate_limit_buckets"
+        ],
+        "security": [
+          {
+            "apikey": [],
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.rate_limit_buckets.bucket"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.rate_limit_buckets.max_hits"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.rate_limit_buckets.window_seconds"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "rate_limit_buckets"
+        ],
+        "security": [
+          {
+            "apikey": [],
+            "bearer": []
+          }
+        ]
+      },
+      "patch": {
+        "parameters": [
+          {
+            "$ref": "#/parameters/rowFilter.rate_limit_buckets.bucket"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.rate_limit_buckets.max_hits"
+          },
+          {
+            "$ref": "#/parameters/rowFilter.rate_limit_buckets.window_seconds"
+          },
+          {
+            "$ref": "#/parameters/body.rate_limit_buckets"
+          },
+          {
+            "$ref": "#/parameters/preferReturn"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "tags": [
+          "rate_limit_buckets"
+        ],
+        "security": [
+          {
+            "apikey": [],
+            "bearer": []
+          }
+        ]
+      }
+    },
     "/rpc/delete_my_account": {
       "post": {
         "parameters": [
@@ -2444,20 +2593,10 @@
                 "bucket": {
                   "format": "text",
                   "type": "string"
-                },
-                "max_hits": {
-                  "format": "int32",
-                  "type": "integer"
-                },
-                "window_seconds": {
-                  "format": "int32",
-                  "type": "integer"
                 }
               },
               "required": [
-                "bucket",
-                "max_hits",
-                "window_seconds"
+                "bucket"
               ],
               "type": "object"
             }
@@ -2689,7 +2828,7 @@
       ],
       "properties": {
         "bucket": {
-          "description": "Note:\nThis is a Primary Key.<pk/>",
+          "description": "Note:\nThis is a Primary Key.<pk/>\nThis is a Foreign Key to `rate_limit_buckets.bucket`.<fk table='rate_limit_buckets' column='bucket'/>",
           "format": "text",
           "type": "string"
         },
@@ -3066,6 +3205,29 @@
         "accepted_at": {
           "format": "timestamp with time zone",
           "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "rate_limit_buckets": {
+      "required": [
+        "bucket",
+        "max_hits",
+        "window_seconds"
+      ],
+      "properties": {
+        "bucket": {
+          "description": "Note:\nThis is a Primary Key.<pk/>",
+          "format": "text",
+          "type": "string"
+        },
+        "max_hits": {
+          "format": "int32",
+          "type": "integer"
+        },
+        "window_seconds": {
+          "format": "int32",
+          "type": "integer"
         }
       },
       "type": "object"
@@ -3647,6 +3809,33 @@
     },
     "rowFilter.invitations.accepted_at": {
       "name": "accepted_at",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "body.rate_limit_buckets": {
+      "name": "rate_limit_buckets",
+      "description": "rate_limit_buckets",
+      "required": false,
+      "in": "body",
+      "schema": {
+        "$ref": "#/definitions/rate_limit_buckets"
+      }
+    },
+    "rowFilter.rate_limit_buckets.bucket": {
+      "name": "bucket",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.rate_limit_buckets.max_hits": {
+      "name": "max_hits",
+      "required": false,
+      "in": "query",
+      "type": "string"
+    },
+    "rowFilter.rate_limit_buckets.window_seconds": {
+      "name": "window_seconds",
       "required": false,
       "in": "query",
       "type": "string"
