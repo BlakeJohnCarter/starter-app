@@ -164,4 +164,14 @@ describe("audit log", () => {
       .eq("table_name", "workspace_members").eq("action", "UPDATE").eq("actor_id", world.userIds.owner);
     expect(data?.length).toBeGreaterThan(0);
   });
+
+  it("keeps neither the invitee's email nor the token hash", async () => {
+    const email = `audit-${crypto.randomUUID().slice(0, 8)}@test.local`;
+    const inv = await seedInvitation(world.service, { workspaceId: world.workspaceId, email, role: "viewer", invitedBy: world.userIds.owner });
+    const { data } = await serviceClient().from("audit_log").select("old_row, new_row").eq("table_name", "invitations");
+    const rows = JSON.stringify(data);
+    expect(rows).toContain(inv.id);
+    expect(rows).not.toContain(email);
+    expect(rows).not.toContain("token_hash");
+  });
 });
