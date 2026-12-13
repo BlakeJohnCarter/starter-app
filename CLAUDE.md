@@ -7,8 +7,9 @@ proves every layer; copy its shape for new resources. Keep this file short: deta
 ## How work is done here (non-negotiable)
 
 1. **Test first.** Write the failing test, watch it fail, then make it pass. Which test: see the table below.
-   Enforced: CI fails a PR that changes production code without a test, and the Stop hook will not let a turn end
-   that way (`docs/testing.md`). Commit the failing test before the fix so the history shows the order.
+   Partly enforced: CI and the Stop hook fail a change to production code that changes no test file
+   (`docs/testing.md`). That proves a test changed, not that it came first or covers the change: commit the
+   failing test before the fix so the history shows the order, and reviewers check it.
 2. **Pull requests only.** Branch from `main`, open a PR, CI must be green. Never push to `main`.
 3. **`npm run check` before every commit**; `npm run check:full` (needs the local stack) before opening a PR.
 

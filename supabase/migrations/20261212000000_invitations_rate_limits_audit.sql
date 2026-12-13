@@ -105,8 +105,21 @@ grant execute on function public.accept_invitation(uuid, text) to authenticated;
 -- rate limits -----------------------------------------------------------------------------
 -- Fixed-window counter per (bucket, caller). Edge functions and the MCP server call it before
 -- doing work. Not readable over the API.
+-- Limits live here, server-side. Callers name a bucket and nothing else, so nobody can pick a tiny
+-- window to reset their own counter, raise their limit, or invent buckets to grow the table.
+create table public.rate_limit_buckets (
+  bucket text primary key check (char_length(bucket) between 1 and 100),
+  max_hits integer not null check (max_hits > 0),
+  window_seconds integer not null check (window_seconds > 0)
+);
+alter table public.rate_limit_buckets enable row level security;
+grant all on public.rate_limit_buckets to service_role;
+insert into public.rate_limit_buckets (bucket, max_hits, window_seconds) values
+  ('invitations', 20, 3600),  -- invites one owner may send per hour
+  ('mcp', 120, 60);           -- an agent in a loop should hit this, not the database
+
 create table public.rate_limits (
-  bucket text not null,
+  bucket text not null references public.rate_limit_buckets (bucket) on delete cascade,
   user_id uuid not null,
   window_start timestamptz not null,
   hits integer not null default 0,
@@ -115,7 +128,7 @@ create table public.rate_limits (
 alter table public.rate_limits enable row level security;
 grant all on public.rate_limits to service_role;
 
-create function public.consume_rate_limit(bucket text, max_hits integer, window_seconds integer)
+create function public.consume_rate_limit(bucket text)
 returns boolean
 language plpgsql security definer set search_path = ''
 as $$
@@ -123,28 +136,30 @@ as $$
 #variable_conflict use_column
 declare
   uid uuid := (select auth.uid());
+  cfg public.rate_limit_buckets;
   win timestamptz;
   used integer;
 begin
   if uid is null then
     raise exception 'Sign in first' using errcode = '42501';
   end if;
-  if max_hits < 1 or window_seconds < 1 or char_length(bucket) > 100 then
-    raise exception 'Invalid rate limit' using errcode = '22023';
+  select * into cfg from public.rate_limit_buckets b where b.bucket = consume_rate_limit.bucket;
+  if not found then
+    raise exception 'Unknown rate limit bucket' using errcode = '22023';
   end if;
-  win := to_timestamp(floor(extract(epoch from now()) / window_seconds) * window_seconds);
+  win := to_timestamp(floor(extract(epoch from now()) / cfg.window_seconds) * cfg.window_seconds);
   insert into public.rate_limits as r (bucket, user_id, window_start, hits)
-  values (consume_rate_limit.bucket, uid, win, 1)
+  values (cfg.bucket, uid, win, 1)
   on conflict (bucket, user_id, window_start) do update set hits = r.hits + 1
   returning r.hits into used;
-  -- Old windows are dead weight; trim this caller's expired rows opportunistically.
+  -- Expired windows are dead weight. The window is the bucket's own, so this can never trim a live row.
   delete from public.rate_limits
-  where rate_limits.user_id = uid and rate_limits.bucket = consume_rate_limit.bucket and window_start < win;
-  return used <= max_hits;
+  where rate_limits.user_id = uid and rate_limits.bucket = cfg.bucket and window_start < win;
+  return used <= cfg.max_hits;
 end;
 $$;
-revoke all on function public.consume_rate_limit(text, integer, integer) from public, anon, authenticated;
-grant execute on function public.consume_rate_limit(text, integer, integer) to authenticated;
+revoke all on function public.consume_rate_limit(text) from public, anon, authenticated;
+grant execute on function public.consume_rate_limit(text) to authenticated;
 
 -- audit log -------------------------------------------------------------------------------
 -- Who changed membership or invitations, and when. Service role only: read it from SQL or a
@@ -169,8 +184,9 @@ returns trigger
 language plpgsql security definer set search_path = ''
 as $$
 declare
-  o jsonb := case when tg_op <> 'INSERT' then to_jsonb(old) - 'token_hash' end;
-  n jsonb := case when tg_op <> 'DELETE' then to_jsonb(new) - 'token_hash' end;
+  -- No secrets and no invitee emails: the log keeps ids only (docs/privacy.md).
+  o jsonb := case when tg_op <> 'INSERT' then to_jsonb(old) - 'token_hash' - 'email' end;
+  n jsonb := case when tg_op <> 'DELETE' then to_jsonb(new) - 'token_hash' - 'email' end;
 begin
   insert into public.audit_log (actor_id, table_name, action, workspace_id, old_row, new_row)
   values ((select auth.uid()), tg_table_name, tg_op, coalesce(n ->> 'workspace_id', o ->> 'workspace_id')::uuid, o, n);

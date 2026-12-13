@@ -55,10 +55,14 @@ begin
       select jsonb_agg(jsonb_build_object('workspace_id', m.workspace_id, 'workspace_name', w.name, 'role', m.role, 'joined_at', m.created_at))
       from public.workspace_members m join public.workspaces w on w.id = m.workspace_id
       where m.user_id = uid), '[]'::jsonb),
-    'notes', coalesce((select jsonb_agg(to_jsonb(n) order by n.created_at) from public.notes n where n.created_by = uid), '[]'::jsonb),
+    -- Only workspaces the caller can still read: content written before a removal belongs to the workspace.
+    'notes', coalesce((
+      select jsonb_agg(to_jsonb(n) order by n.created_at) from public.notes n
+      where n.created_by = uid and private.has_permission(n.workspace_id, 'notes.read')), '[]'::jsonb),
     'attachments', coalesce((
       select jsonb_agg(jsonb_build_object('id', a.id, 'note_id', a.note_id, 'file_name', a.file_name, 'size_bytes', a.size_bytes, 'created_at', a.created_at))
-      from public.note_attachments a where a.created_by = uid), '[]'::jsonb)
+      from public.note_attachments a
+      where a.created_by = uid and private.has_permission(a.workspace_id, 'attachments.read')), '[]'::jsonb)
   );
 end;
 $$;

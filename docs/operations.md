@@ -26,7 +26,7 @@ Last drill: [never].
 | `attachments-cleanup` | Remove files whose rows were deleted | `pg_cron` + `pg_net`, every 10 minutes (below) |
 | Purge old invitations | IPP 9 | `delete from public.invitations where coalesce(accepted_at, expires_at) < now() - interval '90 days';` daily |
 | Purge audit log | IPP 9 | `delete from public.audit_log where at < now() - interval '12 months';` daily |
-| Purge rate-limit rows | Housekeeping | `delete from public.rate_limits where window_start < now() - interval '1 day';` daily |
+| Purge rate-limit rows | Housekeeping (each call already trims the caller's expired rows) | `delete from public.rate_limits where window_start < now() - interval '1 day';` daily |
 | Orphaned files sweep | Upload succeeded, row insert failed | Weekly: list objects in `attachments` with no `note_attachments.object_path`; queue them |
 
 Schedule `attachments-cleanup` per environment in the SQL editor (keeps the service key in Vault, not in a migration):
