@@ -84,6 +84,7 @@ This app writes no cryptography of its own. Inventory:
 | JWT signing keys | Supabase Auth (managed) | Supabase | Supabase-managed; rotate in dashboard on compromise |
 | Database password | GitHub Actions secret (`SUPABASE_DB_PASSWORD`) | Deploy job | Yearly and on staff change |
 | Supabase access token | GitHub Actions secret | Deploy job | Yearly |
+| Anthropic API key (`ANTHROPIC_API_KEY`, optional) | GitHub Actions secret | Weekly security audit job only | Yearly and on staff change |
 | Resend API key (`RESEND_API_KEY`) | Supabase function secrets | Invitations function | Yearly and on staff change |
 | Sentry DSN | Vercel env | Public by design (ingest only) | On abuse |
 | Invitation tokens | Generated per invite (32 random bytes), stored as SHA-256 | Nobody can read the hash over the API | Single use, 7-day expiry |
@@ -126,3 +127,17 @@ Never logged: request bodies, tokens, passwords, emails (semgrep rule `sensitive
 Logged today: authentication events (Supabase Auth), denied edge-function calls (status in the request
 line), role and membership changes (`audit_log`). Not yet logged: RLS denials on REST calls (Postgres
 returns an empty result, not an error), so repeated probing is not visible. See the rollout plan.
+
+## Scheduled security scans (V15.1.1)
+
+Both run weekly on Monday morning New Zealand time, and by hand from the Actions tab. Neither touches a hosted
+project.
+
+- **OWASP ZAP** (`.github/workflows/zap.yml`): a passive scan of the built app with the production headers,
+  and an active scan of PostgREST and the edge functions as a signed-in user, both on a local stack. Rules in
+  `.zap/` set what fails the job. No secrets, no model cost.
+- **Model audit** (`.github/workflows/security-audit.yml`): Cloudflare's security-audit skill
+  (`.claude/skills/security-audit/SOURCE.md`) reviews every unit of the repo with read-only agents, checks each
+  finding a second time, and looks across units. It runs only when the `ANTHROPIC_API_KEY` secret is set, and
+  costs model time on every run. Read `FINAL-REPORT.md` in the run's artifacts, and file real findings as
+  issues with the `security` label.

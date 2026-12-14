@@ -1,0 +1,7 @@
+# ZAP baseline (passive) scan of the built app, served with the vercel.json headers (.github/workflows/zap.yml).
+# Format: rule id, tab, IGNORE | INFO | WARN | FAIL, tab, name. Rules not listed WARN, and warnings do not fail the job.
+# FAIL = a header the ASVS map says we send (security/asvs-controls.json points at these lines).
+10020	FAIL	Missing anti-clickjacking header (V3.4.6)
+10021	FAIL	X-Content-Type-Options header missing (V3.4.4)
+10038	FAIL	Content Security Policy header not set (V3.4.3)
+10063	FAIL	Permissions Policy header not set

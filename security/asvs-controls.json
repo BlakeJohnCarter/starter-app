@@ -44,7 +44,8 @@
       "how": "No SQL is built from strings: PostgREST and supabase-js send parameters; SQL functions use typed arguments.",
       "evidence": [
         "docs/decisions/0001-postgrest-is-the-api.md",
-        ".semgrep/rules.yml#supabase-client-outside-api"
+        ".semgrep/rules.yml#supabase-client-outside-api",
+        ".zap/api-rules.tsv#40018"
       ]
     },
     "V1.2.5": {
@@ -276,7 +277,8 @@
       "status": "tested",
       "how": "CSP: script-src 'self', object-src 'none', base-uri 'none'.",
       "evidence": [
-        "scripts/security/headers.test.ts#V3.4.3"
+        "scripts/security/headers.test.ts#V3.4.3",
+        ".zap/baseline-rules.tsv#10038"
       ]
     },
     "V3.4.4": {
@@ -284,7 +286,8 @@
       "how": "nosniff on every Vercel and edge-function response.",
       "evidence": [
         "scripts/security/headers.test.ts#V3.4.4",
-        "supabase/functions/_shared/http.test.ts#V3.4.4"
+        "supabase/functions/_shared/http.test.ts#V3.4.4",
+        ".zap/baseline-rules.tsv#10021"
       ]
     },
     "V3.4.5": {
@@ -298,7 +301,8 @@
       "status": "tested",
       "how": "frame-ancestors 'none'.",
       "evidence": [
-        "scripts/security/headers.test.ts#V3.4.6"
+        "scripts/security/headers.test.ts#V3.4.6",
+        ".zap/baseline-rules.tsv#10020"
       ]
     },
     "V3.5.1": {

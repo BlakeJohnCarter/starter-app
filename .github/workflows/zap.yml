@@ -1,0 +1,86 @@
+name: OWASP ZAP (weekly)
+
+# OWASP ZAP against a throwaway local stack, never a hosted project. No secrets and no model cost.
+#   1. Baseline (passive) scan of the built app, served with vercel.json's headers: .zap/baseline-rules.tsv
+#   2. API (active) scan of PostgREST and the edge functions from docs/api/openapi.json, as a signed-in user:
+#      .zap/api-rules.tsv
+# A rule set to FAIL fails the job; every other alert is a warning in the reports (artifact "zap-reports").
+on:
+  schedule:
+    - cron: "13 19 * * 0" # Sunday 19:13 UTC = Monday morning in New Zealand
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/zap.yml
+      - .zap/**
+      - vercel.json
+      - vite.config.ts
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zap-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  ZAP_IMAGE: ghcr.io/zaproxy/zaproxy:2.16.1@sha256:7840969c7c9fead565bf9734b12f49f6886db90b1d35b1f74d79710bbd081dab
+
+jobs:
+  zap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version-file: .nvmrc, cache: npm }
+      - run: npm ci
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with: { version: 3.6.0 } # keep in step with ci.yml
+      - run: npm run stack
+      - name: Serve the build with the production headers
+        run: |
+          npm run build
+          PREVIEW_PRODUCTION_HEADERS=1 nohup npx vite preview --port 4173 --strictPort > logs/preview.log 2>&1 &
+          for i in $(seq 30); do curl -sf -o /dev/null http://127.0.0.1:4173/ && break; sleep 1; done
+          curl -sfI http://127.0.0.1:4173/ | grep -i '^content-security-policy:'
+      - name: Prepare the scans (API spec for the local host, a signed-in throwaway user)
+        run: |
+          mkdir -p zap && cp .zap/*.tsv zap/ && chmod 777 zap
+          # One basePath for REST and functions. delete_my_account would end the scan's own session, so it is left out.
+          jq '.host = "127.0.0.1:54321" | .schemes = ["http"] | .basePath = "/"
+            | .paths |= (to_entries | map(select(.key != "/rpc/delete_my_account")
+                | .key |= (if startswith("/functions/") then . elif . == "/" then "/rest/v1/" else "/rest/v1" + . end))
+              | from_entries)' docs/api/openapi.json > zap/openapi.json
+          npx --no-install supabase status -o json > "$RUNNER_TEMP/status.json"
+          api=$(jq -r .API_URL "$RUNNER_TEMP/status.json")
+          secret=$(jq -r '.SECRET_KEY // .SERVICE_ROLE_KEY' "$RUNNER_TEMP/status.json")
+          publishable=$(jq -r .PUBLISHABLE_KEY "$RUNNER_TEMP/status.json")
+          login='{"email":"zap@scan.local","password":"zap-scan-password-123"}'
+          curl -sf -o /dev/null "$api/auth/v1/admin/users" -H "apikey: $secret" -H "Authorization: Bearer $secret" \
+            -H 'Content-Type: application/json' -d "$(jq -c '. + {email_confirm: true}' <<< "$login")"
+          token=$(curl -sf "$api/auth/v1/token?grant_type=password" -H "apikey: $publishable" \
+            -H 'Content-Type: application/json' -d "$login" | jq -re .access_token)
+          echo "::add-mask::$token"
+          { echo "ZAP_APIKEY=$publishable"; echo "ZAP_TOKEN=$token"; } >> "$GITHUB_ENV"
+      - name: Baseline scan of the app
+        run: |
+          docker run --rm --network host -v "$PWD/zap:/zap/wrk:rw" "$ZAP_IMAGE" \
+            zap-baseline.py -t http://127.0.0.1:4173/ -c baseline-rules.tsv -I -r baseline.html -J baseline.json
+      - name: API scan as a signed-in user
+        if: success() || failure()
+        run: |
+          r='replacer.full_list(0)'
+          docker run --rm --network host -v "$PWD/zap:/zap/wrk:rw" -e ZAP_AUTH_HEADER_VALUE="Bearer $ZAP_TOKEN" "$ZAP_IMAGE" \
+            zap-api-scan.py -t /zap/wrk/openapi.json -f openapi -c api-rules.tsv -I -r api.html -J api.json \
+            -z "-config $r.description=apikey -config $r.enabled=true -config $r.matchtype=REQ_HEADER -config $r.matchstr=apikey -config $r.regex=false -config $r.replacement=$ZAP_APIKEY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: zap-reports
+          path: |
+            zap/*.html
+            zap/*.json
+            logs
+          retention-days: 30
