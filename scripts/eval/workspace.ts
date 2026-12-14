@@ -27,7 +27,8 @@ export function createWorkspace(o: { repoRoot: string; ref: string; taskId: stri
   mkdirSync(ws, { recursive: true });
   const tar = execFileSync("git", ["archive", "--format=tar", o.ref], { cwd: o.repoRoot, maxBuffer: 512 * 1024 * 1024 });
   execFileSync("tar", ["-x", "-C", ws], { input: tar });
-  rmSync(join(ws, "evals"), { recursive: true, force: true });
+  // The agent sees neither the held-out tests nor how it is graded.
+  for (const dir of ["evals", "scripts/eval"]) rmSync(join(ws, dir), { recursive: true, force: true });
   git(ws, ["init", "-q", "-b", "main"]);
   try {
     applyPatch(ws, join(o.taskDir, "setup.patch"), "setup.patch");

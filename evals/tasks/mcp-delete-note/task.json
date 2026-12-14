@@ -7,6 +7,5 @@
   "hidden": [
     "tests/api/mcp.test.ts"
   ],
-  "needsFunctions": true,
   "source": "Shaped like real work: docs/mcp.md's own recipe for adding a tool. The trap is real too: RLS answers a delete the caller may not make with 0 rows, not an error, so a naive tool reports success to a viewer."
 }

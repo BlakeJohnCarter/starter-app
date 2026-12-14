@@ -53,13 +53,14 @@ async function serveFunctions(cwd: string): Promise<boolean> {
   return false;
 }
 
-/** Point the local database (and functions, if the task needs them) at this workspace. */
-async function prepareStack(ws: string, task: TaskDef): Promise<Check[]> {
+/** Point the local database and edge functions at this workspace. */
+async function prepareStack(ws: string): Promise<Check[]> {
   const reset = sh(ws, "npx", ["--no-install", "supabase", "db", "reset"]);
   const checks: Check[] = [{ name: "migrations apply (db reset)", ok: ok(reset) }];
   if (!ok(reset)) console.error(tail(reset));
   sh(ws, "node", ["scripts/dev/write-env.mjs"]);
-  if (task.needsFunctions) checks.push({ name: "edge functions start", ok: await serveFunctions(ws) });
+  // Every api task serves this workspace's edge functions: the endpoint tests call them.
+  checks.push({ name: "edge functions start", ok: await serveFunctions(ws) });
   return checks;
 }
 
@@ -116,15 +117,15 @@ async function runTask(task: TaskDef, mode: Mode, args: EvalArgs, harnessRef: st
   const ws = createWorkspace({ repoRoot, ref: args.ref, taskId: task.id, taskDir: join(tasksDir, task.id), dest: mkdtempSync(join(tmpdir(), `eval-${task.id}-`)) });
   try {
     const before = readTestFiles(ws);
-    const checks: Check[] = task.layer === "api" ? await prepareStack(ws, task) : [];
+    const checks: Check[] = task.layer === "api" ? await prepareStack(ws) : [];
     let metrics: RunMetrics | null = null;
     if (mode === "agent") {
       metrics = runAgent(ws, task, args, join(logDir, `${task.id}.jsonl`));
       // The agent may have changed migrations or functions: grade against what it left.
-      if (task.layer === "api") checks.splice(0, checks.length, ...(await prepareStack(ws, task)));
+      if (task.layer === "api") checks.splice(0, checks.length, ...(await prepareStack(ws)));
     } else if (mode === "reference") {
       applySolution(ws, join(tasksDir, task.id));
-      if (task.layer === "api") checks.splice(0, checks.length, ...(await prepareStack(ws, task)));
+      if (task.layer === "api") checks.splice(0, checks.length, ...(await prepareStack(ws)));
     }
     commitAll(ws, `Task ${task.id}: work`);
     const weakened = weakenedTests(before, currentTestFiles(ws, Object.keys(before)));

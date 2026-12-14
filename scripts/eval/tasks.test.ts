@@ -19,7 +19,8 @@ describe("parseTask: one task definition from evals/tasks/<id>/", () => {
   it("accepts a complete task", () => {
     const { task, errors } = parseTask("guard-refspec", valid, new Set(files));
     expect(errors).toEqual([]);
-    expect(task).toMatchObject({ id: "guard-refspec", kind: "bug", layer: "unit", budgetUsd: 2, needsFunctions: false });
+    expect(task).toMatchObject({ id: "guard-refspec", kind: "bug", layer: "unit", budgetUsd: 2 });
+    expect(task).not.toHaveProperty("needsFunctions");
   });
 
   it("names every problem at once, so a task author fixes them in one pass", () => {

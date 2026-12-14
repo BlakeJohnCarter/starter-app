@@ -22,6 +22,7 @@ beforeEach(() => {
   write(join(repo, "src/a.ts"), "export const a = 1;\n");
   write(join(repo, "src/a.test.ts"), 'it("a", () => expect(1).toBe(1));\n');
   write(join(repo, "evals/tasks/t/hidden/src/a.test.ts"), "// held out\n");
+  write(join(repo, "scripts/eval/grade.ts"), "// the grader\n");
   mkdirSync(join(repo, "node_modules"));
   write(join(repo, ".gitignore"), "node_modules\n");
   git(repo, "add", "-A");
@@ -38,10 +39,11 @@ function patch(file: string, from: string, to: string): string {
 }
 
 describe("createWorkspace", () => {
-  it("is a fresh one-commit repo at the start state: setup applied, no evals/, no remote, on a task branch", () => {
+  it("is a fresh one-commit repo at the start state: setup applied, no evals/ or grader, no remote, on a task branch", () => {
     const ws = createWorkspace({ repoRoot: repo, ref: "HEAD", taskId: "t", taskDir, dest: mkdtempSync(join(tmpdir(), "ws-")) });
     expect(readFileSync(join(ws, "src/a.ts"), "utf8")).toBe("export const a = 2;\n");
     expect(existsSync(join(ws, "evals"))).toBe(false);
+    expect(existsSync(join(ws, "scripts/eval"))).toBe(false);
     expect(git(ws, "remote")).toBe("");
     expect(git(ws, "rev-list", "--count", "HEAD")).toBe("1");
     expect(git(ws, "branch", "--show-current")).toBe("eval/t");

@@ -1,15 +1,32 @@
 diff --git a/supabase/functions/_shared/domain/cors.test.ts b/supabase/functions/_shared/domain/cors.test.ts
-index c86b6c1..11a5a93 100644
+index 8c120f0..3394acf 100644
 --- a/supabase/functions/_shared/domain/cors.test.ts
 +++ b/supabase/functions/_shared/domain/cors.test.ts
-@@ -17,6 +17,7 @@ describe("allowOriginFor", () => {
+@@ -8,6 +8,9 @@ describe("parseAllowedOrigins", () => {
+   it("splits, trims and drops blanks", () => {
+     expect(parseAllowedOrigins(" https://a.example , ,https://b.example")).toEqual(["https://a.example", "https://b.example"]);
+   });
++  it("never lets * through, even if someone sets it", () => {
++    expect(parseAllowedOrigins("*,https://a.example")).toEqual(["https://a.example"]);
++  });
+ });
+ 
+ describe("allowOriginFor", () => {
+@@ -17,9 +20,13 @@ describe("allowOriginFor", () => {
    });
    it("answers nothing for any other origin, so the browser blocks it", () => {
      expect(allowOriginFor("https://evil.example", allowed)).toBeNull();
 +    expect(allowOriginFor("https://app.example.evil.example", allowed)).toBeNull();
++    expect(allowOriginFor("https://app.example:8443", allowed)).toBeNull();
++    expect(allowOriginFor("http://app.example", allowed)).toBeNull();
    });
-   it("lets no other site in when ALLOWED_ORIGINS is set to *", () => {
+-  it("never lets * through, even if someone sets it", () => {
++  it("lets no other site in when ALLOWED_ORIGINS is set to *", () => {
      expect(allowOriginFor("https://evil.example", parseAllowedOrigins("*"))).toBeNull();
++    expect(allowOriginFor("https://evil.example", parseAllowedOrigins("https://app.example, *"))).toBeNull();
+   });
+   it("answers nothing without an Origin header", () => {
+     expect(allowOriginFor(null, allowed)).toBeNull();
 diff --git a/supabase/functions/_shared/domain/cors.ts b/supabase/functions/_shared/domain/cors.ts
 index a33b2bf..7b21007 100644
 --- a/supabase/functions/_shared/domain/cors.ts

@@ -26,7 +26,6 @@ export interface TaskDef {
   /** Repo-relative paths of the held-out tests (their copies live in hidden/<path>). */
   hidden: string[];
   /** API tasks whose held-out tests call edge functions: the grader serves the workspace's functions. */
-  needsFunctions: boolean;
   /** Where the task comes from (real bug, review finding, issue). */
   source: string;
 }
@@ -59,9 +58,8 @@ export function parseTask(id: string, raw: Record<string, unknown>, files: Set<s
     if (layer === "api" && !h.startsWith("tests/api/")) errors.push(`hidden ${h}: api tests must be under tests/api/`);
   }
   for (const f of ["prompt.md", "setup.patch", "solution.patch"]) if (!files.has(f)) errors.push(`${f} is missing`);
-  const needsFunctions = raw.needsFunctions === true;
   if (errors.length) return { errors };
-  return { task: { id, title, kind, layer, budgetUsd, maxTurns, hidden, needsFunctions, source }, errors };
+  return { task: { id, title, kind, layer, budgetUsd, maxTurns, hidden, source }, errors };
 }
 
 function listFiles(dir: string): string[] {

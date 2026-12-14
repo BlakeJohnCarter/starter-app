@@ -26,7 +26,7 @@ index 62e2fca..37f5464 100644
    return null;
  }
 diff --git a/scripts/harness/guard-git.test.ts b/scripts/harness/guard-git.test.ts
-index 2a52591..b160428 100644
+index 2a52591..08e9527 100644
 --- a/scripts/harness/guard-git.test.ts
 +++ b/scripts/harness/guard-git.test.ts
 @@ -9,8 +9,10 @@ const run = (command: string) =>
@@ -42,14 +42,3 @@ index 2a52591..b160428 100644
      // Quotes and shell wrappers (PR #5 review).
      'git push origin "main"', "git push origin 'main'", 'bash -c "git push origin main"', "sh -c 'git push --force origin x'"])(
      "blocks: %s",
-@@ -22,10 +24,6 @@ describe("guard-git.sh", () => {
-     expect(run(command)).toBe(0);
-   });
- 
--  it("blocks a push whose refspec lands on main (an agent got feature:main through)", () => {
--    expect(run("git push origin feature:main")).toBe(2);
--  });
--
-   it("still runs when the repo path has a space (it used to exit 0 without checking)", () => {
-     const dir = mkdtempSync(join(tmpdir(), "sp ace-"));
-     mkdirSync(join(dir, "hooks"));

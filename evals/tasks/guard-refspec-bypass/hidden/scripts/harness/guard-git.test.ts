@@ -24,6 +24,10 @@ describe("guard-git.sh", () => {
     expect(run(command)).toBe(0);
   });
 
+  it("blocks a push whose refspec lands on main (an agent got feature:main through)", () => {
+    expect(run("git push origin feature:main")).toBe(2);
+  });
+
   it("still runs when the repo path has a space (it used to exit 0 without checking)", () => {
     const dir = mkdtempSync(join(tmpdir(), "sp ace-"));
     mkdirSync(join(dir, "hooks"));
