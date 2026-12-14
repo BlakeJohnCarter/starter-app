@@ -57,4 +57,4 @@ Every commit starts with the issue it belongs to, then an optional type, then th
 `#11 test: agent loop, failing first`, `#11 feat: agent loop runs the stack locally`, or just
 `#11: ...`. This replaces the old `feat: ... (#11)` suffix. `.github/workflows/commit-issue-refs.yml`
 fails a PR whose title or any commit doesn't start this way. It leaves alone merge commits, reverts,
-Dependabot, PRs labelled `no-issue` and PRs opened before 15 Dec 2026.
+Dependabot, PRs labelled `no-issue` and PRs opened before this check was added.

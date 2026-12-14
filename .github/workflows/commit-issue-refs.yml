@@ -36,7 +36,7 @@ jobs:
         run: |
           set -euo pipefail
           # PRs opened before the rule existed keep their old titles and commits.
-          CUTOFF='2026-12-14T21:00:00Z'
+          CUTOFF='2026-12-14T20:45:00Z'
           if [[ "$PR_CREATED" < "$CUTOFF" ]]; then
             echo "PR opened before the commit rule, skipping."; exit 0
           fi
