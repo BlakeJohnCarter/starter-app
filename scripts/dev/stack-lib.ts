@@ -21,9 +21,9 @@ export function diagnoseFunctions(log: string): string {
   if (/invalid peer certificate|UnknownIssuer/i.test(log)) {
     return [
       "Edge functions can't load their npm modules: the edge runtime doesn't trust this sandbox's TLS proxy",
-      "(invalid peer certificate). It has no setting for an extra CA, so edge-function tests run in CI only here.",
-      "Everything else works: `npm run stack -- --db-only`, then `npm run gen` and the endpoint tests that don't",
-      "call /functions/v1 (see docs/harness.md, \"Cloud agent sessions\").",
+      "(invalid peer certificate). Preload the modules with `bash scripts/dev/preload-edge-deps.sh`, then run",
+      "`npm run stack` again. Until then `npm run stack -- --db-only` gives you the database for `npm run gen`",
+      "and the endpoint tests that don't call /functions/v1 (see docs/harness.md, \"Cloud agent sessions\").",
     ].join("\n");
   }
   return log.split("\n").filter(Boolean).slice(-20).join("\n");

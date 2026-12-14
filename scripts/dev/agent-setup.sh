@@ -4,10 +4,14 @@
 # Safe to re-run: each step skips itself when already done. The last line of output says what is ready.
 set -u
 cd "$(dirname "$0")/../.."
+mkdir -p logs
 
-if [ ! -d node_modules ] || [ package-lock.json -nt node_modules/.package-lock.json ]; then
+# Only into an empty tree: npm ci deletes node_modules first, which would break the agent's own commands.
+if [ ! -d node_modules ]; then
   echo "Installing dependencies (npm ci)..."
   npm ci --no-audit --no-fund > logs/npm-ci.log 2>&1 || { echo "FAILED: npm ci (logs/npm-ci.log)"; exit 1; }
+elif [ package-lock.json -nt node_modules/.package-lock.json ]; then
+  echo "Note: package-lock.json is newer than node_modules. Run npm ci yourself when nothing else is running."
 fi
 
 if ! docker info > /dev/null 2>&1; then

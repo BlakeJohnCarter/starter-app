@@ -28,3 +28,20 @@ export function staleMessage(stale: string[], patch: string): string {
     "Never edit these files by hand.",
   ].join("\n");
 }
+
+/**
+ * Compare migration files with the versions the running database has applied. Generating from a database on
+ * other migrations would write wrong types, so gen.ts refuses unless both lists are empty.
+ */
+export function migrationDrift(files: string[], applied: string[]): { missing: string[]; extra: string[] } {
+  const onDisk = files.map((f) => /^(\d+)_.*\.sql$/.exec(f)?.[1]).filter((v): v is string => Boolean(v));
+  const inDb = new Set(applied);
+  const disk = new Set(onDisk);
+  return { missing: onDisk.filter((v) => !inDb.has(v)).sort(), extra: applied.filter((v) => !disk.has(v)).sort() };
+}
+
+/** Files whose content differs between two snapshots (path to content), so uncommitted but correct files pass. */
+export function changedBy(before: Map<string, string>, after: Map<string, string>): string[] {
+  const paths = new Set([...before.keys(), ...after.keys()]);
+  return [...paths].filter((p) => before.get(p) !== after.get(p)).sort();
+}

@@ -32,8 +32,8 @@ $(echo "$out" | tail -40)"
 out=$(node --experimental-strip-types scripts/dev/gen.ts --check --if-affected "$base" 2>&1)
 case $? in
   1) block "$out" ;;
-  3) if [ -z "$again" ]; then block "$out"; fi
-     printf "Stopping with generated files unchecked (no local stack):\n%s\n" "$out" >&2 ;;
+  2|3) if [ -z "$again" ]; then block "$out"; fi
+     printf "Stopping with generated files unchecked:\n%s\n" "$out" >&2 ;;
 esac
 if ! out=$(node --experimental-strip-types scripts/harness/check-tests-changed.ts --working 2>&1); then
   [ -z "$again" ] && block "$out"

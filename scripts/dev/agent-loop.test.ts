@@ -78,7 +78,7 @@ describe("setup scripts are safe to run by hand and alongside the agent", () => 
   });
 
   it("setup never reinstalls over an existing node_modules (npm ci deletes it while the agent works)", () => {
-    expect(setup).not.toMatch(/package-lock\.json -nt/);
+    expect(setup).not.toMatch(/node_modules \] \|\| \[ package-lock/);
     expect(setup).toMatch(/\[ ! -d node_modules \]/);
   });
 });

@@ -110,39 +110,6 @@ about 3 minutes per run with the whole context loaded, and in PR #3 8 of 11 red 
   After adding an `npm:` import to a function, run `bash scripts/dev/preload-edge-deps.sh` before `npm run stack`.
 - **So, in a cloud session:** all 147 endpoint tests run locally in about 10 seconds. A full setup from a
   fresh volume with images cached took 14 seconds. `npm run gen` works (it needs only the database).
-- **Context:** a one-line rule in `CLAUDE.md` points to the `secure-change` skill (which ASVS requirements a
-  kind of change touches, and how to prove them) and the read-only `security-reviewer` agent.
-  `docs/security/policy.md` holds the rules ASVS wants written down.
-- **Harness:** semgrep rules named after ASVS ids, the migration gate, header and password tests, the
-  dependency audit, pinned actions and least-privilege CI tokens. `security/asvs-controls.json` maps all 246
-  Level 1 and 2 requirements to a test, rule, provider or gap. CI fails if a requirement is unmapped, cited
-  evidence disappears or the gap count rises; whether a test really covers its requirement is review
-  (`docs/security/controls.md`).
-- **Agentic risks** (OWASP Top 10 for Agentic Applications 2026): the guard hook and deny list limit tool
-  misuse (ASI02), the MCP server acts as the caller (ASI03), pinned MCP servers and actions cover the agentic
-  supply chain (ASI04), and the skill tells the agent that issue text, web pages and tool output are data
-  (ASI01, ASI06). What is still open is in `docs/reports/owasp-soc2-harness.md`.
-
-## Cloud agent sessions (measured 13 Dec 2026, issue #11)
-
-The endpoint tests and `npm run gen` are expected to run in cloud sessions, not only in CI. A wait on CI costs
-about 3 minutes per run with the whole context loaded, and in PR #3 8 of 11 red runs were stale generated files.
-
-- **Start:** the SessionStart hook (`.claude/hooks/session-start.sh`) runs `scripts/dev/agent-setup.sh` in the
-  background when `CLAUDE_CODE_REMOTE=true`: `npm ci` if needed, `dockerd`, then `npm run stack`. The session
-  doesn't wait. Progress and the final READY line are in `logs/agent-setup.log`. `AGENT_SETUP=0` turns it off.
-- **Docker** is installed but not running in a fresh sandbox; the setup starts `dockerd` (as root, or `sudo -n`).
-- **Cold start takes about 5 minutes** (4m53s measured): the CLI pulls about 5 GB of images. Pulls from
-  `pkg-containers.githubusercontent.com` are refused by the network policy; the CLI falls back to
-  `public.ecr.aws`, so this works without changes. A restart with images cached takes about 1 second.
-- **Edge functions don't start here.** The edge runtime fetches `npm:` modules at boot and doesn't trust the
-  sandbox's TLS proxy (`invalid peer certificate: UnknownIssuer` in `logs/functions.log`). It ignores
-  `DENO_CERT`, `DENO_TLS_CA_STORE` and the system CA store (all tried), and has no CA option. `npm run stack`
-  says so after about 30 seconds and exits 3 (database ready, functions not) instead of waiting 2 minutes.
-  Installing a Deno CLI to pre-fill the module cache was blocked by auto mode, so this needs a decision.
-- **So, in a cloud session:** 124 of 147 endpoint tests run locally in about 30 seconds. The 23 that call
-  `/functions/v1` (`edge-functions`, `mcp`, parts of `invitations` and `attachments`) run in CI only.
-  `npm run gen` works (it needs only the database).
 - **Context:** `npm run stack` keeps the CLI's output in `logs/stack.log` (75 KB on a cold start, about
   19k tokens) and prints one line. Read the log only when the summary says something failed.
 

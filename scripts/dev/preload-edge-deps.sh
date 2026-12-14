@@ -6,6 +6,7 @@
 # Run by scripts/dev/agent-setup.sh, or by hand. Does nothing where no TLS proxy is in the way.
 set -u
 cd "$(dirname "$0")/../.."
+mkdir -p logs
 
 ca="${NODE_EXTRA_CA_CERTS:-}"
 if [ -z "$ca" ] || [ ! -f "$ca" ]; then exit 0; fi # no proxy CA: the runtime downloads modules itself

@@ -74,8 +74,12 @@ jobs:
       - name: Fail if generated files were stale
         if: always() && steps.gen.outcome == 'failure'
         run: |
+          if ! test -f logs/generated.patch; then
+            echo "::error::Regenerating types or Swagger failed (not stale files). See the 'Generated files' step log."
+            exit 1
+          fi
           echo "::error::Generated files are stale. Run npm run gen locally and commit, or download the generated-patch artifact and git apply logs/generated.patch"
-          cat logs/generated.patch | head -200
+          head -200 logs/generated.patch
           exit 1
       - if: always() && steps.gen.outcome == 'failure'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
