@@ -44,7 +44,7 @@ owner asked for:
 9. **Errors and refusals are different things.** "The check failed" is a 500; "you may not" is a 403/429.
    Never let one pose as the other.
 10. **Build what a product needs, not what a template might need.** New patterns go in when a real product
-    needs them (`docs/backlog.md`, P2).
+    needs them (`priority:low` issues, see `docs/issues.md`).
 
 ## 3. Context engineering: what an agent knows
 
@@ -91,7 +91,7 @@ review (CODEOWNERS for access and schema) → merge → database deploy to stagi
 | How the layers fit | [architecture.md](architecture.md) |
 | How the agent setup works | [harness.md](harness.md) |
 | What went wrong and what changed | [lessons.md](lessons.md) |
-| What's missing | [backlog.md](backlog.md) |
+| What's missing | GitHub Issues, see [issues.md](issues.md#reading-the-backlog) |
 | Why a decision was made | [decisions/](decisions/) |
 | Who can do what | [access-matrix.md](access-matrix.md) |
 | Testing, environments, deploy, operations, privacy, MCP | [testing.md](testing.md) · [environments.md](environments.md) · [deploy.md](deploy.md) · [operations.md](operations.md) · [privacy.md](privacy.md) · [mcp.md](mcp.md) |

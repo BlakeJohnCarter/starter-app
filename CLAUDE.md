@@ -85,5 +85,5 @@ docs/                    access-matrix.md, api/ (Swagger), architecture, testing
 `docs/environments.md` (local/staging/prod databases) · `docs/deploy.md` (Vercel + Supabase) ·
 `docs/mcp.md` · `docs/issues.md` (filing and linking work) · `docs/privacy.md` (before storing anything about a
 person) · `docs/operations.md` (backups, restore, jobs, incidents) · `docs/harness.md` (how the agent setup works) ·
-`docs/backlog.md` · `docs/decisions/` (why things are the way they are) · `docs/security/policy.md` (security
+open work is GitHub Issues (`docs/issues.md`) · `docs/decisions/` (why things are the way they are) · `docs/security/policy.md` (security
 rules) · `docs/compliance/soc2.md` (what SOC 2 needs beyond code)
