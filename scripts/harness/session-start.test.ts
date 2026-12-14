@@ -15,7 +15,7 @@ function run(env: Record<string, string>) {
   const marker = join(dir, "ran");
   const r = spawnSync("bash", [hook], {
     input: JSON.stringify({ hook_event_name: "SessionStart", source: "startup" }),
-    env: { ...process.env, CLAUDE_PROJECT_DIR: dir, AGENT_SETUP_CMD: `touch ${marker}`, ...env },
+    env: { ...process.env, AGENT_SETUP: "", CLAUDE_CODE_REMOTE: "", CLAUDE_PROJECT_DIR: dir, AGENT_SETUP_CMD: `touch ${marker}`, ...env },
     encoding: "utf8",
   });
   // The setup runs in the background; give it a moment.

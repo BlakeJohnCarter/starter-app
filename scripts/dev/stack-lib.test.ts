@@ -33,8 +33,8 @@ describe("diagnoseFunctions: why the edge functions did not answer", () => {
     const log = 'worker boot error: Failed loading https://registry.npmjs.org/zod\n  0: invalid peer certificate: UnknownIssuer';
     const out = diagnoseFunctions(log);
     expect(out).toMatch(/certificate/i);
+    expect(out).toMatch(/preload-edge-deps\.sh/);
     expect(out).toMatch(/--db-only/);
-    expect(out).toMatch(/CI/);
   });
 
   it("otherwise shows the last 20 lines of the functions log", () => {

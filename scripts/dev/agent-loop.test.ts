@@ -67,3 +67,31 @@ describe("cloud agent sessions run the edge function tests too", () => {
     expect(preload).toMatch(/exit 0/);
   });
 });
+
+describe("setup scripts are safe to run by hand and alongside the agent", () => {
+  const setup = readFileSync("scripts/dev/agent-setup.sh", "utf8");
+  const preload = readFileSync("scripts/dev/preload-edge-deps.sh", "utf8");
+
+  it("both create logs/ before writing to it", () => {
+    expect(setup).toMatch(/mkdir -p logs/);
+    expect(preload).toMatch(/mkdir -p logs/);
+  });
+
+  it("setup never reinstalls over an existing node_modules (npm ci deletes it while the agent works)", () => {
+    expect(setup).not.toMatch(/package-lock\.json -nt/);
+    expect(setup).toMatch(/\[ ! -d node_modules \]/);
+  });
+});
+
+describe("generation errors are not reported as stale files", () => {
+  const gen = readFileSync("scripts/dev/gen.ts", "utf8");
+
+  it("gen.ts exits 2 when generation itself fails, and refuses to run against a database on other migrations", () => {
+    expect(gen).toMatch(/process\.exit\(2\)/);
+    expect(gen).toMatch(/migrationDrift/);
+  });
+
+  it("CI calls files stale only when the check wrote a patch", () => {
+    expect(ci).toMatch(/test -f logs\/generated\.patch/);
+  });
+});
