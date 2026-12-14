@@ -41,7 +41,10 @@ npm run stack               # once per session: Supabase (Docker), edge function
 ## Swagger
 
 `docs/api/openapi.json` is generated from the live local PostgREST (as a signed-in user) plus the edge
-functions, with each operation tagged with `x-permissions` from the matrix. View it:
+functions. PostgREST lists every verb on every table, so `build-api.ts` reads the local grants and keeps only
+what the `authenticated` role holds. Each operation gets `x-access` (who may call it) and, where the matrix
+applies, `x-permissions`; the rules are in `scripts/docs/openapi.ts`, and a new table or function without
+one fails the build. View it:
 
 ```bash
 npx serve docs/api   # then open the printed URL
