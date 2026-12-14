@@ -5,7 +5,7 @@
  * (https://code.claude.com/docs/en/hooks), so the hook does not need its own loop guard.
  */
 import { execFileSync, spawnSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -33,7 +33,14 @@ function greenRepo() {
   git("config", "user.email", "t@example.com");
   git("config", "user.name", "t");
   symlinkSync(resolve("node_modules"), join(dir, "node_modules"), "dir");
-  for (const f of ["scripts/harness/check-tests-changed.ts", "scripts/harness/tests-changed.ts", "scripts/security/check-migrations.mjs"]) {
+  for (const f of [
+    "scripts/harness/check-tests-changed.ts",
+    "scripts/harness/tests-changed.ts",
+    "scripts/security/check-migrations.mjs",
+    "scripts/dev/gen.ts",
+    "scripts/dev/generated-lib.ts",
+  ]) {
+    if (!existsSync(resolve(f))) continue; // files a later change adds
     mkdirSync(join(dir, f, ".."), { recursive: true });
     copyFileSync(resolve(f), join(dir, f));
   }
@@ -46,6 +53,14 @@ function greenRepo() {
   git("add", "."); git("commit", "-qm", "base");
   // Production code changed, no test changed: only the test gate is red.
   writeFileSync(join(dir, "src/a.ts"), "export const a = 2;\n");
+  return dir;
+}
+
+/** Like greenRepo, but a migration changed (with a test), and no local stack is running in it. */
+function migrationRepo() {
+  const dir = greenRepo();
+  writeFileSync(join(dir, "src/a.test.ts"), 'import { it } from "vitest";\nit("ok", () => {});\n');
+  writeFileSync(join(dir, "supabase/migrations/20261213000000_x.sql"), "comment on schema public is 'x';\n");
   return dir;
 }
 
@@ -86,5 +101,19 @@ describe("Stop hook", () => {
 
     it("honours TEST_GATE_SKIP=1 for a change that genuinely needs no test", () =>
       expect(stop(greenRepo(), false, { TEST_GATE_SKIP: "1" }).status).toBe(0));
+  });
+
+  describe("when a migration changed (generated files may be stale)", { timeout: 60_000 }, () => {
+    it("blocks the first stop and says how to regenerate, so CI doesn't find stale files", () => {
+      const r = stop(migrationRepo(), false);
+      expect(r.status).toBe(2);
+      expect(r.stderr).toMatch(/npm run gen\b/);
+    });
+
+    it("lets the second stop through when no stack can run here, so Claude can say so", () => {
+      const r = stop(migrationRepo(), true);
+      expect(r.status).toBe(0);
+      expect(r.stdout + r.stderr).toMatch(/generated files/i);
+    });
   });
 });

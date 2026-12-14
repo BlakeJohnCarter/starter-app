@@ -43,10 +43,12 @@ npm run test:e2e     # browser tests
 npm run stack:stop
 ```
 
-**Cloud agent sessions** have Docker installed but not running. Start the daemon first (`dockerd > /tmp/dockerd.log 2>&1 &`),
-then `npm run stack`. The database, auth, storage and REST work there, so the RLS and storage tests run. Edge
-functions may not start if the sandbox's network proxy uses a certificate the edge runtime doesn't trust; those
-tests then run in CI only.
+`npm run stack -- --db-only` skips the edge functions (enough for `npm run gen` and the REST/RPC tests).
+In a cloud session, `scripts/dev/preload-edge-deps.sh` (run by the session setup) lets the edge functions start behind the TLS proxy.
+`npm run gen` regenerates every generated file after a migration; `npm run gen:check` says whether they're stale.
+
+**Cloud agent sessions** start Docker and the stack by themselves in the background (SessionStart hook,
+`scripts/dev/agent-setup.sh`). What works there and what doesn't: `docs/harness.md`, "Cloud agent sessions".
 
 ## Seed data
 
