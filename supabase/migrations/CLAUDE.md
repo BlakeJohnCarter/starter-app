@@ -20,4 +20,4 @@ Checklist for every migration:
   and leave the hash column out of the column grants.
 - Emails: store lower-cased (CHECK) and compare with `=`. Never `like`/`ilike` on identifiers.
 
-After applying: `npm run db:reset && npm run gen && npm run test:api`.
+After applying: `npm run db:reset && npm run db:types && npm run docs:api && npm run docs:matrix && npm run test:api`.
