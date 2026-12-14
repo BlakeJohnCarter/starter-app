@@ -3,6 +3,14 @@ import { classify } from "./tests-changed.ts";
 
 /** Endpoint (tests/api) and browser (e2e) tests need the local Supabase stack, so red-first can't run them. */
 const NEEDS_STACK = [/^tests\//, /^e2e\//];
+/** Output generated from production code. The base must produce its own, so the branch's copy stays behind. */
+const GENERATED = [/^docs\/api\//];
+
+/** Changed files that go to the base worktree with the tests: everything but production code and generated output. */
+export function copiedToBase(files: string[]): string[] {
+  const { production } = classify(files);
+  return files.filter((f) => !production.includes(f) && !GENERATED.some((r) => r.test(f)));
+}
 
 export function redFirstCandidates(files: string[]): { unit: string[]; stackOnly: string[] } {
   const { tests } = classify(files);

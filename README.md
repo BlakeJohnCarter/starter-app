@@ -1,41 +1,174 @@
 # Starter App
 
-A template for products on **React + Supabase**, deployed on **Vercel**, built test-first through pull
-requests, with an **MCP server** so AI clients can use the app as its users.
+A template for products built on **React + Supabase** and hosted on **Vercel**. It is built test-first
+through pull requests, by people and AI agents working the same way, and it ships an **MCP server** so AI
+clients can use the app as its users.
 
-It distils what worked in ForeverShared (PostgREST as the API, RLS as authorization, an access matrix,
+It keeps what worked in ForeverShared (PostgREST as the API, RLS as the authorization, an access matrix,
 migration security checks, generated API docs) and fixes what didn't (giant components, database calls
-everywhere, rules copied between browser and server, context docs that drifted).
+everywhere, rules copied between browser and server, context docs that drifted). The thinking behind it is
+on one page: [docs/principles.md](docs/principles.md).
 
-## Start
+## What's in it
+
+**Stack.** React 19, Vite, TypeScript, Tailwind with shadcn/ui, React Query, React Router, zod. Supabase for
+Postgres, Auth, Storage and edge functions (Deno). Vitest and Playwright for tests. Sentry for errors.
+Vercel config with security headers. Node 22 (`.nvmrc`).
+
+**One example resource that proves every layer:** workspaces, their members and their notes. Copy its shape
+for real resources, then delete it.
+
+| Feature | Where |
+|---|---|
+| Sign in, protected routes | `src/features/auth` |
+| Workspaces with owner, editor and viewer roles; an app-wide admin with read-only support access | `src/features/workspaces`, `supabase/functions/_shared/domain/permissions.ts` |
+| Notes with file attachments in a private bucket | `src/features/notes`, `src/features/attachments`, [ADR 0006](docs/decisions/0006-storage-paths.md) |
+| Consent-based invitations: emailed single-use link, rate limited | `supabase/functions/invitations`, [ADR 0005](docs/decisions/0005-consent-based-invitations.md) |
+| Account page: export my data, delete my account; privacy page | `src/features/account`, `src/features/legal`, [docs/privacy.md](docs/privacy.md) |
+| MCP server that acts as the signed-in user | `supabase/functions/mcp`, [docs/mcp.md](docs/mcp.md) |
+| Audit log, rate limits, scheduled clean-up of deleted files | `supabase/migrations`, `supabase/functions/attachments-cleanup`, [docs/operations.md](docs/operations.md) |
+
+**How the code is laid out.** Each feature in `src/features/<name>/` goes `api.ts` (the only file allowed to
+call Supabase) → `queries.ts` (React Query hooks) → `components/` → page. Rules the browser and the server
+both need live once in `supabase/functions/_shared/domain/`. Who may do what is defined once in
+`permissions.ts`, enforced in Postgres by RLS, and generated into [docs/access-matrix.md](docs/access-matrix.md).
+The full map is in [docs/architecture.md](docs/architecture.md).
+
+## Run it locally
+
+You need Node 22 and Docker. The local Supabase stack is about 5 GB of images.
 
 ```bash
 npm install
-npm run db:start          # local Supabase in Docker
-npm run env:local         # .env.local from the local stack
-npm run functions:serve   # second terminal
-npm run dev               # http://127.0.0.1:5173
+npm run stack      # local Supabase in Docker + edge functions + .env.local, one command
+npm run dev        # http://127.0.0.1:5173
 ```
 
-```bash
-npm run check:full        # typecheck, lint, unit, migration rules, endpoint-per-role, Playwright
-```
+`npm run stack:stop` shuts it down. The local stack is the development database; there is no shared hosted
+dev database ([docs/environments.md](docs/environments.md)).
 
-## Read next
+## Test it
 
-- [docs/principles.md](docs/principles.md) — **start here**: the brief, engineering principles, how agents are set up
-- [CLAUDE.md](CLAUDE.md) — how work is done here (also for AI agents)
-- [docs/lessons.md](docs/lessons.md) — what went wrong and what changed
-- [docs/access-matrix.md](docs/access-matrix.md) — who can do what
-- [docs/testing.md](docs/testing.md) — the TDD loop, endpoint tests, Swagger
-- [docs/environments.md](docs/environments.md) — local, CI, staging, production databases
-- [docs/deploy.md](docs/deploy.md) — Vercel + Supabase, branch protection
-- [docs/mcp.md](docs/mcp.md) — the app's MCP server and agent MCP setup
-- [docs/harness.md](docs/harness.md) — how the agent setup works (context + harness engineering)
-- [docs/backlog.md](docs/backlog.md) — what's missing, prioritised
+| Command | Runs | Needs the stack |
+|---|---|---|
+| `npm test` | Unit tests (Vitest) | No |
+| `npm run check` | Typecheck, lint, unit tests with coverage, migration rules, ASVS control map, workflow pinning, access matrix, doc links | No |
+| `npm run test:api` | Every REST endpoint, RPC, edge function and MCP tool, called over HTTP as owner, editor, viewer, outsider, admin and anon | Yes |
+| `npm run test:e2e` | Playwright user flows | Yes |
+| `npm run check:full` | All of the above. Run it before opening a PR | Yes |
+
+The test-first loop and the role-matrix test are described in [docs/testing.md](docs/testing.md).
+
+## API docs (Swagger)
+
+`docs/api/openapi.json` (Swagger 2.0) and `docs/api/index.html` (Swagger UI) are generated by
+`npm run docs:api` from the local database and are never edited by hand. View them with `npx serve docs/api`.
+
+- REST and RPC come from the local PostgREST, cut down to the operations a signed-in user holds a grant for.
+  PostgREST on its own lists every verb on every table.
+- Every operation carries `x-access` (who may call it), plus `x-permissions` where a matrix permission applies.
+  Database functions and edge functions have response schemas.
+- The edge functions (`invitations`, `mcp`, `attachments-cleanup`) are described in `scripts/docs/build-api.ts`,
+  with request bodies generated from the shared zod schemas.
+- A new table or function with no access line in `scripts/docs/openapi.ts` fails the build. CI regenerates
+  the file and fails if the committed copy is stale. `scripts/docs/api-spec.test.ts` checks the committed copy.
+- File bytes go through Supabase Storage (`/storage/v1`), which is Supabase's own API and is not listed.
+
+## How work is done here
+
+Issue → branch → failing test, committed → smallest fix → `npm run check` → PR → CI green → review → merge.
+One GitHub issue per PR ([docs/issues.md](docs/issues.md)). Nobody pushes to `main`. The rules agents follow
+are in [CLAUDE.md](CLAUDE.md), and people follow the same ones.
+
+## Harness engineering: what an agent can do, and how fast it learns it was wrong
+
+The harness makes the wrong thing hard and catches it when it happens anyway. Feedback comes fastest first.
+Details are in [docs/harness.md](docs/harness.md).
+
+| When | Gate | What it does |
+|---|---|---|
+| After every file edit | PostToolUse hook, `.claude/hooks/lint-edited-file.sh` | ESLint on that file in about 2 seconds; errors go straight back to the agent |
+| Before every command | PreToolUse guard, `.claude/hooks/guard-git.sh` and `guard-command.mjs`; deny list in `.claude/settings.json` | Blocks pushes to `main`, force pushes, hosted `db push` and `link`, and reading `.env` |
+| Before the agent stops | Stop hook, `.claude/hooks/stop-checks.sh` | Typecheck, migration rules, unit tests and the test gate. Red keeps the agent working |
+| On the PR | `ci.yml` | Test gate (production code needs a test change), red-first (changed unit tests must fail on the base code), typecheck, lint, coverage, ASVS map, generated types and Swagger not stale, schema drift, endpoint tests per role, Playwright |
+| On the PR | `security.yml` | gitleaks, semgrep rules named after ASVS ids, migration rules, dependency audit with fix windows, SBOM |
+| On the PR | `pr-issue-link.yml` | The PR names its issue |
+| Weekly | `schema-drift.yml` | The hosted schema still matches the migrations |
+| On merge | `deploy-db.yml` | Migrations to staging; production by manual dispatch with approval |
+
+Hooks and gates have their own tests in `scripts/harness/`, including bypasses found in review. Every custom
+check's error message says what to do instead.
+
+## Context engineering: what an agent knows, and when
+
+Context is the agent's working memory, so the always-loaded part stays short and the rest loads when needed.
+
+| Layer | Files | Loads |
+|---|---|---|
+| Map and hard rules | `CLAUDE.md` (`AGENTS.md` points to it for other tools) | Every session |
+| Local rules | `CLAUDE.md` in `src/features/`, `supabase/migrations/`, `supabase/functions/`, `tests/` | When the agent works in that folder |
+| Procedures (skills) | `.claude/skills/`: `tdd`, `new-resource`, `new-migration`, `secure-change` | When a task matches |
+| Reviewer agent | `.claude/agents/security-reviewer.md` | Before a PR that touches security |
+| Tools (MCP) | `.mcp.json`: `supabase-local` (inspect the local database), `playwright` (drive the app) | Every session |
+| Reference | `docs/`, with decisions in `docs/decisions/` (ADRs 0001 to 0006) | When the agent decides to read them |
+| Lessons | [docs/lessons.md](docs/lessons.md) | Before harness or process work |
+
+Rules live next to the code they govern and change in the same PR. Anything checkable becomes a lint rule,
+semgrep rule, test or hook, and the prose only explains why. Generated files (types, Swagger, access matrix)
+can't drift because CI regenerates them.
+
+## Security
+
+The target is OWASP ASVS 5.0 Level 2. `security/asvs-controls.json` maps every Level 1 and 2 requirement
+to a test, rule, provider responsibility or recorded gap, and CI fails if one goes unmapped or its evidence
+disappears. RLS is the only authorization. The service role is used only for the one step the caller can't
+do, and never in the MCP server. See [SECURITY.md](SECURITY.md), [docs/security/policy.md](docs/security/policy.md),
+[docs/security/controls.md](docs/security/controls.md) and [docs/compliance/soc2.md](docs/compliance/soc2.md).
+
+## Not done yet
+
+- **Nothing is deployed.** There are no hosted Supabase projects, Vercel project or deploy secrets yet (#9).
+  Until the secrets exist, the weekly schema-drift job fails, and so will `deploy-db.yml` on the next merge
+  that touches `supabase/`.
+- **Branch protection is not enforced.** It needs GitHub Pro on a private repo, or a public repo (#7).
+- **The test gate proves a test changed, not that it covers the change.** Red-first only checks unit tests (#15).
+- **The harness is not measured yet.** There is no eval of real tasks with pass rate and cost (#12).
+- **OAuth for third-party MCP clients** is left out on purpose until a product needs it ([docs/mcp.md](docs/mcp.md)).
+
+The full open list is in [GitHub Issues](https://github.com/BlakeJohnCarter/starter-app/issues).
+
+## Work to date
+
+Dates are New Zealand time.
+
+| Date | Done |
+|---|---|
+| 10 Dec 2026 | Template built: roles and permission matrix, workspaces and notes, MCP server, endpoint-per-role tests, Swagger. First audit ([docs/backlog.md](docs/backlog.md)) |
+| 13 Dec 2026 | #3: audit gaps closed. Consent-based invites, private file storage, test-first gate, error boundary and Sentry, JSON logs with request ids, rate limits, CORS allow-list, audit log, data export, account deletion, privacy page |
+| 13 Dec 2026 | #5: review of #3. Guard bypasses fixed; principles entry page and lessons log added |
+| 13 Dec 2026 | #36: OWASP ASVS 5.0 Level 2 control map, security gates in CI, SOC 2 evidence |
+| 13 Dec 2026 | #37: test database built and checked the same way as production, with a drift check |
+| 13 Dec 2026 | #4: research report on harness and context engineering ([docs/research/](docs/research/harness-engineering-landscape.md)) |
+| 13 Dec 2026 | #38: review of the open PRs ([docs/reports/pr-review-2026-12-13.md](docs/reports/pr-review-2026-12-13.md)) |
+| 13 Dec 2026 | #2: work tracked in GitHub Issues, one issue per PR |
+| 13 Dec 2026 | #44 to #49: Dependabot updates to actions and dependencies |
+| 14 Dec 2026 | #57: this README, and Swagger cut to what a signed-in user can call, with access and response schemas |
+
+In progress as draft PRs, not merged: the post-merge review and harness retro (#51), the agent loop with the
+stack in cloud sessions and generated files in one CI step (#52), and Supabase's security linter in CI (#56).
+The [pull requests](https://github.com/BlakeJohnCarter/starter-app/pulls) page has the current state.
 
 ## Make it yours
 
-1. Rename in `package.json`, `supabase/config.jsonc` (`project_id`), `index.html`.
-2. Use the `new-resource` skill (or copy `notes/`) for your first real resource, test-first.
-3. Delete the example resource once yours replaces it (migrations, `features/notes`, tests, MCP tools).
+1. Rename in `package.json`, `supabase/config.jsonc` (`project_id`) and `index.html`.
+2. Build your first real resource test-first with the `new-resource` skill, copying `notes`.
+3. Delete the example resource once yours replaces it: migrations, `features/notes`, tests and MCP tools.
+
+## Where to read next
+
+- [docs/principles.md](docs/principles.md): start here. The brief, the engineering principles, how agents are set up
+- [CLAUDE.md](CLAUDE.md): how work is done here, for people and agents
+- [docs/architecture.md](docs/architecture.md) · [docs/access-matrix.md](docs/access-matrix.md) · [docs/testing.md](docs/testing.md)
+- [docs/environments.md](docs/environments.md) · [docs/deploy.md](docs/deploy.md) · [docs/operations.md](docs/operations.md)
+- [docs/harness.md](docs/harness.md) · [docs/lessons.md](docs/lessons.md) · [docs/backlog.md](docs/backlog.md) · [docs/decisions/](docs/decisions/)
+- [docs/mcp.md](docs/mcp.md) · [docs/privacy.md](docs/privacy.md) · [docs/issues.md](docs/issues.md)
