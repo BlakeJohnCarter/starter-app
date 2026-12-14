@@ -34,4 +34,10 @@ describe("classify(changed files)", () => {
       expect(classify(["src/x.ts", helper]).ok, helper).toBe(false);
     }
   });
+
+  it("does not count an eval task's held-out test as a test: it never runs against this repo's code", () => {
+    const heldOut = "evals/tasks/cors-allow-list/hidden/supabase/functions/_shared/domain/cors.test.ts";
+    expect(classify(["src/x.ts", heldOut]).ok).toBe(false);
+    expect(classify(["src/x.ts", heldOut]).tests).toEqual([]);
+  });
 });
