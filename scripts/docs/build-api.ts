@@ -71,7 +71,10 @@ const who = (p: Permission) => [...PERMISSIONS[p], ...(ADMIN_PERMISSIONS.include
 const failure = { type: "object", required: ["success", "error"], properties: { success: { type: "boolean", enum: [false] }, error: { type: "string" }, code: { type: "string" }, requestId: { type: "string" } } };
 const fails = (codes: Record<number, string>) =>
   Object.fromEntries(Object.entries(codes).map(([status, description]) => [status, { description, schema: failure }]));
-const edge = (op: Operation): Record<string, Operation> => ({ post: { tags: ["Edge functions"], ...op } });
+// Like annotate() does for REST, the access sentence also goes in the description, which Swagger UI shows.
+const edge = (op: Operation): Record<string, Operation> => ({
+  post: { tags: ["Edge functions"], ...op, description: `${op.description}\n\n${op["x-access"]}` },
+});
 
 spec.paths["/functions/v1/invitations"] = edge({
   summary: "Invite someone to a workspace by email",

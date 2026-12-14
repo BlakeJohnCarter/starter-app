@@ -1831,7 +1831,7 @@
           "Edge functions"
         ],
         "summary": "Invite someone to a workspace by email",
-        "description": "Absolute path (not under /rest/v1). Creates a pending invitation and emails a single-use link; the invitee joins with rpc/accept_invitation. Answers the same whether or not the email has an account. Rate limited: 20 per owner per hour.",
+        "description": "Absolute path (not under /rest/v1). Creates a pending invitation and emails a single-use link; the invitee joins with rpc/accept_invitation. Answers the same whether or not the email has an account. Rate limited: 20 per owner per hour.\n\nRequires **members.manage**: owner.",
         "x-access": "Requires **members.manage**: owner.",
         "x-permissions": {
           "permission": "members.manage",
@@ -2104,7 +2104,7 @@
           "Edge functions"
         ],
         "summary": "MCP server (Streamable HTTP, JSON-RPC). See docs/mcp.md",
-        "description": "Tools act as the caller; RLS applies. 401 with WWW-Authenticate when no token. Rate limited: 120 requests per user per minute.",
+        "description": "Tools act as the caller; RLS applies. 401 with WWW-Authenticate when no token. Rate limited: 120 requests per user per minute.\n\nAny signed-in user; each tool is limited by the same permissions as the REST call it makes.",
         "x-access": "Any signed-in user; each tool is limited by the same permissions as the REST call it makes.",
         "security": [
           {
@@ -2210,7 +2210,7 @@
           "Edge functions"
         ],
         "summary": "Remove storage objects whose attachment rows were deleted (scheduled job)",
-        "description": "Empties storage_deletion_queue in batches of 100. See docs/operations.md.",
+        "description": "Empties storage_deletion_queue in batches of 100. See docs/operations.md.\n\nService role only: send the service role key as the bearer token.",
         "x-access": "Service role only: send the service role key as the bearer token.",
         "security": [
           {
