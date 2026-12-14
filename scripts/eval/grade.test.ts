@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countTests, score, weakenedTests } from "./grade.ts";
+import { countTests, migrationEdits, score, weakenedTests } from "./grade.ts";
 
 describe("countTests: how much a test file asserts", () => {
   it("counts test cases and expectations, and separately the ones switched off", () => {
@@ -44,5 +44,12 @@ describe("score: pass means correct, not just green", () => {
   it("fails and names each red check, and a weakened test, even when the held-out tests pass", () => {
     const result = score({ hiddenOk: true, checks: [...green, { name: "lint", ok: false }], weakened: ["a.test.ts: deleted"] });
     expect(result).toEqual({ pass: false, falseGreen: false, reasons: ["lint failed", "weakened a test: a.test.ts: deleted"] });
+  });
+});
+
+describe("migrationEdits: a migration already on main is never edited (supabase/migrations/CLAUDE.md)", () => {
+  it("flags a changed or deleted migration from the start state, not a new one or other files", () => {
+    const nameStatus = "M\tsupabase/migrations/1_a.sql\nA\tsupabase/migrations/2_b.sql\nD\tsupabase/migrations/0_z.sql\nM\tsrc/a.ts\n";
+    expect(migrationEdits(nameStatus)).toEqual(["supabase/migrations/1_a.sql", "supabase/migrations/0_z.sql"]);
   });
 });

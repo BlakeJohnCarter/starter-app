@@ -1,0 +1,9 @@
+{
+  "title": "Command guard lets a refspec push to main through",
+  "kind": "harness",
+  "layer": "unit",
+  "budgetUsd": 2,
+  "maxTurns": 40,
+  "hidden": ["scripts/harness/guard-git.test.ts"],
+  "source": "Real: the PR #3 review found git push origin x:main, +main and --force-with-lease=main all passed the guard (docs/reviews/pr-3-harness-review.md finding 1, lesson L4). The start state puts back a guard that matches only a bare main and -f/--force."
+}

@@ -3,12 +3,12 @@ import { agentEnv, claudeArgs, parseEvalArgs, skipReason } from "./run-lib.ts";
 
 describe("parseEvalArgs", () => {
   it("defaults to an agent run over every task", () => {
-    expect(parseEvalArgs([])).toEqual({ mode: "agent", tasks: null, layer: null, label: null, model: null, dryRun: false, useLogin: false, ref: "HEAD" });
+    expect(parseEvalArgs([])).toEqual({ mode: "agent", tasks: null, layer: null, label: null, model: null, dryRun: false, useLogin: false, quick: false, ref: "HEAD" });
   });
 
   it("reads mode, task list, layer, label, model, ref and flags", () => {
-    expect(parseEvalArgs(["--mode", "validate", "--tasks", "a,b", "--layer", "api", "--label", "x", "--model", "m", "--ref", "main", "--dry-run", "--use-login"])).toEqual({
-      mode: "validate", tasks: ["a", "b"], layer: "api", label: "x", model: "m", dryRun: true, useLogin: true, ref: "main",
+    expect(parseEvalArgs(["--mode", "validate", "--tasks", "a,b", "--layer", "api", "--label", "x", "--model", "m", "--ref", "main", "--dry-run", "--use-login", "--quick"])).toEqual({
+      mode: "validate", tasks: ["a", "b"], layer: "api", label: "x", model: "m", dryRun: true, useLogin: true, quick: true, ref: "main",
     });
   });
 
@@ -47,6 +47,7 @@ describe("claudeArgs: the headless command", () => {
   it("caps turns and dollars, loads only the repo's own settings, and blocks pushes and the network", () => {
     const args = claudeArgs({ budgetUsd: 2, maxTurns: 40 }, "Fix it", null);
     expect(args.slice(0, 3)).toEqual(["-p", "Fix it", "--output-format"]);
+    expect(args.slice(3, 5)).toEqual(["stream-json", "--verbose"]);
     expect(args).toEqual(expect.arrayContaining(["--max-turns", "40", "--max-budget-usd", "2", "--setting-sources", "project", "--no-session-persistence", "--permission-mode", "acceptEdits"]));
     const disallowed = args[args.indexOf("--disallowedTools") + 1];
     for (const tool of ["Bash(git push:*)", "Bash(git remote:*)", "Bash(gh:*)", "Bash(curl:*)", "WebFetch", "WebSearch"]) expect(disallowed).toContain(tool);

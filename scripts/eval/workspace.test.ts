@@ -50,6 +50,12 @@ describe("createWorkspace", () => {
     expect(lstatSync(join(ws, "node_modules")).isSymbolicLink()).toBe(true);
   });
 
+  it("accepts an empty setup.patch: a task that starts from the repo as it is", () => {
+    writeFileSync(join(taskDir, "setup.patch"), "");
+    const ws = createWorkspace({ repoRoot: repo, ref: "HEAD", taskId: "t", taskDir, dest: mkdtempSync(join(tmpdir(), "ws-")) });
+    expect(readFileSync(join(ws, "src/a.ts"), "utf8")).toBe("export const a = 1;\n");
+  });
+
   it("says which patch failed and at which ref when the task has rotted", () => {
     writeFileSync(join(taskDir, "setup.patch"), patch("src/a.ts", "export const a = 9;", "export const a = 2;"));
     expect(() => createWorkspace({ repoRoot: repo, ref: "HEAD", taskId: "t", taskDir, dest: mkdtempSync(join(tmpdir(), "ws-")) })).toThrow(

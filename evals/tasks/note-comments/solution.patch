@@ -1,0 +1,562 @@
+diff --git a/docs/access-matrix.md b/docs/access-matrix.md
+index 4607795..aa5732d 100644
+--- a/docs/access-matrix.md
++++ b/docs/access-matrix.md
+@@ -40,6 +40,9 @@ edge-function auth check updates this file in the same pull request.
+ | `attachments.read` | ✅ | ✅ | ✅ | — | — | — |
+ | `attachments.create` | ✅ | ✅ | — | — | — | — |
+ | `attachments.delete` | ✅ | ✅ | — | — | — | — |
++| `comments.read` | ✅ | ✅ | ✅ | — | — | — |
++| `comments.create` | ✅ | ✅ | ✅ | — | — | — |
++| `comments.delete` | ✅ | — | — | — | — | — |
+ <!-- GENERATED:matrix END -->
+ 
+ Workspace creation is not a cell: any signed-in user may call `rpc/create_workspace` and becomes its owner.
+diff --git a/docs/api/openapi.json b/docs/api/openapi.json
+index 23698ee..1157747 100644
+--- a/docs/api/openapi.json
++++ b/docs/api/openapi.json
+@@ -1435,6 +1435,182 @@
+         ]
+       }
+     },
++    "/note_comments": {
++      "get": {
++        "parameters": [
++          {
++            "$ref": "#/parameters/rowFilter.note_comments.id"
++          },
++          {
++            "$ref": "#/parameters/rowFilter.note_comments.note_id"
++          },
++          {
++            "$ref": "#/parameters/rowFilter.note_comments.workspace_id"
++          },
++          {
++            "$ref": "#/parameters/rowFilter.note_comments.body"
++          },
++          {
++            "$ref": "#/parameters/rowFilter.note_comments.created_by"
++          },
++          {
++            "$ref": "#/parameters/rowFilter.note_comments.created_at"
++          },
++          {
++            "$ref": "#/parameters/select"
++          },
++          {
++            "$ref": "#/parameters/order"
++          },
++          {
++            "$ref": "#/parameters/range"
++          },
++          {
++            "$ref": "#/parameters/rangeUnit"
++          },
++          {
++            "$ref": "#/parameters/offset"
++          },
++          {
++            "$ref": "#/parameters/limit"
++          },
++          {
++            "$ref": "#/parameters/preferCount"
++          }
++        ],
++        "responses": {
++          "200": {
++            "description": "OK",
++            "schema": {
++              "items": {
++                "$ref": "#/definitions/note_comments"
++              },
++              "type": "array"
++            }
++          },
++          "206": {
++            "description": "Partial Content"
++          }
++        },
++        "tags": [
++          "note_comments"
++        ],
++        "security": [
++          {
++            "apikey": [],
++            "bearer": []
++          }
++        ]
++      },
++      "post": {
++        "parameters": [
++          {
++            "$ref": "#/parameters/body.note_comments"
++          },
++          {
++            "$ref": "#/parameters/select"
++          },
++          {
++            "$ref": "#/parameters/preferPost"
++          }
++        ],
++        "responses": {
++          "201": {
++            "description": "Created"
++          }
++        },
++        "tags": [
++          "note_comments"
++        ],
++        "security": [
++          {
++            "apikey": [],
++            "bearer": []
++          }
++        ]
++      },
++      "delete": {
++        "parameters": [
++          {
++            "$ref": "#/parameters/rowFilter.note_comments.id"
++          },
++          {
++            "$ref": "#/parameters/rowFilter.note_comments.note_id"
++          },
++          {
++            "$ref": "#/parameters/rowFilter.note_comments.workspace_id"
++          },
++          {
++            "$ref": "#/parameters/rowFilter.note_comments.body"
++          },
++          {
++            "$ref": "#/parameters/rowFilter.note_comments.created_by"
++          },
++          {
++            "$ref": "#/parameters/rowFilter.note_comments.created_at"
++          },
++          {
++            "$ref": "#/parameters/preferReturn"
++          }
++        ],
++        "responses": {
++          "204": {
++            "description": "No Content"
++          }
++        },
++        "tags": [
++          "note_comments"
++        ],
++        "security": [
++          {
++            "apikey": [],
++            "bearer": []
++          }
++        ]
++      },
++      "patch": {
++        "parameters": [
++          {
++            "$ref": "#/parameters/rowFilter.note_comments.id"
++          },
++          {
++            "$ref": "#/parameters/rowFilter.note_comments.note_id"
++          },
++          {
++            "$ref": "#/parameters/rowFilter.note_comments.workspace_id"
++          },
++          {
++            "$ref": "#/parameters/rowFilter.note_comments.body"
++          },
++          {
++            "$ref": "#/parameters/rowFilter.note_comments.created_by"
++          },
++          {
++            "$ref": "#/parameters/rowFilter.note_comments.created_at"
++          },
++          {
++            "$ref": "#/parameters/body.note_comments"
++          },
++          {
++            "$ref": "#/parameters/preferReturn"
++          }
++        ],
++        "responses": {
++          "204": {
++            "description": "No Content"
++          }
++        },
++        "tags": [
++          "note_comments"
++        ],
++        "security": [
++          {
++            "apikey": [],
++            "bearer": []
++          }
++        ]
++      }
++    },
+     "/note_attachments": {
+       "get": {
+         "parameters": [
+@@ -3094,6 +3270,46 @@
+       },
+       "type": "object"
+     },
++    "note_comments": {
++      "required": [
++        "id",
++        "note_id",
++        "workspace_id",
++        "body",
++        "created_at"
++      ],
++      "properties": {
++        "id": {
++          "default": "gen_random_uuid()",
++          "description": "Note:\nThis is a Primary Key.<pk/>",
++          "format": "uuid",
++          "type": "string"
++        },
++        "note_id": {
++          "format": "uuid",
++          "type": "string"
++        },
++        "workspace_id": {
++          "format": "uuid",
++          "type": "string"
++        },
++        "body": {
++          "format": "text",
++          "type": "string"
++        },
++        "created_by": {
++          "default": "auth.uid()",
++          "format": "uuid",
++          "type": "string"
++        },
++        "created_at": {
++          "default": "now()",
++          "format": "timestamp with time zone",
++          "type": "string"
++        }
++      },
++      "type": "object"
++    },
+     "note_attachments": {
+       "required": [
+         "id",
+@@ -3676,6 +3892,51 @@
+       "in": "query",
+       "type": "string"
+     },
++    "body.note_comments": {
++      "name": "note_comments",
++      "description": "note_comments",
++      "required": false,
++      "in": "body",
++      "schema": {
++        "$ref": "#/definitions/note_comments"
++      }
++    },
++    "rowFilter.note_comments.id": {
++      "name": "id",
++      "required": false,
++      "in": "query",
++      "type": "string"
++    },
++    "rowFilter.note_comments.note_id": {
++      "name": "note_id",
++      "required": false,
++      "in": "query",
++      "type": "string"
++    },
++    "rowFilter.note_comments.workspace_id": {
++      "name": "workspace_id",
++      "required": false,
++      "in": "query",
++      "type": "string"
++    },
++    "rowFilter.note_comments.body": {
++      "name": "body",
++      "required": false,
++      "in": "query",
++      "type": "string"
++    },
++    "rowFilter.note_comments.created_by": {
++      "name": "created_by",
++      "required": false,
++      "in": "query",
++      "type": "string"
++    },
++    "rowFilter.note_comments.created_at": {
++      "name": "created_at",
++      "required": false,
++      "in": "query",
++      "type": "string"
++    },
+     "body.note_attachments": {
+       "name": "note_attachments",
+       "description": "note_attachments",
+diff --git a/scripts/security/check-migrations.mjs b/scripts/security/check-migrations.mjs
+index 9966559..5c41714 100644
+--- a/scripts/security/check-migrations.mjs
++++ b/scripts/security/check-migrations.mjs
+@@ -17,7 +17,7 @@ const MIGRATIONS = 'supabase/migrations';
+ 
+ // Tables holding user content. R5: never open these to anon. Add each new content table here.
+ const CONTENT_TABLES =
+-  /^(?:public\.)?"?(workspaces|workspace_members|notes|profiles|invitations|note_attachments|audit_log)"?$/i;
++  /^(?:public\.)?"?(workspaces|workspace_members|notes|profiles|invitations|note_attachments|note_comments|audit_log)"?$/i;
+ 
+ /** Strip `--` line comments and block comments, keeping allow markers visible. */
+ function stripComments(sql) {
+diff --git a/src/lib/database.types.ts b/src/lib/database.types.ts
+index 0d2479e..f996d05 100644
+--- a/src/lib/database.types.ts
++++ b/src/lib/database.types.ts
+@@ -78,6 +78,26 @@ isOneToOne: false
+                     {
+       foreignKeyName: "note_attachments_note_id_workspace_id_fkey"
+       columns: ["note_id","workspace_id"]
++isOneToOne: false
++      referencedRelation: "notes"
++      referencedColumns: ["id","workspace_id"]
++    }
++                  ]
++                },"note_comments": {
++                  Row: {
++                    "body": string,"created_at": string,"created_by": string | null,"id": string,"note_id": string,"workspace_id": string
++                  }
++                  ComputedFields: never
++                  Insert: {
++                    "body": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"note_id": string,"workspace_id": string
++                  }
++                  Update: {
++                    "body"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"note_id"?: string,"workspace_id"?: string
++                  }
++                  Relationships: [
++                    {
++      foreignKeyName: "note_comments_note_id_workspace_id_fkey"
++      columns: ["note_id","workspace_id"]
+ isOneToOne: false
+       referencedRelation: "notes"
+       referencedColumns: ["id","workspace_id"]
+diff --git a/supabase/functions/_shared/domain/permissions.ts b/supabase/functions/_shared/domain/permissions.ts
+index c0fba80..268fa84 100644
+--- a/supabase/functions/_shared/domain/permissions.ts
++++ b/supabase/functions/_shared/domain/permissions.ts
+@@ -32,6 +32,9 @@ export const PERMISSIONS = {
+   "attachments.read": ["viewer", "editor", "owner"],
+   "attachments.create": ["editor", "owner"],
+   "attachments.delete": ["editor", "owner"],
++  "comments.read": ["viewer", "editor", "owner"],
++  "comments.create": ["viewer", "editor", "owner"],
++  "comments.delete": ["owner"], // anyone's comment; authors may always delete their own
+ } as const satisfies Record<string, readonly WorkspaceRole[]>;
+ 
+ export type Permission = keyof typeof PERMISSIONS;
+diff --git a/supabase/migrations/20261214000200_note_comments.sql b/supabase/migrations/20261214000200_note_comments.sql
+new file mode 100644
+index 0000000..9b6c3b2
+--- /dev/null
++++ b/supabase/migrations/20261214000200_note_comments.sql
+@@ -0,0 +1,35 @@
++-- Comments on notes. Anyone in the workspace may read and add them; the author or an owner removes them.
++-- Comments never change once written (no UPDATE grant).
++
++insert into public.role_permissions (role, permission) values
++  ('viewer', 'comments.read'), ('editor', 'comments.read'), ('owner', 'comments.read'),
++  ('viewer', 'comments.create'), ('editor', 'comments.create'), ('owner', 'comments.create'),
++  ('owner', 'comments.delete');
++
++create table public.note_comments (
++  id uuid primary key default gen_random_uuid(),
++  note_id uuid not null,
++  workspace_id uuid not null,
++  body text not null check (char_length(btrim(body)) between 1 and 2000),
++  -- Content the workspace relies on: it outlives the author's account.
++  created_by uuid default auth.uid() references auth.users (id) on delete set null,
++  created_at timestamptz not null default now(),
++  foreign key (note_id, workspace_id) references public.notes (id, workspace_id) on delete cascade
++);
++alter table public.note_comments enable row level security;
++create index note_comments_note_idx on public.note_comments (note_id, created_at);
++create index note_comments_workspace_idx on public.note_comments (workspace_id);
++create index note_comments_created_by_idx on public.note_comments (created_by);
++
++create policy "comments: read" on public.note_comments for select to authenticated
++  using ((select private.has_permission(workspace_id, 'comments.read')));
++create policy "comments: create" on public.note_comments for insert to authenticated
++  with check ((select private.has_permission(workspace_id, 'comments.create')) and created_by = (select auth.uid()));
++create policy "comments: delete" on public.note_comments for delete to authenticated
++  using (
++    (select private.has_permission(workspace_id, 'comments.delete'))
++    or (created_by = (select auth.uid()) and (select private.has_permission(workspace_id, 'comments.read')))
++  );
++
++grant select, insert (note_id, workspace_id, body), delete on public.note_comments to authenticated;
++grant all on public.note_comments to service_role;
+diff --git a/tests/api/note-comments.test.ts b/tests/api/note-comments.test.ts
+new file mode 100644
+index 0000000..9728198
+--- /dev/null
++++ b/tests/api/note-comments.test.ts
+@@ -0,0 +1,118 @@
++/** Comments on notes: who reads, adds and removes them, and what happens around them. */
++import { beforeAll, describe, expect, it } from "vitest";
++import { buildWorld, check, makeUser, type World } from "./support/actors.ts";
++
++let world: World;
++let noteId: string;
++beforeAll(async () => {
++  world = await buildWorld();
++  noteId = (await check(world.service.from("notes")
++    .insert({ workspace_id: world.workspaceId, title: "Discussed", created_by: world.userIds.owner }).select("id").single())).data!.id;
++});
++
++async function commentBy(author: "owner" | "editor" | "viewer", note = noteId): Promise<string> {
++  const { data } = await check(world.service.from("note_comments")
++    .insert({ workspace_id: world.workspaceId, note_id: note, body: `From ${author}`, created_by: world.userIds[author] }).select("id").single());
++  return data!.id;
++}
++const exists = async (id: string) => ((await world.service.from("note_comments").select("id").eq("id", id)).data?.length ?? 0) === 1;
++
++describe("adding comments", () => {
++  it("lets a viewer comment, and records them as the author", async () => {
++    const res = await world.clients.viewer.from("note_comments")
++      .insert({ workspace_id: world.workspaceId, note_id: noteId, body: "Looks good" }).select("id, created_by").single();
++    expect(res.error).toBeNull();
++    expect(res.data!.created_by).toBe(world.userIds.viewer);
++  });
++
++  it("does not let anyone comment as someone else", async () => {
++    const res = await world.clients.editor.from("note_comments")
++      .insert({ workspace_id: world.workspaceId, note_id: noteId, body: "Forged", created_by: world.userIds.owner });
++    expect(res.error).not.toBeNull();
++  });
++
++  it("does not let an outsider comment", async () => {
++    const res = await world.clients.outsider.from("note_comments").insert({ workspace_id: world.workspaceId, note_id: noteId, body: "Hi" });
++    expect(res.error).not.toBeNull();
++  });
++
++  it("refuses a comment whose workspace is not the note's", async () => {
++    const { data: other } = await world.clients.editor.rpc("create_workspace", { name: "Editor's own" });
++    const res = await world.clients.editor.from("note_comments").insert({ workspace_id: other!, note_id: noteId, body: "Elsewhere" });
++    expect(res.error).not.toBeNull();
++  });
++
++  it("refuses a blank comment and one over 2000 characters", async () => {
++    const blank = await world.clients.editor.from("note_comments").insert({ workspace_id: world.workspaceId, note_id: noteId, body: "   " });
++    const long = await world.clients.editor.from("note_comments").insert({ workspace_id: world.workspaceId, note_id: noteId, body: "x".repeat(2001) });
++    expect(blank.error).not.toBeNull();
++    expect(long.error).not.toBeNull();
++  });
++});
++
++describe("reading comments", () => {
++  it("shows a note's comments to its workspace and to nobody else", async () => {
++    const id = await commentBy("editor");
++    for (const actor of ["owner", "editor", "viewer"] as const) {
++      expect((await world.clients[actor].from("note_comments").select("id").eq("id", id)).data, actor).toHaveLength(1);
++    }
++    for (const actor of ["outsider", "admin", "anon"] as const) {
++      expect((await world.clients[actor].from("note_comments").select("id").eq("id", id)).data ?? [], actor).toHaveLength(0);
++    }
++  });
++});
++
++describe("changing and removing comments", () => {
++  it("never lets a comment be edited, even by its author", async () => {
++    const id = await commentBy("viewer");
++    await world.clients.viewer.from("note_comments").update({ body: "Changed" }).eq("id", id);
++    const { data } = await check(world.service.from("note_comments").select("body").eq("id", id).single());
++    expect(data!.body).toBe("From viewer");
++  });
++
++  it("lets the author delete their own comment, even as a viewer", async () => {
++    const id = await commentBy("viewer");
++    expect((await world.clients.viewer.from("note_comments").delete().eq("id", id).select("id")).data).toHaveLength(1);
++    expect(await exists(id)).toBe(false);
++  });
++
++  it("does not let an editor delete someone else's comment", async () => {
++    const id = await commentBy("viewer");
++    expect((await world.clients.editor.from("note_comments").delete().eq("id", id).select("id")).data ?? []).toHaveLength(0);
++    expect(await exists(id)).toBe(true);
++  });
++
++  it("lets the owner delete anyone's comment", async () => {
++    const id = await commentBy("viewer");
++    expect((await world.clients.owner.from("note_comments").delete().eq("id", id).select("id")).data).toHaveLength(1);
++  });
++
++  it("does not let a removed member delete the comment they wrote", async () => {
++    const leaver = await makeUser(world.service, "leaver");
++    await check(world.service.from("workspace_members").insert({ workspace_id: world.workspaceId, user_id: leaver.id, role: "viewer" }));
++    const { data } = await check(world.service.from("note_comments")
++      .insert({ workspace_id: world.workspaceId, note_id: noteId, body: "Before I left", created_by: leaver.id }).select("id").single());
++    await check(world.service.from("workspace_members").delete().eq("workspace_id", world.workspaceId).eq("user_id", leaver.id));
++    await leaver.client.from("note_comments").delete().eq("id", data!.id);
++    expect(await exists(data!.id)).toBe(true);
++  });
++
++  it("deletes a note's comments with the note", async () => {
++    const { data: note } = await check(world.service.from("notes")
++      .insert({ workspace_id: world.workspaceId, title: "Short-lived", created_by: world.userIds.owner }).select("id").single());
++    const id = await commentBy("editor", note!.id);
++    await check(world.service.from("notes").delete().eq("id", note!.id));
++    expect(await exists(id)).toBe(false);
++  });
++
++  it("keeps a comment when its author deletes their account, with no author", async () => {
++    const author = await makeUser(world.service, "author");
++    await check(world.service.from("workspace_members").insert({ workspace_id: world.workspaceId, user_id: author.id, role: "viewer" }));
++    const { data } = await check(world.service.from("note_comments")
++      .insert({ workspace_id: world.workspaceId, note_id: noteId, body: "Still useful", created_by: author.id }).select("id").single());
++    const { error } = await world.service.auth.admin.deleteUser(author.id);
++    expect(error).toBeNull();
++    const { data: kept } = await check(world.service.from("note_comments").select("created_by").eq("id", data!.id).single());
++    expect(kept!.created_by).toBeNull();
++  });
++});
+diff --git a/tests/api/permission-matrix.test.ts b/tests/api/permission-matrix.test.ts
+index 71ff31e..041cf12 100644
+--- a/tests/api/permission-matrix.test.ts
++++ b/tests/api/permission-matrix.test.ts
+@@ -46,6 +46,14 @@ async function freshAttachment(): Promise<string> {
+   return data!.id;
+ }
+ 
++async function freshComment(): Promise<string> {
++  const noteId = await freshNote();
++  const { data } = await check(world.service.from("note_comments").insert({
++    workspace_id: world.workspaceId, note_id: noteId, body: "Seed comment", created_by: world.userIds.owner,
++  }).select("id").single());
++  return data!.id;
++}
++
+ /** Returns true when the database let the actor do it. */
+ const attempts: Record<Permission, (db: Db) => Promise<boolean>> = {
+   "workspace.read": async (db) => (await db.from("workspaces").select("id").eq("id", world.workspaceId)).data?.length === 1,
+@@ -94,6 +102,19 @@ const attempts: Record<Permission, (db: Db) => Promise<boolean>> = {
+     const id = await freshAttachment();
+     return (await db.from("note_attachments").delete().eq("id", id).select("id")).data?.length === 1;
+   },
++  "comments.read": async (db) => {
++    const id = await freshComment();
++    return (await db.from("note_comments").select("id").eq("id", id)).data?.length === 1;
++  },
++  "comments.create": async (db) => {
++    const noteId = await freshNote();
++    return !(await db.from("note_comments").insert({ workspace_id: world.workspaceId, note_id: noteId, body: "Hi" })).error;
++  },
++  // The owner's comment: only comments.delete reaches someone else's (authors may delete their own).
++  "comments.delete": async (db) => {
++    const id = await freshComment();
++    return (await db.from("note_comments").delete().eq("id", id).select("id")).data?.length === 1;
++  },
+ };
+ 
+ describe.each(Object.keys(PERMISSIONS) as Permission[])("%s", (permission) => {

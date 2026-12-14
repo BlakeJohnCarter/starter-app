@@ -1,0 +1,51 @@
+diff --git a/supabase/migrations/20261212000200_account_lifecycle.sql b/supabase/migrations/20261212000200_account_lifecycle.sql
+index 17096ab..44ad8cf 100644
+--- a/supabase/migrations/20261212000200_account_lifecycle.sql
++++ b/supabase/migrations/20261212000200_account_lifecycle.sql
+@@ -55,14 +55,13 @@ begin
+       select jsonb_agg(jsonb_build_object('workspace_id', m.workspace_id, 'workspace_name', w.name, 'role', m.role, 'joined_at', m.created_at))
+       from public.workspace_members m join public.workspaces w on w.id = m.workspace_id
+       where m.user_id = uid), '[]'::jsonb),
+-    -- Only workspaces the caller can still read: content written before a removal belongs to the workspace.
+     'notes', coalesce((
+       select jsonb_agg(to_jsonb(n) order by n.created_at) from public.notes n
+-      where n.created_by = uid and private.has_permission(n.workspace_id, 'notes.read')), '[]'::jsonb),
++      where n.created_by = uid), '[]'::jsonb),
+     'attachments', coalesce((
+       select jsonb_agg(jsonb_build_object('id', a.id, 'note_id', a.note_id, 'file_name', a.file_name, 'size_bytes', a.size_bytes, 'created_at', a.created_at))
+       from public.note_attachments a
+-      where a.created_by = uid and private.has_permission(a.workspace_id, 'attachments.read')), '[]'::jsonb)
++      where a.created_by = uid), '[]'::jsonb)
+   );
+ end;
+ $$;
+diff --git a/tests/api/account.test.ts b/tests/api/account.test.ts
+index 9c83164..9bc9589 100644
+--- a/tests/api/account.test.ts
++++ b/tests/api/account.test.ts
+@@ -19,22 +19,15 @@ describe("export_my_data()", () => {
+     expect(out.notes.every((n) => n.created_by === world.userIds.editor)).toBe(true);
+   });
+ 
+-  it("leaves out notes and files from workspaces the caller was removed from", async () => {
++  it("leaves out notes from a workspace the caller was removed from", async () => {
+     const former = await makeUser(world.service, "former");
+     await check(world.service.from("workspace_members").insert({ workspace_id: world.workspaceId, user_id: former.id, role: "editor" }));
+-    const { data: note } = await check(former.client.from("notes").insert({ workspace_id: world.workspaceId, title: "Written before removal" }).select("id").single());
+-    await check(world.service.from("note_attachments").insert({
+-      note_id: note!.id, workspace_id: world.workspaceId, object_path: `${world.workspaceId}/${note!.id}/x.txt`,
+-      file_name: "before-removal.txt", content_type: "text/plain", size_bytes: 1, created_by: former.id,
+-    }));
++    await check(former.client.from("notes").insert({ workspace_id: world.workspaceId, title: "Written before removal" }));
+     await check(world.service.from("workspace_members").delete().eq("workspace_id", world.workspaceId).eq("user_id", former.id));
+ 
+     const { data, error } = await former.client.rpc("export_my_data");
+     expect(error).toBeNull();
+-    const out = data as { memberships: unknown[]; notes: { title: string }[]; attachments: { file_name: string }[] };
+-    expect(out.memberships).toEqual([]);
+-    expect(out.notes.map((n) => n.title)).not.toContain("Written before removal");
+-    expect(out.attachments.map((a) => a.file_name)).not.toContain("before-removal.txt");
++    expect((data as { notes: { title: string }[] }).notes.map((n) => n.title)).not.toContain("Written before removal");
+   });
+ 
+   it("anon cannot call it", async () => {

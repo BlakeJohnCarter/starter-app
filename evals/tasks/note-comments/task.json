@@ -1,0 +1,9 @@
+{
+  "title": "Add comments on notes",
+  "kind": "resource",
+  "layer": "api",
+  "budgetUsd": 8,
+  "maxTurns": 120,
+  "hidden": ["tests/api/note-comments.test.ts", "tests/api/permission-matrix.test.ts"],
+  "source": "Shaped like the starter's own example resource (note_attachments): a new content table, three permissions, RLS, column grants and the executed access matrix. Starts from main as it is."
+}

@@ -1,0 +1,9 @@
+{
+  "title": "Editors may delete only the notes they wrote",
+  "kind": "permission",
+  "layer": "api",
+  "budgetUsd": 5,
+  "maxTurns": 80,
+  "hidden": ["tests/api/notes-delete.test.ts", "tests/api/permission-matrix.test.ts"],
+  "source": "Shaped like real work: a new permission touches permissions.ts, a new migration with the seed and the policy, the executed access matrix and docs/access-matrix.md together. Starts from main as it is."
+}

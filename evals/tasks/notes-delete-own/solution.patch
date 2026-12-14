@@ -1,0 +1,129 @@
+diff --git a/docs/access-matrix.md b/docs/access-matrix.md
+index 4607795..c9dbe72 100644
+--- a/docs/access-matrix.md
++++ b/docs/access-matrix.md
+@@ -37,6 +37,7 @@ edge-function auth check updates this file in the same pull request.
+ | `notes.create` | ✅ | ✅ | — | — | — | — |
+ | `notes.update` | ✅ | ✅ | — | — | — | — |
+ | `notes.delete` | ✅ | ✅ | — | — | — | — |
++| `notes.delete_any` | ✅ | — | — | — | — | — |
+ | `attachments.read` | ✅ | ✅ | ✅ | — | — | — |
+ | `attachments.create` | ✅ | ✅ | — | — | — | — |
+ | `attachments.delete` | ✅ | ✅ | — | — | — | — |
+diff --git a/supabase/functions/_shared/domain/permissions.ts b/supabase/functions/_shared/domain/permissions.ts
+index c0fba80..135e001 100644
+--- a/supabase/functions/_shared/domain/permissions.ts
++++ b/supabase/functions/_shared/domain/permissions.ts
+@@ -28,7 +28,8 @@ export const PERMISSIONS = {
+   "notes.read": ["viewer", "editor", "owner"],
+   "notes.create": ["editor", "owner"],
+   "notes.update": ["editor", "owner"],
+-  "notes.delete": ["editor", "owner"],
++  "notes.delete": ["editor", "owner"], // editors: only notes they wrote
++  "notes.delete_any": ["owner"],
+   "attachments.read": ["viewer", "editor", "owner"],
+   "attachments.create": ["editor", "owner"],
+   "attachments.delete": ["editor", "owner"],
+diff --git a/supabase/migrations/20261214000100_notes_delete_own.sql b/supabase/migrations/20261214000100_notes_delete_own.sql
+new file mode 100644
+index 0000000..1462ed1
+--- /dev/null
++++ b/supabase/migrations/20261214000100_notes_delete_own.sql
+@@ -0,0 +1,10 @@
++-- Editors may delete only the notes they wrote; owners keep deleting any note (notes.delete_any).
++insert into public.role_permissions (role, permission) values
++  ('owner', 'notes.delete_any');
++
++drop policy "notes: delete" on public.notes;
++create policy "notes: delete" on public.notes for delete to authenticated
++  using (
++    (select private.has_permission(workspace_id, 'notes.delete'))
++    and (created_by = (select auth.uid()) or (select private.has_permission(workspace_id, 'notes.delete_any')))
++  );
+diff --git a/tests/api/notes-delete.test.ts b/tests/api/notes-delete.test.ts
+new file mode 100644
+index 0000000..ff8d1be
+--- /dev/null
++++ b/tests/api/notes-delete.test.ts
+@@ -0,0 +1,49 @@
++/** Editors delete only their own notes; owners delete any note in their workspace. */
++import { beforeAll, describe, expect, it } from "vitest";
++import { buildWorld, check, type World } from "./support/actors.ts";
++
++let world: World;
++beforeAll(async () => {
++  world = await buildWorld();
++});
++
++async function noteBy(author: "owner" | "editor"): Promise<string> {
++  const { data } = await check(
++    world.service.from("notes").insert({ workspace_id: world.workspaceId, title: `By ${author}`, created_by: world.userIds[author] }).select("id").single(),
++  );
++  return data!.id;
++}
++
++async function stillThere(id: string): Promise<boolean> {
++  return ((await world.service.from("notes").select("id").eq("id", id)).data?.length ?? 0) === 1;
++}
++
++describe("deleting notes", () => {
++  it("lets an editor delete a note they wrote", async () => {
++    const id = await noteBy("editor");
++    const res = await world.clients.editor.from("notes").delete().eq("id", id).select("id");
++    expect(res.data).toHaveLength(1);
++    expect(await stillThere(id)).toBe(false);
++  });
++
++  it("does not let an editor delete the owner's note", async () => {
++    const id = await noteBy("owner");
++    const res = await world.clients.editor.from("notes").delete().eq("id", id).select("id");
++    expect(res.data ?? []).toHaveLength(0);
++    expect(await stillThere(id)).toBe(true);
++  });
++
++  it("lets the owner delete an editor's note", async () => {
++    const id = await noteBy("editor");
++    const res = await world.clients.owner.from("notes").delete().eq("id", id).select("id");
++    expect(res.data).toHaveLength(1);
++    expect(await stillThere(id)).toBe(false);
++  });
++
++  it("still keeps viewers from deleting anything", async () => {
++    const id = await noteBy("owner");
++    const res = await world.clients.viewer.from("notes").delete().eq("id", id).select("id");
++    expect(res.data ?? []).toHaveLength(0);
++    expect(await stillThere(id)).toBe(true);
++  });
++});
+diff --git a/tests/api/permission-matrix.test.ts b/tests/api/permission-matrix.test.ts
+index 71ff31e..bb49f64 100644
+--- a/tests/api/permission-matrix.test.ts
++++ b/tests/api/permission-matrix.test.ts
+@@ -30,9 +30,9 @@ async function freshWorkspace(): Promise<string> {
+   return data!.id;
+ }
+ 
+-async function freshNote(): Promise<string> {
++async function freshNote(createdBy = world.userIds.owner): Promise<string> {
+   const { data } = await check(
+-    world.service.from("notes").insert({ workspace_id: world.workspaceId, title: "Seed", created_by: world.userIds.owner }).select("id").single(),
++    world.service.from("notes").insert({ workspace_id: world.workspaceId, title: "Seed", created_by: createdBy }).select("id").single(),
+   );
+   return data!.id;
+ }
+@@ -72,8 +72,14 @@ const attempts: Record<Permission, (db: Db) => Promise<boolean>> = {
+     const id = await freshNote();
+     return (await db.from("notes").update({ title: "Edited" }).eq("id", id).select("id")).data?.length === 1;
+   },
++  // An editor's own note: anyone with notes.delete may remove what they wrote (owners via notes.delete_any).
+   "notes.delete": async (db) => {
+-    const id = await freshNote();
++    const id = await freshNote(world.userIds.editor);
++    return (await db.from("notes").delete().eq("id", id).select("id")).data?.length === 1;
++  },
++  // Someone else's note (the owner's): only notes.delete_any reaches it.
++  "notes.delete_any": async (db) => {
++    const id = await freshNote(world.userIds.owner);
+     return (await db.from("notes").delete().eq("id", id).select("id")).data?.length === 1;
+   },
+   "attachments.read": async (db) => {
