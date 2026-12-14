@@ -15,6 +15,21 @@ Debt**. A product built from it adds one milestone per product area (e.g. Paymen
 - `needs-blake-decision`: a PR can't fix it (a setting, a paid plan, a product choice). Agents skip it.
 - `harness`: opened or worked by an overnight agent routine.
 
+## Reading the backlog
+
+GitHub Issues is the only backlog. There is no backlog file to keep in sync. List open work by priority:
+
+```bash
+gh api -X GET 'repos/<owner>/<repo>/issues?state=open&labels=priority:high&per_page=100' \
+  --jq '.[] | select(.pull_request == null) | "#\(.number) \(.title)"'
+```
+
+Swap the label for `harness`, `security` or another priority. Skip `needs-blake-decision` issues.
+
+Priority means: `priority:high` is a bug or a broken promise; `priority:medium` is something every
+product needs, or that is dangerous to copy wrong; `priority:low` waits until a real product needs it.
+Only add to the template what a real product has needed (`principles.md` §2.10).
+
 ## Filing
 
 Search first so nothing is filed twice, then create it. From a cloud session use `gh api` on repo

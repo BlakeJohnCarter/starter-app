@@ -32,7 +32,7 @@ npm run check:full        # typecheck, lint, unit, migration rules, endpoint-per
 - [docs/deploy.md](docs/deploy.md) — Vercel + Supabase, branch protection
 - [docs/mcp.md](docs/mcp.md) — the app's MCP server and agent MCP setup
 - [docs/harness.md](docs/harness.md) — how the agent setup works (context + harness engineering)
-- [docs/backlog.md](docs/backlog.md) — what's missing, prioritised
+- [GitHub Issues](https://github.com/BlakeJohnCarter/starter-app/issues) — what's missing, prioritised ([docs/issues.md](docs/issues.md))
 
 ## Make it yours
 

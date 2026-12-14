@@ -92,5 +92,5 @@ change → run the layer → `npm run check` → regenerate docs → commit test
 
 ## Known gaps
 
-Tracked in [backlog.md](backlog.md#harness-and-context-engineering). What went wrong so far: [lessons.md](lessons.md).
+Tracked as GitHub Issues labelled `harness` ([issues.md](issues.md#reading-the-backlog)). What went wrong so far: [lessons.md](lessons.md).
 The principles behind all of this: [principles.md](principles.md).
