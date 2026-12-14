@@ -44,6 +44,7 @@ npm run stack:stop
 ```
 
 `npm run stack -- --db-only` skips the edge functions (enough for `npm run gen` and the REST/RPC tests).
+In a cloud session, `scripts/dev/preload-edge-deps.sh` (run by the session setup) lets the edge functions start behind the TLS proxy.
 `npm run gen` regenerates every generated file after a migration; `npm run gen:check` says whether they're stale.
 
 **Cloud agent sessions** start Docker and the stack by themselves in the background (SessionStart hook,

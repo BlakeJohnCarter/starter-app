@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Set up a cloud agent sandbox for this repo (issue #11): dependencies, Docker, the local stack.
+# Set up a cloud agent sandbox for this repo (issue #11): dependencies, Docker, edge function modules, the local stack.
 # Run by .claude/hooks/session-start.sh in the background, or by hand: bash scripts/dev/agent-setup.sh
 # Safe to re-run: each step skips itself when already done. The last line of output says what is ready.
 set -u
@@ -18,6 +18,9 @@ if ! docker info > /dev/null 2>&1; then
   for _ in $(seq 1 30); do docker info > /dev/null 2>&1 && break; sleep 1; done
   docker info > /dev/null 2>&1 || { echo "FAILED: dockerd did not start (logs/dockerd.log)"; exit 1; }
 fi
+
+# Edge functions download npm modules on first start; behind the sandbox TLS proxy they need a head start.
+bash scripts/dev/preload-edge-deps.sh || echo "Continuing: edge functions may not start (database only)."
 
 npm run --silent stack
 case $? in
