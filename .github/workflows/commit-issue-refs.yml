@@ -1,0 +1,79 @@
+name: Commits name an issue
+
+# Every commit and the PR title start with the GitHub issue they belong to, so
+# the history on main reads as a ticket trail:
+#   #123: Resend or cancel a pending invitation
+#   #123 fix: Magic link email arrives for new addresses   (type is optional)
+# A squash merge then lands on main as "#123: ... (#PR)".
+#
+# Left alone: merge commits, reverts of a numbered commit, Dependabot, Lovable's
+# bot (gpt-engineer-app[bot]), PRs labelled no-issue, and PRs opened before this
+# check existed. Direct pushes to main (Lovable syncs) are not checked here.
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize, labeled, unlabeled]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  commit-issue-refs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the PR title and every commit start with an issue number
+        env:
+          # Passed through env, never pasted into the script, so a title or
+          # commit message can't inject shell commands.
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_CREATED: ${{ github.event.pull_request.created_at }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          set -euo pipefail
+          # PRs opened before the rule existed keep their old titles and commits.
+          CUTOFF='2026-12-14T21:00:00Z'
+          if [[ "$PR_CREATED" < "$CUTOFF" ]]; then
+            echo "PR opened before the commit rule, skipping."; exit 0
+          fi
+          if [ "$PR_AUTHOR" = "dependabot[bot]" ]; then
+            echo "Dependabot PR, no issue needed."; exit 0
+          fi
+          case ",$PR_LABELS," in
+            *,no-issue,*) echo "Labelled no-issue, skipping."; exit 0 ;;
+          esac
+
+          FORMAT='^#[0-9]+( [a-z]+(\([A-Za-z0-9._/-]+\))?!?)?: [^[:space:]]'
+          REVERT='^Revert "#[0-9]+'
+          bad=0
+
+          if ! printf '%s' "$PR_TITLE" | grep -qE "$FORMAT"; then
+            echo "::error::PR title must start with the issue number, e.g. '#123: Resend a pending invitation'. Got: $PR_TITLE"
+            bad=1
+          fi
+
+          gh api "repos/$REPO/pulls/$PR_NUMBER/commits?per_page=100" --paginate \
+            --jq '.[] | [.sha[0:7], (.parents | length), (.author.login // ""), (.commit.message | split("\n")[0])] | @tsv' \
+            > "$RUNNER_TEMP/commits.tsv"
+
+          while IFS=$'\t' read -r sha parents login subject; do
+            [ "$parents" -gt 1 ] && continue
+            case "$login" in
+              'dependabot[bot]'|'gpt-engineer-app[bot]') continue ;;
+            esac
+            if printf '%s' "$subject" | grep -qE "$FORMAT|$REVERT"; then
+              echo "ok   $sha $subject"
+            else
+              echo "::error::Commit $sha must start with the issue number, e.g. '#123: ...' or '#123 fix: ...'. Got: $subject"
+              bad=1
+            fi
+          done < "$RUNNER_TEMP/commits.tsv"
+
+          if [ "$bad" -ne 0 ]; then
+            echo "Fix the PR title in GitHub. For a commit, reword it on this PR's branch (never on main)."
+          fi
+          exit "$bad"

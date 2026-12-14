@@ -1,6 +1,6 @@
 Fixes #
 
-<!-- One GitHub issue per PR: its number after "Fixes", at the end of the title as (#n), and in the branch. See docs/issues.md. -->
+<!-- One GitHub issue per PR: its number after "Fixes", at the start of the title as "#n: ", at the start of every commit, and in the branch. See docs/issues.md. -->
 
 ## What and why
 
