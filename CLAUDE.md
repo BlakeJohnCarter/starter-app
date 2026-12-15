@@ -14,7 +14,7 @@ proves every layer; copy its shape for new resources. Keep this file short: deta
    failing test before the fix so the history shows the order, and reviewers check it.
 2. **Pull requests only.** Branch from `main`, open a PR, CI must be green. Never push to `main`.
 3. **`npm run check` before every commit**; `npm run check:full` (needs the local stack) before opening a PR.
-4. **One GitHub issue per PR.** Work is tracked in this repo's GitHub Issues (not Linear). Search before filing; put `(#n)` at the end of the PR title, `n` in the branch and `Fixes #n` in the body (`Part of #n` for one step). See `docs/issues.md`.
+4. **One GitHub issue per PR.** Work is tracked in this repo's GitHub Issues (not Linear). Search before filing; start the PR title with `#n: `, put `n` in the branch and `Fixes #n` in the body (`Part of #n` for one step). Every commit message starts with its issue too: `#n test: ...`, `#n fix: ...` (CI: `commit-issue-refs.yml`). See `docs/issues.md`.
 
 | Change | Failing test to write first |
 |--------|-----------------------------|

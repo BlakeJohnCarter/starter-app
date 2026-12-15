@@ -46,7 +46,15 @@ and the fix. Never put secrets, keys or customer data in an issue.
 
 ## Linking a PR
 
-Name exactly one issue: `(#n)` at the end of the title, `n` in the branch
+Name exactly one issue: `#n: ` at the start of the title, `n` in the branch
 (`claude/<n>-<short-slug>`), and `Fixes #n` in the body. GitHub closes the issue when the PR
 merges into `main`. Use `Part of #n` when merging shouldn't close it. Don't write `Fixes` before
 any other number in the body. Never close an issue by hand to mark it done.
+
+## Commit messages
+
+Every commit starts with the issue it belongs to, then an optional type, then the description:
+`#11 test: agent loop, failing first`, `#11 feat: agent loop runs the stack locally`, or just
+`#11: ...`. This replaces the old `feat: ... (#11)` suffix. `.github/workflows/commit-issue-refs.yml`
+fails a PR whose title or any commit doesn't start this way. It leaves alone merge commits, reverts,
+Dependabot, PRs labelled `no-issue` and PRs opened before this check was added.
