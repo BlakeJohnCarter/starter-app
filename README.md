@@ -3,10 +3,6 @@
 A template for products on **React + Supabase**, deployed on **Vercel**, built test-first through pull
 requests, with an **MCP server** so AI clients can use the app as its users.
 
-It distils what worked in ForeverShared (PostgREST as the API, RLS as authorization, an access matrix,
-migration security checks, generated API docs) and fixes what didn't (giant components, database calls
-everywhere, rules copied between browser and server, context docs that drifted).
-
 ## Start
 
 ```bash
