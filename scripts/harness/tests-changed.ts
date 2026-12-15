@@ -15,8 +15,11 @@ export interface TestGateResult {
   tests: string[];
 }
 
+/** Eval tasks' held-out tests run against an eval workspace, never against this repo's code (evals/README.md). */
+const NOT_A_TEST = [/^evals\//];
+
 export function classify(files: string[]): TestGateResult {
-  const tests = files.filter((f) => TEST.some((r) => r.test(f)));
+  const tests = files.filter((f) => TEST.some((r) => r.test(f)) && !NOT_A_TEST.some((r) => r.test(f)));
   const production = files.filter(
     (f) => !tests.includes(f) && PRODUCTION.some((r) => r.test(f)) && !EXEMPT.some((r) => r.test(f)),
   );

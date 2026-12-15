@@ -42,6 +42,8 @@ jobs:
       - run: npm run security:workflows
       - run: npm run docs:matrix:check
       - run: npm run docs:check-links
+      - name: Eval tasks still apply, fail at their start and pass with their reference answer (unit layer)
+        run: npm run eval:validate -- --layer unit --quick
       - run: npm run build
         env:
           VITE_SUPABASE_URL: http://127.0.0.1:54321
@@ -71,6 +73,8 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Playwright
         run: npm run test:e2e
+      - name: Eval tasks still apply, fail at their start and pass with their reference answer (API layer)
+        run: npm run eval:validate -- --layer api --quick
       - name: Fail if generated files were stale
         if: always() && steps.gen.outcome == 'failure'
         run: |

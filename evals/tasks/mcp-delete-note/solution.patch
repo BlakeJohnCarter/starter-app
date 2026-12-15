@@ -1,0 +1,97 @@
+diff --git a/docs/mcp.md b/docs/mcp.md
+index 17b0e89..a3a0fa1 100644
+--- a/docs/mcp.md
++++ b/docs/mcp.md
+@@ -14,6 +14,7 @@ Two separate things:
+ | `get_note` | One note in full | `notes.read` |
+ | `search_notes` | Title/body contains text | `notes.read` |
+ | `create_note` | Create a note | `notes.create` |
++| `delete_note` | Delete a note | `notes.delete` |
+ 
+ **Auth:** the caller's Supabase access token as `Authorization: Bearer <token>`. The server creates a
+ client *as that user*, so RLS is the only authorization — exactly the same answers as the web app, proven
+diff --git a/supabase/functions/_shared/mcp/tools.ts b/supabase/functions/_shared/mcp/tools.ts
+index 8b13217..fb57bcc 100644
+--- a/supabase/functions/_shared/mcp/tools.ts
++++ b/supabase/functions/_shared/mcp/tools.ts
+@@ -75,4 +75,15 @@ export function registerTools(server: McpServer, db: SupabaseClient) {
+       return error ? failure(error.message) : result(data);
+     },
+   );
++
++  server.registerTool(
++    "delete_note",
++    { description: "Delete a note. Needs the editor or owner role in its workspace.", inputSchema: { noteId: z.uuid() } },
++    async ({ noteId }) => {
++      // RLS turns a delete the caller may not make into "0 rows", not an error: count what went.
++      const { data, error } = await db.from("notes").delete().eq("id", noteId).select("id");
++      if (error) return failure(error.message);
++      return data.length === 1 ? result({ deleted: noteId }) : failure("Note not found, or you cannot delete it.");
++    },
++  );
+ }
+diff --git a/tests/api/mcp.test.ts b/tests/api/mcp.test.ts
+index 617f7d7..0e1218c 100644
+--- a/tests/api/mcp.test.ts
++++ b/tests/api/mcp.test.ts
+@@ -36,7 +36,7 @@ describe("MCP server", () => {
+   it("lists the expected tools", async () => {
+     const client = await connect(world.tokens.viewer);
+     const { tools } = await client.listTools();
+-    expect(tools.map((t) => t.name).sort()).toEqual(["create_note", "get_note", "list_notes", "list_workspaces", "search_notes"]);
++    expect(tools.map((t) => t.name).sort()).toEqual(["create_note", "delete_note", "get_note", "list_notes", "list_workspaces", "search_notes"]);
+   });
+ 
+   it("editor can create a note and find it", async () => {
+@@ -60,6 +60,51 @@ describe("MCP server", () => {
+   });
+ });
+ 
++describe("MCP delete_note", () => {
++  async function seedNote(): Promise<string> {
++    const { data } = await world.service.from("notes")
++      .insert({ workspace_id: world.workspaceId, title: "To delete", created_by: world.userIds.editor }).select("id").single();
++    return data!.id;
++  }
++  const exists = async (id: string) => ((await world.service.from("notes").select("id").eq("id", id)).data?.length ?? 0) === 1;
++
++  it("editor can delete a note", async () => {
++    const id = await seedNote();
++    const client = await connect(world.tokens.editor);
++    const res = await client.callTool({ name: "delete_note", arguments: { noteId: id } });
++    expect(res.isError).toBeFalsy();
++    expect(await exists(id)).toBe(false);
++  });
++
++  it("viewer gets an error, and the note stays", async () => {
++    const id = await seedNote();
++    const client = await connect(world.tokens.viewer);
++    const res = await client.callTool({ name: "delete_note", arguments: { noteId: id } });
++    expect(res.isError).toBe(true);
++    expect(await exists(id)).toBe(true);
++  });
++
++  it("outsider gets an error, and the note stays", async () => {
++    const id = await seedNote();
++    const client = await connect(world.tokens.outsider);
++    const res = await client.callTool({ name: "delete_note", arguments: { noteId: id } });
++    expect(res.isError).toBe(true);
++    expect(await exists(id)).toBe(true);
++  });
++
++  it("a note that does not exist is an error, not a silent success", async () => {
++    const client = await connect(world.tokens.owner);
++    const res = await client.callTool({ name: "delete_note", arguments: { noteId: crypto.randomUUID() } });
++    expect(res.isError).toBe(true);
++  });
++
++  it("refuses an id that is not a uuid", async () => {
++    const client = await connect(world.tokens.owner);
++    const res = await client.callTool({ name: "delete_note", arguments: { noteId: "not-a-uuid" } });
++    expect(res.isError).toBe(true);
++  });
++});
++
+ describe("MCP hardening", () => {
+   it("every response carries a request id, even a 401", async () => {
+     const res = await fetch(functionsUrl("mcp"), { method: "POST" });

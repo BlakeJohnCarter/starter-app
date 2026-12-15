@@ -1,0 +1,69 @@
+diff --git a/supabase/migrations/20261214000000_export_only_readable_workspaces.sql b/supabase/migrations/20261214000000_export_only_readable_workspaces.sql
+new file mode 100644
+index 0000000..f9c74d4
+--- /dev/null
++++ b/supabase/migrations/20261214000000_export_only_readable_workspaces.sql
+@@ -0,0 +1,33 @@
++-- export_my_data(): only notes and files from workspaces the caller can still read. Content written before a
++-- removal belongs to the workspace, not to the former member.
++create or replace function public.export_my_data()
++returns jsonb
++language plpgsql stable security definer set search_path = ''
++as $$
++declare
++  uid uuid := (select auth.uid());
++begin
++  if uid is null then
++    raise exception 'Sign in first' using errcode = '42501';
++  end if;
++  return jsonb_build_object(
++    'exported_at', now(),
++    'profile', (select to_jsonb(p) from public.profiles p where p.id = uid),
++    'app_roles', coalesce((select jsonb_agg(r.role) from public.user_roles r where r.user_id = uid), '[]'::jsonb),
++    'memberships', coalesce((
++      select jsonb_agg(jsonb_build_object('workspace_id', m.workspace_id, 'workspace_name', w.name, 'role', m.role, 'joined_at', m.created_at))
++      from public.workspace_members m join public.workspaces w on w.id = m.workspace_id
++      where m.user_id = uid), '[]'::jsonb),
++    -- Only workspaces the caller can still read: content written before a removal belongs to the workspace.
++    'notes', coalesce((
++      select jsonb_agg(to_jsonb(n) order by n.created_at) from public.notes n
++      where n.created_by = uid and private.has_permission(n.workspace_id, 'notes.read')), '[]'::jsonb),
++    'attachments', coalesce((
++      select jsonb_agg(jsonb_build_object('id', a.id, 'note_id', a.note_id, 'file_name', a.file_name, 'size_bytes', a.size_bytes, 'created_at', a.created_at))
++      from public.note_attachments a
++      where a.created_by = uid and private.has_permission(a.workspace_id, 'attachments.read')), '[]'::jsonb)
++  );
++end;
++$$;
++revoke all on function public.export_my_data() from public, anon, authenticated;
++grant execute on function public.export_my_data() to authenticated;
+diff --git a/tests/api/account.test.ts b/tests/api/account.test.ts
+index 9bc9589..9c83164 100644
+--- a/tests/api/account.test.ts
++++ b/tests/api/account.test.ts
+@@ -19,15 +19,22 @@ describe("export_my_data()", () => {
+     expect(out.notes.every((n) => n.created_by === world.userIds.editor)).toBe(true);
+   });
+ 
+-  it("leaves out notes from a workspace the caller was removed from", async () => {
++  it("leaves out notes and files from workspaces the caller was removed from", async () => {
+     const former = await makeUser(world.service, "former");
+     await check(world.service.from("workspace_members").insert({ workspace_id: world.workspaceId, user_id: former.id, role: "editor" }));
+-    await check(former.client.from("notes").insert({ workspace_id: world.workspaceId, title: "Written before removal" }));
++    const { data: note } = await check(former.client.from("notes").insert({ workspace_id: world.workspaceId, title: "Written before removal" }).select("id").single());
++    await check(world.service.from("note_attachments").insert({
++      note_id: note!.id, workspace_id: world.workspaceId, object_path: `${world.workspaceId}/${note!.id}/x.txt`,
++      file_name: "before-removal.txt", content_type: "text/plain", size_bytes: 1, created_by: former.id,
++    }));
+     await check(world.service.from("workspace_members").delete().eq("workspace_id", world.workspaceId).eq("user_id", former.id));
+ 
+     const { data, error } = await former.client.rpc("export_my_data");
+     expect(error).toBeNull();
+-    expect((data as { notes: { title: string }[] }).notes.map((n) => n.title)).not.toContain("Written before removal");
++    const out = data as { memberships: unknown[]; notes: { title: string }[]; attachments: { file_name: string }[] };
++    expect(out.memberships).toEqual([]);
++    expect(out.notes.map((n) => n.title)).not.toContain("Written before removal");
++    expect(out.attachments.map((a) => a.file_name)).not.toContain("before-removal.txt");
+   });
+ 
+   it("anon cannot call it", async () => {

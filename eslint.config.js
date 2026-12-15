@@ -9,7 +9,7 @@ import tseslint from "typescript-eslint";
  * to the agent the moment a file is saved. See docs/architecture.md.
  */
 export default tseslint.config(
-  { ignores: ["dist", "node_modules", "src/lib/database.types.ts", "supabase/functions/**/index.ts", "docs/api", "playwright-report", "test-results"] },
+  { ignores: ["dist", "node_modules", "src/lib/database.types.ts", "supabase/functions/**/index.ts", "docs/api", "playwright-report", "test-results", "evals/tasks"] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ["**/*.{ts,tsx}"],

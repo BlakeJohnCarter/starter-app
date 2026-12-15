@@ -123,6 +123,12 @@ the tests, then fails once with `logs/generated.patch` as the `generated-patch` 
 `tdd` skill: pick the test layer → write the test → watch it fail for the right reason → smallest
 change → run the layer → `npm run check` → regenerate docs → commit test and code together → PR.
 
+## Measuring the harness (issue #12)
+
+`npm run eval` runs real tasks with `claude -p` and records pass rate, false greens, turns and cost per task.
+How it works, how to add a task and what it can't measure yet: `evals/README.md`. CI only checks that each
+task is still sound (`npm run eval:validate`); it never calls the model.
+
 ## Known gaps
 
 Tracked as GitHub Issues labelled `harness` ([issues.md](issues.md#reading-the-backlog)). What went wrong so far: [lessons.md](lessons.md).

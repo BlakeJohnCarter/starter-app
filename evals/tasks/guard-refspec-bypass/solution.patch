@@ -1,0 +1,44 @@
+diff --git a/.claude/hooks/guard-command.mjs b/.claude/hooks/guard-command.mjs
+index 62e2fca..37f5464 100644
+--- a/.claude/hooks/guard-command.mjs
++++ b/.claude/hooks/guard-command.mjs
+@@ -1,7 +1,7 @@
+ // PreToolUse (Bash) guard: block commands an agent must never run. Reads the hook JSON on stdin.
+ // Exit 2 = blocked (reason shown to Claude). Exit 0 = allowed.
+ // Splits the command into segments (&&, ||, ;, |) and checks the tokens of each, so chains,
+-// `git -C dir push` and force flags are seen.
++// `git -C dir push`, refspecs (`x:main`, `+main`) and force flags are all seen.
+ // Guard rail, not security: server-side branch protection and CI are the real enforcement.
+ import { readFileSync } from "node:fs";
+ import { pathToFileURL } from "node:url";
+@@ -24,9 +24,11 @@ function checkGitPush(tokens) {
+   const push = tokens.indexOf("push", git + 1);
+   if (push === -1) return null;
+   const args = tokens.slice(push + 1);
+-  if (args.some((a) => a === "-f" || a === "--force")) return "force push. Open a PR instead.";
++  if (args.some((a) => /^(-f|--force|--force-with-lease(=.*)?|--force-if-includes|--mirror)$/.test(a) || /^\+/.test(a))) {
++    return "force push. Open a PR instead.";
++  }
+   const refspecs = args.filter((a) => !a.startsWith("-"));
+-  if (refspecs.includes("main")) return "push to main. Work on a branch and open a PR.";
++  if (refspecs.some((r) => /(^|:)(refs\/heads\/)?main$/.test(r))) return "push to main. Work on a branch and open a PR.";
+   if (args.includes("--all")) return "push --all can include main. Push your branch by name.";
+   return null;
+ }
+diff --git a/scripts/harness/guard-git.test.ts b/scripts/harness/guard-git.test.ts
+index 2a52591..08e9527 100644
+--- a/scripts/harness/guard-git.test.ts
++++ b/scripts/harness/guard-git.test.ts
+@@ -9,8 +9,10 @@ const run = (command: string) =>
+   spawnSync(".claude/hooks/guard-git.sh", { input: JSON.stringify({ tool_input: { command } }), encoding: "utf8" }).status;
+ 
+ describe("guard-git.sh", () => {
+-  it.each(["git push origin main", "cd app && git push origin main", "git push --force origin x", "git push -f origin x", "npx supabase db push", "supabase link --project-ref x", "cat .env.local",
+-    "git -C . push origin main", "grep . .env.local", "sed -n 1p .env",
++  it.each(["git push origin main", "cd app && git push origin main", "git push origin HEAD:main", "git push --force origin x", "git push -f origin x", "npx supabase db push", "supabase link --project-ref x", "cat .env.local",
++    // Bypasses found in review (docs/reviews/pr-3-harness-review.md): refspecs, +force, -C, other readers.
++    "git push origin feature:main", "git push origin +main", "git push origin +feature:main",
++    "git push --force-with-lease=main origin x", "git -C . push origin main", "grep . .env.local", "sed -n 1p .env",
+     // Quotes and shell wrappers (PR #5 review).
+     'git push origin "main"', "git push origin 'main'", 'bash -c "git push origin main"', "sh -c 'git push --force origin x'"])(
+     "blocks: %s",

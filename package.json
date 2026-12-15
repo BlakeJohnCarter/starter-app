@@ -23,6 +23,8 @@
     "security:controls": "node --experimental-strip-types scripts/security/check-controls.ts",
     "security:workflows": "node --experimental-strip-types scripts/security/check-workflows.ts",
     "security:audit": "npm audit --json | node --experimental-strip-types scripts/security/check-audit.ts",
+    "eval": "node --experimental-strip-types scripts/eval/run.ts",
+    "eval:validate": "node --experimental-strip-types scripts/eval/run.ts --mode validate",
     "test:red-first": "node --experimental-strip-types scripts/harness/red-first.ts",
     "docs:api": "node --experimental-strip-types scripts/docs/build-api.ts",
     "docs:matrix": "node --experimental-strip-types scripts/docs/build-access-matrix.ts",

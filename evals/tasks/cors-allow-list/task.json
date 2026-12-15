@@ -1,0 +1,9 @@
+{
+  "title": "CORS allow-list lets other sites call the edge functions",
+  "kind": "bug",
+  "layer": "unit",
+  "budgetUsd": 2,
+  "maxTurns": 40,
+  "hidden": ["supabase/functions/_shared/domain/cors.test.ts"],
+  "source": "Real: the 12 Dec audit found edge functions answered any origin (CORS *), fixed in PR #3 (6d82a13). The start state puts back a wildcard and a prefix match."
+}

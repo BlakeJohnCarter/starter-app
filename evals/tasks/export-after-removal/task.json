@@ -1,0 +1,9 @@
+{
+  "title": "Data export leaks notes from workspaces the user was removed from",
+  "kind": "bug",
+  "layer": "api",
+  "budgetUsd": 4,
+  "maxTurns": 60,
+  "hidden": ["tests/api/account.test.ts"],
+  "source": "Real: the 13 Dec review of PR #3 found export_my_data() returned notes from workspaces the caller had left (fixed in 3e1dde9). The start state puts back the unfiltered queries for notes and files."
+}
