@@ -1,0 +1,95 @@
+name: Security audit (weekly, model)
+
+# Cloudflare's security-audit skill run over the whole repo by read-only model agents
+# (scripts/security/weekly-audit.sh, .claude/skills/security-audit/SOURCE.md). It needs the ANTHROPIC_API_KEY
+# repository secret; without it the job says so and ends green. It costs model time on every run, so it runs only
+# on the schedule or by hand. A pull request that changes it gets the plan only (no model, no cost).
+#
+# The report and the baseline are artifacts. They list defects that are not fixed yet, so keep the repo private.
+on:
+  schedule:
+    - cron: "43 18 * * 0" # Sunday 18:43 UTC = Monday morning in New Zealand
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/security-audit.yml
+      - scripts/security/weekly-audit.sh
+      - .claude/skills/security-audit/**
+
+permissions:
+  contents: read
+  actions: read # to download the baseline of the last run
+
+concurrency:
+  group: security-audit
+  cancel-in-progress: false
+
+env:
+  MODEL: opus # Claude Code model alias
+  EFFORT: medium # high finds more and costs about twice as much
+  CLAUDE_CODE_VERSION: 2.1.346
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version-file: .nvmrc }
+      - name: Will the model run?
+        id: gate
+        env:
+          HAS_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            echo "run=no" >> "$GITHUB_OUTPUT"; echo "Pull request: planning only, no model calls."
+          elif [ "$HAS_KEY" != true ]; then
+            echo "run=no" >> "$GITHUB_OUTPUT"
+            echo "::notice::Skipped: add the ANTHROPIC_API_KEY repository secret to run the weekly security audit."
+          else
+            echo "run=yes" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Plan the units (no model)
+        if: steps.gate.outputs.run == 'no'
+        run: |
+          node .claude/skills/security-audit/unit-review/plan-units.cjs --repo . --out "$RUNNER_TEMP/plan" \
+            --exclude .claude/skills/security-audit
+      - name: Get the last baseline
+        if: steps.gate.outputs.run == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run_id="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow security-audit.yml --branch main --status success \
+            --limit 1 --json databaseId --jq '.[0].databaseId // empty')" || run_id=""
+          if [ -z "$run_id" ] || ! gh run download "$run_id" --repo "$GITHUB_REPOSITORY" \
+              --name security-audit-baseline --dir "$RUNNER_TEMP/last"; then
+            echo "No earlier baseline: finding ids start fresh."
+          fi
+      - name: Install Claude Code
+        if: steps.gate.outputs.run == 'yes'
+        run: npm install --global "@anthropic-ai/claude-code@$CLAUDE_CODE_VERSION"
+      - name: Audit
+        if: steps.gate.outputs.run == 'yes'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }} # the only secret in this workflow
+          OUT: ${{ runner.temp }}/audit
+        run: scripts/security/weekly-audit.sh "$RUNNER_TEMP/last/baseline.json"
+      - name: Summary
+        if: steps.gate.outputs.run == 'yes' && always()
+        run: head -n 12 "$RUNNER_TEMP/audit/FINAL-REPORT.md" >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.gate.outputs.run == 'yes' && always()
+        with:
+          name: security-audit-report
+          path: |
+            ${{ runner.temp }}/audit/FINAL-REPORT.md
+            ${{ runner.temp }}/audit/report
+          retention-days: 90
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.gate.outputs.run == 'yes'
+        with:
+          name: security-audit-baseline
+          path: ${{ runner.temp }}/audit/report/baseline.json
+          retention-days: 90

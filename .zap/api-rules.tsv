@@ -1,0 +1,14 @@
+# ZAP API (active) scan of PostgREST and the edge functions on the local stack, as a signed-in user (.github/workflows/zap.yml).
+# Format: rule id, tab, IGNORE | INFO | WARN | FAIL, tab, name. Rules not listed WARN, and warnings do not fail the job.
+# FAIL = injection classes that must never be found (security/asvs-controls.json points at these lines).
+6	FAIL	Path traversal
+7	FAIL	Remote file inclusion
+40003	FAIL	CRLF injection
+40009	FAIL	Server side include
+40012	FAIL	Cross site scripting (reflected)
+# 40014 WARN: this API returns only JSON, and 40014 cannot be split by alert ref, so its "weakness in JSON
+# response" variant flagged export_my_data, which returns stored text by design (decision on PR #67, 2026-12-14).
+40014	WARN	Cross site scripting (persistent)
+40018	FAIL	SQL injection
+90019	FAIL	Server side code injection
+90020	FAIL	Remote OS command injection
